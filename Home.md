@@ -10,9 +10,9 @@ Monolith is an Unreal Engine editor plugin that gives AI assistants full read/wr
 
 Monolith is a solo hobby project. It started as a simple source indexer so I could look up UE C++ APIs from Claude Code while working on a personal project. That turned into a Blueprint inspector, then a material editor, then a Niagara tool — and eventually it made more sense to consolidate everything into one plugin rather than juggle half a dozen separate MCP servers.
 
-A lot of the features were added specifically to help newer developers and Blueprint-only users get more out of AI tooling with Unreal Engine.
+A lot of the features were added specifically to help newer developers and Blueprint-only users get more out of AI tooling with Unreal Engine. Most of the actions were originally built and proven in Python MCP servers before being ported to native C++ — so the functionality is solid, it's just the C++ side that's catching up on test coverage.
 
-I work full-time as a truck allocator (11-hour days), so this gets built in whatever spare time I can find. Testing all 119 actions properly takes a while — if something's broken or rough around the edges, that's why. Bug reports are always welcome, and I'll get to them as fast as I can.
+I work full-time as a truck allocator (11-hour days), so this gets built in whatever spare time I can find. All features work — it's just a matter of time before each one gets formally tested and documented in the new C++ codebase. If something's rough around the edges, that's why. Bug reports are always welcome, and I'll get to them as fast as I can.
 
 If you find Monolith useful and want to help keep it going, [sponsorships are appreciated](https://github.com/sponsors/tumourlove). No pressure — just nice to know people are getting value out of it.
 
