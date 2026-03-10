@@ -1,5 +1,63 @@
 # Changelog
 
+## [0.7.0] - 2026-03-10
+
+Animation Wave 2: 44 new actions across animation and PoseSearch, bringing the module from 23 to 67 actions and the plugin total to 177.
+
+### Added
+
+- **Curve Operations (7):** `get_curves`, `add_curve`, `remove_curve`, `set_curve_keys`, `get_curve_keys`, `rename_curve`, `get_curve_data`
+- **Bone Track Inspection (3):** `get_bone_tracks`, `get_bone_track_data`, `get_animation_statistics`
+- **Sync Markers (3):** `get_sync_markers`, `add_sync_marker`, `remove_sync_marker`
+- **Root Motion (2):** `get_root_motion_info`, `extract_root_motion`
+- **Compression (2):** `get_compression_settings`, `apply_compression`
+- **BlendSpace Operations (5):** `get_blendspace_info`, `add_blendspace_sample`, `remove_blendspace_sample`, `set_blendspace_axis`, `get_blendspace_samples`
+- **AnimBP Inspection (5):** `get_anim_blueprint_info`, `get_state_machines`, `get_state_info`, `get_transitions`, `get_anim_graph_nodes`
+- **Montage Operations (5):** `get_montage_info`, `add_montage_section`, `delete_montage_section`, `set_montage_section_link`, `get_montage_slots`
+- **Skeleton Operations (5):** `get_skeleton_info`, `add_virtual_bone`, `remove_virtual_bones`, `get_socket_info`, `add_socket`
+- **Batch & Modifiers (2):** `batch_get_animation_info`, `run_animation_modifier`
+- **PoseSearch (5):** `get_pose_search_schema`, `get_pose_search_database`, `add_database_sequence`, `remove_database_sequence`, `get_database_stats`
+
+### Fixed
+
+- `add_virtual_bone` — crash on non-existent source bone (array OOB)
+- `set_notify_time/duration` — now works on AnimMontage (was AnimSequence-only)
+- `delete_montage_section` — guard against deleting last remaining section
+- `add_blendspace_sample` — descriptive error on skeleton mismatch
+- `remove_virtual_bones` — no longer reports false success for missing bones
+
+---
+
+## [0.6.1] - 2026-03-10
+
+MCP tool discovery fix — tools now register natively in Claude Code's ToolSearch.
+
+### Fixed
+
+- Tool names changed from dot notation to underscore (`material_query` not `material.query`)
+- Protocol version negotiation echoes client's requested version
+
+---
+
+## [0.6.0] - 2026-03-10
+
+Material Wave 2: 11 new write actions for full material CRUD coverage.
+
+### Added
+
+- `create_material`, `create_material_instance`, `set_material_property`, `delete_expression`
+- `get_material_parameters`, `set_instance_parameter`, `recompile_material`, `duplicate_material`
+- `get_compilation_stats`, `set_expression_property`, `connect_expressions`
+- Material actions 14 → 25, total 122 → 133
+
+### Fixed
+
+- Auto-updater hot-swap no longer deletes Saved/ directory
+- `build_material_graph` FindObject → FindFirstObject
+- `disconnect_expression` missing material output pins
+
+---
+
 ## [0.5.2] - 2026-03-10
 
 36/36 read actions verified PASS. Per-action param schemas, new actions, major fixes.
@@ -9,7 +67,7 @@
 - **Blueprint `get_graph_summary`** — lightweight graph overview (~10KB vs 172KB). Blueprint 5→6 actions
 - **Niagara `list_emitters`** — emitter name, index, enabled, sim_target, renderer_count
 - **Niagara `list_renderers`** — renderer class, index, enabled, material. Niagara 39→41 actions
-- Per-action param schemas in `monolith_discover()` output — all 122 actions are now self-documenting
+- Per-action param schemas in `monolith_discover()` output — all actions are now self-documenting
 - Blueprint `get_graph_data` accepts optional `node_class_filter` param
 - Blueprint `get_execution_flow` two-pass entry node search (events before comments)
 - Material `export_material_graph` accepts `include_properties` and `include_positions` params

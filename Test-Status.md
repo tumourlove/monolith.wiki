@@ -1,6 +1,6 @@
 # Test Status
 
-Last updated: 2026-03-10 | Version: 0.5.2
+Last updated: 2026-03-10 | Version: 0.7.0
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
@@ -14,7 +14,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 |--------|--------|-------|
 | `discover` | **PASS** | All 9 namespaces, 177 actions. Per-action param schemas included |
 | `discover(namespace)` | **PASS** | All 8 namespaces, correct action counts |
-| `status` | **PASS** | Version 0.5.2, port 9316, 177 actions, engine 5.7, project Leviathan |
+| `status` | **PASS** | Version 0.7.0, port 9316, 177 actions, engine 5.7, project Leviathan |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
