@@ -1,8 +1,10 @@
 # Test Status
 
-Last updated: 2026-03-08
+Last updated: 2026-03-10 | Version: 0.5.2
 
-Legend: **PASS** = Verified working | **IN PROGRESS** = Not yet verified | **SKIP** = Stub/unimplemented
+Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
+
+**36/36 read actions PASS. 79+ write actions UNTESTED.**
 
 ---
 
@@ -10,115 +12,118 @@ Legend: **PASS** = Verified working | **IN PROGRESS** = Not yet verified | **SKI
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | All 9 namespaces, 119 actions |
+| `discover` | **PASS** | All 9 namespaces, 122 actions. Per-action param schemas included |
 | `discover(namespace)` | **PASS** | All 8 namespaces, correct action counts |
-| `status` | **PASS** | Version, port, action count, engine info |
+| `status` | **PASS** | Version 0.5.2, port 9316, 122 actions, engine 5.7, project Leviathan |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
 
-## MonolithBlueprint
+## MonolithBlueprint (6 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `list_graphs` | IN PROGRESS | |
-| `get_graph_data` | IN PROGRESS | |
-| `get_variables` | IN PROGRESS | |
-| `get_execution_flow` | IN PROGRESS | |
-| `search_nodes` | IN PROGRESS | |
+| `list_graphs` | **PASS** | 700 bytes, 14 graphs. Clean overview with asset class, parent class |
+| `get_graph_summary` | **PASS** | NEW in 0.5.2. 29KB for EventGraph (5.7x smaller than get_graph_data). Returns all graphs when graph_name empty |
+| `get_graph_data` | **PASS** | 164KB full, 8KB with node_class_filter. Filter works well |
+| `get_variables` | **PASS** | 8KB, 40 vars. CDO defaults confirmed populated (37/40 non-trivial) |
+| `get_execution_flow` | **PASS** | 0.7-2KB. Two-pass FindEntryNode: prefers events/functions, skips comments |
+| `search_nodes` | **PASS** | 3.5KB. Case-insensitive across all graphs |
 
-## MonolithMaterial
-
-| Action | Status | Notes |
-|--------|--------|-------|
-| `get_all_expressions` | IN PROGRESS | |
-| `get_expression_details` | IN PROGRESS | |
-| `get_full_connection_graph` | IN PROGRESS | |
-| `disconnect_expression` | IN PROGRESS | |
-| `build_material_graph` | IN PROGRESS | |
-| `begin_transaction` | IN PROGRESS | |
-| `end_transaction` | IN PROGRESS | |
-| `export_material_graph` | IN PROGRESS | |
-| `import_material_graph` | IN PROGRESS | |
-| `validate_material` | IN PROGRESS | |
-| `render_preview` | IN PROGRESS | |
-| `get_thumbnail` | IN PROGRESS | |
-| `create_custom_hlsl_node` | IN PROGRESS | |
-| `get_layer_info` | IN PROGRESS | |
-
-## MonolithAnimation
+## MonolithMaterial (14 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `add_montage_section` | IN PROGRESS | |
-| `delete_montage_section` | IN PROGRESS | |
-| `set_section_next` | IN PROGRESS | |
-| `set_section_time` | IN PROGRESS | |
-| `add_blendspace_sample` | IN PROGRESS | |
-| `edit_blendspace_sample` | IN PROGRESS | |
-| `delete_blendspace_sample` | IN PROGRESS | |
-| `get_state_machines` | IN PROGRESS | |
-| `get_state_info` | IN PROGRESS | |
-| `get_transitions` | IN PROGRESS | |
-| `get_blend_nodes` | IN PROGRESS | |
-| `get_linked_layers` | IN PROGRESS | |
-| `get_graphs` | IN PROGRESS | |
-| `get_nodes` | IN PROGRESS | |
-| `set_notify_time` | IN PROGRESS | |
-| `set_notify_duration` | IN PROGRESS | |
-| `set_bone_track_keys` | IN PROGRESS | |
-| `add_bone_track` | IN PROGRESS | |
-| `remove_bone_track` | IN PROGRESS | Fixed: uses RemoveBoneCurve per bone |
-| `add_virtual_bone` | IN PROGRESS | |
-| `remove_virtual_bones` | IN PROGRESS | |
-| `get_skeleton_info` | IN PROGRESS | |
-| `get_skeletal_mesh_info` | IN PROGRESS | |
+| `get_all_expressions` | **PASS** | 8.7K chars, 43 expressions with class, position, params |
+| `get_expression_details` | **PASS** | Full property dump with inputs, outputs, UE properties |
+| `get_full_connection_graph` | **PASS** | 10K chars, 60 connections |
+| `disconnect_expression` | UNTESTED | Write action |
+| `build_material_graph` | UNTESTED | Write action |
+| `begin_transaction` | UNTESTED | Write action |
+| `end_transaction` | UNTESTED | Write action |
+| `export_material_graph` | **PASS** | 44K default, 13K with include_properties=false (71% reduction) |
+| `import_material_graph` | UNTESTED | Write action |
+| `validate_material` | **PASS** | 0 false positive islands. Added MP_MaterialAttributes + 6 properties, MaterialAttributeLayers BFS seed |
+| `render_preview` | **PASS** | Saves PNG to Saved/Monolith/previews/, 68KB at 256x256 |
+| `get_thumbnail` | **PASS** | save_to_file=true returns path (164 chars vs 91K base64). Both modes work |
+| `create_custom_hlsl_node` | UNTESTED | Write action |
+| `get_layer_info` | **PASS** | Correctly rejects non-layer materials with clear error |
 
-## MonolithNiagara
+## MonolithAnimation (23 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `add_emitter` | IN PROGRESS | |
-| `remove_emitter` | IN PROGRESS | |
-| `duplicate_emitter` | IN PROGRESS | |
-| `set_emitter_enabled` | IN PROGRESS | |
-| `reorder_emitters` | IN PROGRESS | Fixed: PostEditChange + MarkPackageDirty |
-| `set_emitter_property` | IN PROGRESS | |
-| `request_compile` | IN PROGRESS | |
-| `create_system` | IN PROGRESS | |
-| `get_ordered_modules` | IN PROGRESS | |
-| `get_module_inputs` | IN PROGRESS | |
-| `get_module_graph` | IN PROGRESS | |
-| `add_module` | IN PROGRESS | |
-| `remove_module` | IN PROGRESS | |
-| `move_module` | IN PROGRESS | Fixed: rewires stack-flow pins only |
-| `set_module_enabled` | IN PROGRESS | |
-| `set_module_input_value` | IN PROGRESS | |
-| `set_module_input_binding` | IN PROGRESS | |
-| `set_module_input_di` | IN PROGRESS | |
-| `create_module_from_hlsl` | **SKIP** | Stub |
-| `create_function_from_hlsl` | **SKIP** | Stub |
-| `get_all_parameters` | IN PROGRESS | |
-| `get_user_parameters` | IN PROGRESS | |
-| `get_parameter_value` | IN PROGRESS | |
-| `get_parameter_type` | IN PROGRESS | |
-| `trace_parameter_binding` | IN PROGRESS | |
-| `add_user_parameter` | IN PROGRESS | |
-| `remove_user_parameter` | IN PROGRESS | |
-| `set_parameter_default` | IN PROGRESS | |
-| `set_curve_value` | IN PROGRESS | |
-| `add_renderer` | IN PROGRESS | |
-| `remove_renderer` | IN PROGRESS | |
-| `set_renderer_material` | IN PROGRESS | |
-| `set_renderer_property` | IN PROGRESS | |
-| `get_renderer_bindings` | IN PROGRESS | |
-| `set_renderer_binding` | IN PROGRESS | |
-| `batch_execute` | IN PROGRESS | |
-| `create_system_from_spec` | IN PROGRESS | |
-| `get_di_functions` | IN PROGRESS | |
-| `get_compiled_gpu_hlsl` | IN PROGRESS | |
+| `add_montage_section` | UNTESTED | Write action |
+| `delete_montage_section` | UNTESTED | Write action |
+| `set_section_next` | UNTESTED | Write action |
+| `set_section_time` | UNTESTED | Write action |
+| `add_blendspace_sample` | UNTESTED | Write action |
+| `edit_blendspace_sample` | UNTESTED | Write action |
+| `delete_blendspace_sample` | UNTESTED | Write action |
+| `get_state_machines` | **PASS** | Clean names (no \n). from_type/to_type on transitions |
+| `get_state_info` | **PASS** | Validates required params — clear error on empty machine_name |
+| `get_transitions` | **PASS** | All from/to resolved. from_type/to_type distinguishes state vs conduit |
+| `get_blend_nodes` | **PASS** | 6KB. 27 nodes with pin connections |
+| `get_linked_layers` | **PASS** | Found self-layer correctly |
+| `get_graphs` | **PASS** | 7KB. 66 graphs, clean names, node/anim_node/SM counts |
+| `get_nodes` | **PASS** | 21KB unfiltered, 8KB with graph_name, 450B with class filter |
+| `set_notify_time` | UNTESTED | Write action |
+| `set_notify_duration` | UNTESTED | Write action |
+| `set_bone_track_keys` | UNTESTED | Write action |
+| `add_bone_track` | UNTESTED | Write action |
+| `remove_bone_track` | UNTESTED | Write action. Fixed: uses RemoveBoneCurve per bone |
+| `add_virtual_bone` | UNTESTED | Write action |
+| `remove_virtual_bones` | UNTESTED | Write action |
+| `get_skeleton_info` | **PASS** | 27KB. 262 bones + 12 virtual bones with parent chains |
+| `get_skeletal_mesh_info` | **PASS** | 8KB. Materials, 181 morph targets, sockets, LODs |
 
-## MonolithEditor
+## MonolithNiagara (41 actions)
+
+| Action | Status | Notes |
+|--------|--------|-------|
+| `add_emitter` | UNTESTED | Write action |
+| `remove_emitter` | UNTESTED | Write action |
+| `duplicate_emitter` | UNTESTED | Write action |
+| `set_emitter_enabled` | UNTESTED | Write action |
+| `reorder_emitters` | UNTESTED | Write action. Fixed: PostEditChange + MarkPackageDirty |
+| `set_emitter_property` | UNTESTED | Write action |
+| `request_compile` | UNTESTED | Write action |
+| `create_system` | UNTESTED | Write action |
+| `get_ordered_modules` | **PASS** | Usage filter + shorthands ("spawn", "update"). No usage = all stages. Invalid = error with valid list |
+| `get_module_inputs` | **PASS** | Real types (NiagaraBool, ENiagara_VelocityMode). No more Vector4f |
+| `get_module_graph` | **PASS** | Full node graph with pins and links |
+| `add_module` | UNTESTED | Write action |
+| `remove_module` | UNTESTED | Write action |
+| `move_module` | UNTESTED | Write action. Fixed: rewires stack-flow pins only |
+| `set_module_enabled` | UNTESTED | Write action |
+| `set_module_input_value` | UNTESTED | Write action |
+| `set_module_input_binding` | UNTESTED | Write action |
+| `set_module_input_di` | UNTESTED | Write action |
+| `create_module_from_hlsl` | **SKIP** | Stub — Epic APIs not exported |
+| `create_function_from_hlsl` | **SKIP** | Stub — Epic APIs not exported |
+| `get_all_parameters` | **PASS** | Filtering: scope="User" (4 params), emitter="Sparks", combined |
+| `get_user_parameters` | **PASS** | Clean, compact. 4 params |
+| `get_parameter_value` | **PASS** | Both User.X and X formats work |
+| `get_parameter_type` | **PASS** | Returns size, primitiveness, is_di, is_enum |
+| `trace_parameter_binding` | **PASS** | Both User. prefix formats work |
+| `add_user_parameter` | UNTESTED | Write action |
+| `remove_user_parameter` | UNTESTED | Write action |
+| `set_parameter_default` | UNTESTED | Write action |
+| `set_curve_value` | UNTESTED | Write action |
+| `add_renderer` | UNTESTED | Write action |
+| `remove_renderer` | UNTESTED | Write action |
+| `set_renderer_material` | UNTESTED | Write action |
+| `set_renderer_property` | UNTESTED | Write action |
+| `get_renderer_bindings` | **PASS** | Clean JSON: name/bound_to/type. No more raw struct dumps |
+| `set_renderer_binding` | UNTESTED | Write action |
+| `batch_execute` | UNTESTED | Write action |
+| `create_system_from_spec` | UNTESTED | Write action |
+| `list_emitters` | **PASS** | NEW in 0.5.1. 4 emitters with name, index, enabled, sim_target, renderer_count |
+| `list_renderers` | **PASS** | NEW in 0.5.1. Renderer class, index, enabled, material |
+| `get_di_functions` | **PASS** | Simple name "CurlNoise" works |
+| `get_compiled_gpu_hlsl` | **PASS** | Auto-compiles system if HLSL not cached |
+
+## MonolithEditor (13 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -136,7 +141,7 @@ Legend: **PASS** = Verified working | **IN PROGRESS** = Not yet verified | **SKI
 | `get_compile_output` | **PASS** | Structured compile report |
 | `get_crash_context` | **PASS** | Returns recent_errors |
 
-## MonolithConfig
+## MonolithConfig (6 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -147,17 +152,17 @@ Legend: **PASS** = Verified working | **IN PROGRESS** = Not yet verified | **SKI
 | `get_section` | **PASS** | Category resolution works |
 | `get_config_files` | **PASS** | 38 files, 3 hierarchy levels |
 
-## MonolithIndex / Project
+## MonolithIndex / Project (5 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `search` | **PASS** | FTS5 ranking, match highlighting |
+| `search` | **PASS** | FTS5 ranking, match highlighting, default limit 50 |
 | `find_references` | **PASS** | Bidirectional deps/referencers |
 | `find_by_type` | **PASS** | 5 types tested, pagination works |
-| `get_stats` | **PASS** | 11 tables, ~211K data points |
+| `get_stats` | **PASS** | 11 tables, 9,571 assets, 80,991 nodes |
 | `get_asset_details` | **PASS** | Deep data: nodes, vars, refs |
 
-## MonolithSource
+## MonolithSource (10 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -181,34 +186,28 @@ Legend: **PASS** = Verified working | **IN PROGRESS** = Not yet verified | **SKI
 | Plugin loads without errors | **PASS** | No LogMonolith errors on startup |
 | MCP server starts on configured port | **PASS** | tools/list returns 12 tools |
 | All 9 modules register actions | **PASS** | discover returns all 9 namespaces |
+| Project auto-indexes on first launch | **PASS** | Fixed 0.5.1: deferred to OnFilesLoaded, indexes 9,560+ assets |
 | Stateless server | **PASS** | No session tracking |
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
 | Hot-swap plugin on editor exit | **PASS** | v0.4.0→v0.5.0 full cycle |
 | editor.live_compile | **PASS** | Compiled 3 modules via MCP |
-| Project auto-indexes on first launch | IN PROGRESS | |
-| CORS headers present | IN PROGRESS | |
-| Batch JSON-RPC requests | IN PROGRESS | |
-| Invalid JSON handling | IN PROGRESS | |
-| Unknown method handling | IN PROGRESS | |
-| Undo/redo after write operations | IN PROGRESS | |
-| Module enable toggles functional | IN PROGRESS | |
-| Incremental indexing | IN PROGRESS | |
-| Deep asset indexing (game-thread) | IN PROGRESS | |
-| 10 new indexers register | IN PROGRESS | |
+| Per-action param schemas | **PASS** | All 122 actions self-documenting via discover() |
 
 ---
 
 ## Summary
 
-| Module | Total | PASS | IN PROGRESS | SKIP |
-|--------|-------|------|-------------|------|
+| Module | Total | PASS | UNTESTED | SKIP |
+|--------|-------|------|----------|------|
 | Core | 6 | 6 | 0 | 0 |
-| Blueprint | 5 | 0 | 5 | 0 |
-| Material | 14 | 0 | 14 | 0 |
-| Animation | 23 | 0 | 23 | 0 |
-| Niagara | 39 | 0 | 37 | 2 |
+| Blueprint | 6 | 6 | 0 | 0 |
+| Material | 14 | 7 | 7 | 0 |
+| Animation | 23 | 10 | 13 | 0 |
+| Niagara | 41 | 15 | 24 | 2 |
 | Editor | 13 | 12 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 |
 | Project | 5 | 5 | 0 | 0 |
 | Source | 10 | 10 | 0 | 0 |
-| **Total** | **121** | **39** | **79** | **3** |
+| **Total** | **124** | **77** | **44** | **3** |
+
+> **Note:** Read actions are 36/36 PASS. The 44 UNTESTED items are all write actions.

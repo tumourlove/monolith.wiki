@@ -6,7 +6,7 @@
 | **MCP connection refused** | Make sure the editor is open. Check Output Log for port conflicts. Verify `.mcp.json` is in your project root. |
 | **Index shows 0 assets** | Run `monolith_reindex` or restart the editor. Check Output Log for indexing errors. |
 | **Source tools return empty results** | The Python engine source indexer hasn't been run. See [[Engine Source Index]]. |
-| **Claude can't find any tools** | Check `.mcp.json` has `"type": "streamableHttp"`. Restart Claude Code after creating the file. |
+| **Claude can't find any tools** | Check `.mcp.json` has `"type": "http"` (Claude Code) or `"type": "streamableHttp"` (Cline/VS Code). Restart your AI tool after creating the file. |
 | **Tools fail on first try** | Restart Claude Code to refresh the MCP connection. |
 | **Port 9316 already in use** | Change the port in Editor Preferences > Plugins > Monolith, then update `.mcp.json` to match. |
 | **Mac/Linux not working** | Windows only for now. Mac and Linux support is planned. |
