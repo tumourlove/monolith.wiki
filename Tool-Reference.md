@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes ~14 namespace tools instead of 177 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them.
+Monolith exposes 12 MCP tools instead of 177 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them.
 
 ## Namespace Overview
 
