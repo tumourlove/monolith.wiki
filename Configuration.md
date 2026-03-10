@@ -11,7 +11,7 @@ Plugin settings are at **Editor Preferences > Plugins > Monolith**.
 
 ## Module Toggles
 
-Each of the 9 domain modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith.discover()`.
+Each of the 9 domain modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith_discover()`.
 
 ## Port Conflicts
 

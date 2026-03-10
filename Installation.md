@@ -28,7 +28,32 @@ Download from [GitHub Releases](https://github.com/tumourlove/monolith/releases)
 
 ## Step 2: Configure MCP Connection
 
+**Option A: Let your AI do it**
+
+If you're already in a Claude Code, Cursor, or Cline session, just tell your AI:
+
+> *"Install Monolith for me — the plugin is in my Plugins folder."*
+
+The AI will create `.mcp.json` and configure everything. After it finishes, **restart your AI session** so it picks up the new MCP server, then skip to [Step 3](#step-3-launch-unreal-editor).
+
+**Option B: Manual setup**
+
 Create `.mcp.json` in your **project root** (same directory as your `.uproject`):
+
+**For Claude Code:**
+
+```json
+{
+  "mcpServers": {
+    "monolith": {
+      "type": "http",
+      "url": "http://localhost:9316/mcp"
+    }
+  }
+}
+```
+
+**For Cursor / Cline:**
 
 ```json
 {
@@ -40,6 +65,8 @@ Create `.mcp.json` in your **project root** (same directory as your `.uproject`)
   }
 }
 ```
+
+> **Important:** Claude Code uses `"http"` as the transport type, while Cursor and Cline use `"streamableHttp"`. Using the wrong type will cause connection failures.
 
 Or copy the template:
 

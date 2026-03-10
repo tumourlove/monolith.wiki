@@ -6,7 +6,7 @@ Monolith works with any MCP-compatible client.
 
 Claude Code auto-detects `.mcp.json` in the working directory. Just `cd` into your project folder and launch Claude Code.
 
-> **Transport type:** Claude Code uses `"streamableHttp"` in `.mcp.json`. Some other clients use `"http"` — check your client's docs.
+> **Transport type:** Claude Code uses `"http"` in `.mcp.json`. Cursor and Cline use `"streamableHttp"`. Using the wrong type will cause connection failures.
 
 ## Cursor
 
@@ -22,7 +22,7 @@ http://localhost:9316/mcp
 
 ## How It Works
 
-Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}.query(action, params)` tool. Call `monolith.discover()` first to see what's available. This keeps the tool list small (~14 entries) while exposing 119+ actions.
+Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available. This keeps the tool list small (~14 entries) while exposing 177 actions.
 
 ## Testing the Connection
 

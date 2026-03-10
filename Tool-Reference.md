@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes ~14 namespace tools instead of 122 individual tools. Call `monolith.discover()` to list available actions (with per-action param schemas), then use `{namespace}.query(action, params)` to invoke them.
+Monolith exposes ~14 namespace tools instead of 177 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them.
 
 ## Namespace Overview
 
@@ -10,14 +10,14 @@ Monolith exposes ~14 namespace tools instead of 122 individual tools. Call `mono
 | `monolith` | `monolith_status` | — | Server health, version, index status |
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
-| `blueprint` | `blueprint.query` | 6 | Graph topology, variables, execution flow, node search |
-| `material` | `material.query` | 14 | Inspection, editing, graph building, previews, validation |
-| `animation` | `animation.query` | 23 | Montages, blend spaces, ABPs, skeletons, bone tracks |
-| `niagara` | `niagara.query` | 41 | Systems, emitters, modules, parameters, renderers, HLSL |
-| `editor` | `editor.query` | 13 | Build triggers, error logs, compile output, crash context |
-| `config` | `config.query` | 6 | INI resolution, explain, diff, search |
-| `project` | `project.query` | 5 | Deep project search — FTS5 across all indexed assets |
-| `source` | `source.query` | 10 | Engine source lookup, call graphs, class hierarchy |
+| `blueprint` | `blueprint_query` | 6 | Graph topology, variables, execution flow, node search |
+| `material` | `material_query` | 25 | Inspection, editing, graph building, previews, validation, creation, instances |
+| `animation` | `animation_query` | 67 | Montages, blend spaces, ABPs, skeletons, bone tracks, curves, sockets, notifies, PoseSearch |
+| `niagara` | `niagara_query` | 41 | Systems, emitters, modules, parameters, renderers, HLSL |
+| `editor` | `editor_query` | 13 | Build triggers, error logs, compile output, crash context |
+| `config` | `config_query` | 6 | INI resolution, explain, diff, search |
+| `project` | `project_query` | 5 | Deep project search — FTS5 across all indexed assets |
+| `source` | `source_query` | 10 | Engine source lookup, call graphs, class hierarchy |
 
 ---
 
@@ -42,7 +42,7 @@ Monolith exposes ~14 namespace tools instead of 122 individual tools. Call `mono
 | `get_execution_flow` | Execution trace through branching nodes |
 | `search_nodes` | Case-insensitive node search |
 
-## MonolithMaterial (14 actions)
+## MonolithMaterial (25 actions)
 
 | Action | Description |
 |--------|-------------|
@@ -59,8 +59,19 @@ Monolith exposes ~14 namespace tools instead of 122 individual tools. Call `mono
 | `get_thumbnail` | Base64 PNG or save to file (`save_to_file` param) |
 | `create_custom_hlsl_node` | Custom HLSL expression with inputs/outputs |
 | `get_layer_info` | Material Layer and Blend info |
+| `create_material` | Create new material at specified path |
+| `create_material_instance` | Create material instance with parent and parameter overrides |
+| `set_material_property` | Change material properties (blend mode, shading model, etc.) |
+| `delete_expression` | Delete an expression node by name |
+| `get_material_parameters` | List all parameters (scalar, vector, texture, static switch) |
+| `set_instance_parameter` | Set parameter values on material instances |
+| `recompile_material` | Force material recompilation |
+| `duplicate_material` | Duplicate material to new asset path |
+| `get_compilation_stats` | Sampler count, texture estimates, expression count |
+| `set_expression_property` | Set properties on expression nodes |
+| `connect_expressions` | Wire expressions together or to material outputs |
 
-## MonolithAnimation (23 actions)
+## MonolithAnimation (62 actions)
 
 | Action | Description |
 |--------|-------------|
@@ -72,6 +83,34 @@ Monolith exposes ~14 namespace tools instead of 122 individual tools. Call `mono
 | `add/remove_bone_track` / `set_bone_track_keys` | Bone track editing |
 | `add/remove_virtual_bones` | Virtual bone management |
 | `get_skeleton_info` / `get_skeletal_mesh_info` | Skeleton and mesh inspection |
+| `get_sequence_info` | Duration, frames, sample rate, root motion, additive, compression |
+| `get_sequence_notifies` | All notifies with name, time, duration, class, track |
+| `get_bone_track_keys` | Position/rotation/scale key arrays for a bone |
+| `get_sequence_curves` | Float/transform curves with key counts |
+| `get_montage_info` | Sections, slots, blend in/out, rate scale |
+| `get_blend_space_info` | Samples + axis config (min/max/name/grid) |
+| `get_skeleton_sockets` | Socket name, bone, location/rotation/scale |
+| `get_abp_info` | Skeleton, parent class, state machines, graphs, variables |
+| `add/remove_notify` / `add_notify_state` / `set_notify_track` | Notify CRUD operations |
+| `list_curves` / `add/remove_curve` / `set_curve_keys` / `get_curve_keys` | Animation curve CRUD |
+| `add/remove_socket` / `set_socket_transform` | Skeleton socket management |
+| `get_skeleton_curves` | Curves on a skeleton asset |
+| `set_blend_space_axis` | Modify blend space axis min/max |
+| `set_root_motion_settings` | Toggle root motion on/off |
+| `create_sequence` / `duplicate_sequence` | Sequence creation and duplication |
+| `create_montage` / `set_montage_blend` / `add/set_montage_slot` | Montage creation and configuration |
+| `apply_anim_modifier` / `list_anim_modifiers` | Animation modifier management |
+| `get_composite_info` / `add/remove_composite_segment` | AnimComposite inspection and editing |
+
+## MonolithPoseSearch (5 actions)
+
+| Action | Description |
+|--------|-------------|
+| `get_pose_search_schema` | Schema channels, sample rate, cardinality |
+| `get_pose_search_database` | Sequences, schema ref, enabled/sampling data |
+| `add_database_sequence` | Add sequence to PoseSearch database |
+| `remove_database_sequence` | Remove sequence from PoseSearch database |
+| `get_database_stats` | Pose count, search mode, validity |
 
 ## MonolithNiagara (41 actions)
 

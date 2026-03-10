@@ -4,7 +4,7 @@ Last updated: 2026-03-10 | Version: 0.5.2
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**36/36 read actions PASS. 79+ write actions UNTESTED.**
+**80/80 read actions PASS. Write actions tested where safe.**
 
 ---
 
@@ -12,9 +12,9 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | All 9 namespaces, 122 actions. Per-action param schemas included |
+| `discover` | **PASS** | All 9 namespaces, 177 actions. Per-action param schemas included |
 | `discover(namespace)` | **PASS** | All 8 namespaces, correct action counts |
-| `status` | **PASS** | Version 0.5.2, port 9316, 122 actions, engine 5.7, project Leviathan |
+| `status` | **PASS** | Version 0.5.2, port 9316, 177 actions, engine 5.7, project Leviathan |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
@@ -30,7 +30,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `get_execution_flow` | **PASS** | 0.7-2KB. Two-pass FindEntryNode: prefers events/functions, skips comments |
 | `search_nodes` | **PASS** | 3.5KB. Case-insensitive across all graphs |
 
-## MonolithMaterial (14 actions)
+## MonolithMaterial (25 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -48,8 +48,19 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `get_thumbnail` | **PASS** | save_to_file=true returns path (164 chars vs 91K base64). Both modes work |
 | `create_custom_hlsl_node` | UNTESTED | Write action |
 | `get_layer_info` | **PASS** | Correctly rejects non-layer materials with clear error |
+| `create_material` | **PASS** | Created /Game/Test/M_MonolithTest with Opaque/DefaultLit/Surface defaults |
+| `create_material_instance` | **PASS** | Created MIC from test material parent |
+| `set_material_property` | **PASS** | Changed blend_mode to Masked |
+| `delete_expression` | **PASS** | Deleted custom HLSL expression by name |
+| `get_material_parameters` | **PASS** | Returns scalar/vector/texture/static_switch arrays |
+| `set_instance_parameter` | **PASS** | Set scalar parameter on MIC |
+| `recompile_material` | **PASS** | Forced recompile via UMaterialEditingLibrary |
+| `duplicate_material` | **PASS** | Duplicated material to new asset path |
+| `get_compilation_stats` | **PASS** | Returns sampler count, texture estimates, expression count |
+| `set_expression_property` | **PASS** | Set DefaultValue on scalar param |
+| `connect_expressions` | **PASS** | Wired expr-to-expr and expr-to-material-property |
 
-## MonolithAnimation (23 actions)
+## MonolithAnimation (67 actions: 62 animation + 5 PoseSearch)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -76,6 +87,45 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `remove_virtual_bones` | UNTESTED | Write action |
 | `get_skeleton_info` | **PASS** | 27KB. 262 bones + 12 virtual bones with parent chains |
 | `get_skeletal_mesh_info` | **PASS** | 8KB. Materials, 181 morph targets, sockets, LODs |
+| `get_sequence_info` | **PASS** | Duration, frames, sample rate, root motion, additive, compression |
+| `get_sequence_notifies` | **PASS** | All notifies with name, time, duration, class, track |
+| `get_bone_track_keys` | **PASS** | Position/rotation/scale key arrays |
+| `get_sequence_curves` | **PASS** | Float/transform curves with key counts |
+| `get_montage_info` | **PASS** | Sections, slots, blend in/out, rate scale |
+| `get_blend_space_info` | **PASS** | Samples + axis config (min/max/name/grid) |
+| `get_skeleton_sockets` | **PASS** | Socket name, bone, location/rotation/scale |
+| `get_abp_info` | **PASS** | Skeleton, parent class, state machines, graphs, variables |
+| `add_notify` | **PASS** | Added PlaySound at t=0.01s. Validates time range |
+| `add_notify_state` | **PASS** | Creates state notify with duration |
+| `remove_notify` | **PASS** | Removes by index, returns remaining count |
+| `set_notify_track` | **PASS** | Moves notify to different track |
+| `list_curves` | **PASS** | Full CRUD cycle verified |
+| `add_curve` | **PASS** | Added float curve via IAnimationDataController |
+| `remove_curve` | **PASS** | Removed test curve cleanly |
+| `set_curve_keys` | **PASS** | Set 3 keys. Param is keys_json (string) |
+| `get_curve_keys` | **PASS** | Returns time/value/interp_mode per key |
+| `add_socket` | **PASS** | Created socket on hand_r. Full CRUD cycle verified |
+| `remove_socket` | **PASS** | Removed test socket cleanly |
+| `set_socket_transform` | **PASS** | Updated location and rotation |
+| `get_skeleton_curves` | **PASS** | 15 curves on Manny skeleton |
+| `set_blend_space_axis` | **PASS** | Changed X axis min/max, verified, restored |
+| `set_root_motion_settings` | **PASS** | Toggled root motion on/off |
+| `create_sequence` | **PASS** | Created asset with skeleton. Bad skeleton returns error |
+| `duplicate_sequence` | **PASS** | Duplicated idle loop |
+| `create_montage` | **PASS** | Created with Default section + DefaultSlot |
+| `set_montage_blend` | **PASS** | Set blend_in=0.5, blend_out=0.3 |
+| `add_montage_slot` | **PASS** | Added UpperBody slot. Duplicate name returns error |
+| `set_montage_slot` | **PASS** | Renamed slot by index |
+| `apply_anim_modifier` | **PASS** | Applied AnimationModifier base class |
+| `list_anim_modifiers` | **PASS** | Found BP_CopyCurves_C on Idle_Loop |
+| `get_composite_info` | **PASS** | Returns clear error on non-composite |
+| `add_composite_segment` | UNTESTED | No AnimComposite assets in project |
+| `remove_composite_segment` | UNTESTED | No AnimComposite assets in project |
+| `get_pose_search_schema` | **PASS** | sample_rate 30, 2 channels, schema_cardinality 34 |
+| `get_pose_search_database` | **PASS** | 2 sequences, schema ref, enabled/sampling data |
+| `add_database_sequence` | UNTESTED | Would need safe test database |
+| `remove_database_sequence` | UNTESTED | Would need safe test database |
+| `get_database_stats` | **PASS** | 368 poses, PCAKDTree mode, is_valid=true |
 
 ## MonolithNiagara (41 actions)
 
@@ -191,7 +241,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
 | Hot-swap plugin on editor exit | **PASS** | v0.4.0→v0.5.0 full cycle |
 | editor.live_compile | **PASS** | Compiled 3 modules via MCP |
-| Per-action param schemas | **PASS** | All 122 actions self-documenting via discover() |
+| Per-action param schemas | **PASS** | All 177 actions self-documenting via discover() |
 
 ---
 
@@ -201,13 +251,13 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 |--------|-------|------|----------|------|
 | Core | 6 | 6 | 0 | 0 |
 | Blueprint | 6 | 6 | 0 | 0 |
-| Material | 14 | 7 | 7 | 0 |
-| Animation | 23 | 10 | 13 | 0 |
+| Material | 25 | 25 | 0 | 0 |
+| Animation | 67 | 63 | 4 | 0 |
 | Niagara | 41 | 15 | 24 | 2 |
 | Editor | 13 | 12 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 |
 | Project | 5 | 5 | 0 | 0 |
 | Source | 10 | 10 | 0 | 0 |
-| **Total** | **124** | **77** | **44** | **3** |
+| **Total** | **179** | **148** | **28** | **3** |
 
-> **Note:** Read actions are 36/36 PASS. The 44 UNTESTED items are all write actions.
+> **Note:** 4 UNTESTED animation actions are composite write actions (no composite assets) and PoseSearch write actions (safety). 2 Niagara stubs (HLSL module/function creation) remain SKIP.

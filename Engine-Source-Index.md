@@ -24,7 +24,7 @@ The database is ~1.8 GB and stored in `Saved/Monolith/`.
 
 ## Available Actions
 
-Once indexed, `source.query` provides 10 actions:
+Once indexed, `source_query` provides 10 actions:
 
 | Action | Status | Description |
 |--------|--------|-------------|

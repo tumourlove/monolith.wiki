@@ -9,7 +9,7 @@
 - **Blueprint `get_graph_summary`** — lightweight graph overview (~10KB vs 172KB). Blueprint 5→6 actions
 - **Niagara `list_emitters`** — emitter name, index, enabled, sim_target, renderer_count
 - **Niagara `list_renderers`** — renderer class, index, enabled, material. Niagara 39→41 actions
-- Per-action param schemas in `monolith.discover()` output — all 122 actions are now self-documenting
+- Per-action param schemas in `monolith_discover()` output — all 122 actions are now self-documenting
 - Blueprint `get_graph_data` accepts optional `node_class_filter` param
 - Blueprint `get_execution_flow` two-pass entry node search (events before comments)
 - Material `export_material_graph` accepts `include_properties` and `include_positions` params
