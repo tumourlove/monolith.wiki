@@ -4,7 +4,7 @@ Last updated: 2026-03-10 | Version: 0.7.0
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**80/80 read actions PASS. Write actions tested where safe.**
+**148/177 actions PASS. All material write actions verified. Write actions tested where safe.**
 
 ---
 
@@ -37,40 +37,40 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `get_all_expressions` | **PASS** | 8.7K chars, 43 expressions with class, position, params |
 | `get_expression_details` | **PASS** | Full property dump with inputs, outputs, UE properties |
 | `get_full_connection_graph` | **PASS** | 10K chars, 60 connections |
-| `disconnect_expression` | UNTESTED | Write action |
-| `build_material_graph` | UNTESTED | Write action |
-| `begin_transaction` | UNTESTED | Write action |
-| `end_transaction` | UNTESTED | Write action |
+| `disconnect_expression` | **PASS** | Disconnects material output pins (expr→material property + expr→expr). Tested on Metallic output |
+| `build_material_graph` | **PASS** | FindObject→FindFirstObject fix. Short class names work. Tested: 2 nodes + 2 outputs |
+| `begin_transaction` | **PASS** | Returns transaction name + status "begun" |
+| `end_transaction` | **PASS** | Returns status "ended". Closes transaction cleanly |
 | `export_material_graph` | **PASS** | 44K default, 13K with include_properties=false (71% reduction) |
-| `import_material_graph` | UNTESTED | Write action |
+| `import_material_graph` | **PASS** | Both modes: "overwrite" (4 nodes, 3 connections round-trip) and "merge" (adds without clearing) |
 | `validate_material` | **PASS** | 0 false positive islands. Added MP_MaterialAttributes + 6 properties, MaterialAttributeLayers BFS seed |
 | `render_preview` | **PASS** | Saves PNG to Saved/Monolith/previews/, 68KB at 256x256 |
 | `get_thumbnail` | **PASS** | save_to_file=true returns path (164 chars vs 91K base64). Both modes work |
-| `create_custom_hlsl_node` | UNTESTED | Write action |
+| `create_custom_hlsl_node` | **PASS** | 2 inputs (Time, Speed), output_type Float1, HLSL code, position. Returns expression_name |
 | `get_layer_info` | **PASS** | Correctly rejects non-layer materials with clear error |
 | `create_material` | **PASS** | Created /Game/Test/M_MonolithTest with Opaque/DefaultLit/Surface defaults |
 | `create_material_instance` | **PASS** | Created MIC from test material parent |
 | `set_material_property` | **PASS** | Changed blend_mode to Masked |
 | `delete_expression` | **PASS** | Deleted custom HLSL expression by name |
-| `get_material_parameters` | **PASS** | Returns scalar/vector/texture/static_switch arrays |
-| `set_instance_parameter` | **PASS** | Set scalar parameter on MIC |
+| `get_material_parameters` | **PASS** | Returns scalar/vector/texture/static_switch arrays with values |
+| `set_instance_parameter` | **PASS** | Set scalar parameter on MIC. Supports scalar, vector, texture, static switch |
 | `recompile_material` | **PASS** | Forced recompile via UMaterialEditingLibrary |
 | `duplicate_material` | **PASS** | Duplicated material to new asset path |
 | `get_compilation_stats` | **PASS** | Returns sampler count, texture estimates, expression count |
-| `set_expression_property` | **PASS** | Set DefaultValue on scalar param |
+| `set_expression_property` | **PASS** | Set DefaultValue on scalar param, verified via get_expression_details |
 | `connect_expressions` | **PASS** | Wired expr-to-expr and expr-to-material-property |
 
 ## MonolithAnimation (67 actions: 62 animation + 5 PoseSearch)
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `add_montage_section` | UNTESTED | Write action |
-| `delete_montage_section` | UNTESTED | Write action |
-| `set_section_next` | UNTESTED | Write action |
-| `set_section_time` | UNTESTED | Write action |
-| `add_blendspace_sample` | UNTESTED | Write action |
-| `edit_blendspace_sample` | UNTESTED | Write action |
-| `delete_blendspace_sample` | UNTESTED | Write action |
+| `add_montage_section` | **PASS** | Created "TestSection_Monolith" at index 1, time 0.5 |
+| `delete_montage_section` | **PASS** | Deletes by index. Guards against deleting last section |
+| `set_section_next` | **PASS** | Linked TestSection_Monolith → Default |
+| `set_section_time` | **PASS** | Moved section time to 0.3 |
+| `add_blendspace_sample` | **PASS** | Added sample at (99,99). Skeleton mismatch returns descriptive error |
+| `edit_blendspace_sample` | **PASS** | Moved sample from (99,99) to (88,88) |
+| `delete_blendspace_sample` | **PASS** | Invalid index returns descriptive error |
 | `get_state_machines` | **PASS** | Clean names (no \n). from_type/to_type on transitions |
 | `get_state_info` | **PASS** | Validates required params — clear error on empty machine_name |
 | `get_transitions` | **PASS** | All from/to resolved. from_type/to_type distinguishes state vs conduit |
@@ -78,13 +78,13 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `get_linked_layers` | **PASS** | Found self-layer correctly |
 | `get_graphs` | **PASS** | 7KB. 66 graphs, clean names, node/anim_node/SM counts |
 | `get_nodes` | **PASS** | 21KB unfiltered, 8KB with graph_name, 450B with class filter |
-| `set_notify_time` | UNTESTED | Write action |
-| `set_notify_duration` | UNTESTED | Write action |
-| `set_bone_track_keys` | UNTESTED | Write action |
-| `add_bone_track` | UNTESTED | Write action |
-| `remove_bone_track` | UNTESTED | Write action. Fixed: uses RemoveBoneCurve per bone |
-| `add_virtual_bone` | UNTESTED | Write action |
-| `remove_virtual_bones` | UNTESTED | Write action |
+| `set_notify_time` | **PASS** | UAnimSequenceBase fix — montages now accepted. Tested on A_UE4_FP_Sprint |
+| `set_notify_duration` | **PASS** | Same fix. Error message includes (total: N) |
+| `set_bone_track_keys` | **PASS** | 2 keys written (position/rotation/scale arrays) |
+| `add_bone_track` | **PASS** | Added "root" track successfully |
+| `remove_bone_track` | **PASS** | Non-existent bone returns removed_count=0 gracefully |
+| `add_virtual_bone` | **PASS** | Validates source/target bones exist. Previously crashed editor |
+| `remove_virtual_bones` | **PASS** | Returns error for non-existent bone names |
 | `get_skeleton_info` | **PASS** | 27KB. 262 bones + 12 virtual bones with parent chains |
 | `get_skeletal_mesh_info` | **PASS** | 8KB. Materials, 181 morph targets, sockets, LODs |
 | `get_sequence_info` | **PASS** | Duration, frames, sample rate, root motion, additive, compression |
