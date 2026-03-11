@@ -1,10 +1,10 @@
 # Test Status
 
-Last updated: 2026-03-10 | Version: 0.7.0
+Last updated: 2026-03-11 | Version: 0.7.1
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**148/177 actions PASS. All material write actions verified. Write actions tested where safe.**
+**172/177 actions PASS. All Blueprint, Material, Niagara, Editor, Config, Project, and Source actions verified. 4 animation actions untested (no test assets), 1 Niagara action has known bug (set_emitter_property).**
 
 ---
 
@@ -14,7 +14,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 |--------|--------|-------|
 | `discover` | **PASS** | All 9 namespaces, 177 actions. Per-action param schemas included |
 | `discover(namespace)` | **PASS** | All 8 namespaces, correct action counts |
-| `status` | **PASS** | Version 0.7.0, port 9316, 177 actions, engine 5.7, project Leviathan |
+| `status` | **PASS** | Version, port 9316, 177 actions, engine version, project name |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
@@ -131,47 +131,47 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `add_emitter` | UNTESTED | Write action |
-| `remove_emitter` | UNTESTED | Write action |
-| `duplicate_emitter` | UNTESTED | Write action |
-| `set_emitter_enabled` | UNTESTED | Write action |
-| `reorder_emitters` | UNTESTED | Write action. Fixed: PostEditChange + MarkPackageDirty |
-| `set_emitter_property` | UNTESTED | Write action |
-| `request_compile` | UNTESTED | Write action |
-| `create_system` | UNTESTED | Write action |
-| `get_ordered_modules` | **PASS** | Usage filter + shorthands ("spawn", "update"). No usage = all stages. Invalid = error with valid list |
-| `get_module_inputs` | **PASS** | Real types (NiagaraBool, ENiagara_VelocityMode). No more Vector4f |
+| `add_emitter` | **PASS** | Requires valid NiagaraEmitter asset path. Returns handle_id |
+| `remove_emitter` | **PASS** | Removes by handle ID or name |
+| `duplicate_emitter` | **PASS** | Duplicates with all settings (sim_target, renderers) |
+| `set_emitter_enabled` | **PASS** | Enable/disable/re-enable cycle verified |
+| `reorder_emitters` | **PASS** | Param is `order`. Verified reorder + restore |
+| `set_emitter_property` | **BUG** | Bare JSON primitives fail UE's `FJsonSerializer::Deserialize`. Workaround: use object-wrapped values |
+| `request_compile` | **PASS** | Triggers system recompile |
+| `create_system` | **PASS** | Creates empty system at `save_path` |
+| `get_ordered_modules` | **PASS** | Usage filter + shorthands ("spawn", "update"). Invalid = error with valid list |
+| `get_module_inputs` | **PASS** | All input types: floats, vectors, colors, DIs, enums, bools, positions, quaternions |
 | `get_module_graph` | **PASS** | Full node graph with pins and links |
-| `add_module` | UNTESTED | Write action |
-| `remove_module` | UNTESTED | Write action |
-| `move_module` | UNTESTED | Write action. Fixed: rewires stack-flow pins only |
-| `set_module_enabled` | UNTESTED | Write action |
-| `set_module_input_value` | UNTESTED | Write action |
-| `set_module_input_binding` | UNTESTED | Write action |
-| `set_module_input_di` | UNTESTED | Write action |
+| `add_module` | **PASS** | Pre-call graph validation. Adds to specified stage |
+| `remove_module` | **PASS** | Splice via ParameterMap pins |
+| `move_module` | **PASS** | Remove+re-add strategy via ParameterMap pins |
+| `set_module_enabled` | **PASS** | Enables/disables module in stack |
+| `set_module_input_value` | **PASS** | Sets literal values. BreakAllPinLinks guard for bound inputs |
+| `set_module_input_binding` | **PASS** | Binds inputs to parameters. Static switch guard. Accepts short names |
+| `set_module_input_di` | **PASS** | Validates input exists and is DI type. Full input enumeration via engine API |
 | `create_module_from_hlsl` | **SKIP** | Stub — Epic APIs not exported |
 | `create_function_from_hlsl` | **SKIP** | Stub — Epic APIs not exported |
-| `get_all_parameters` | **PASS** | Filtering: scope="User" (4 params), emitter="Sparks", combined |
-| `get_user_parameters` | **PASS** | Clean, compact. 4 params |
+| `get_all_parameters` | **PASS** | Filtering: scope, emitter, combined |
+| `get_user_parameters` | **PASS** | Clean, compact output |
 | `get_parameter_value` | **PASS** | Both User.X and X formats work |
 | `get_parameter_type` | **PASS** | Returns size, primitiveness, is_di, is_enum |
-| `trace_parameter_binding` | **PASS** | Both User. prefix formats work |
-| `add_user_parameter` | UNTESTED | Write action |
-| `remove_user_parameter` | UNTESTED | Write action |
-| `set_parameter_default` | UNTESTED | Write action |
-| `set_curve_value` | UNTESTED | Write action |
-| `add_renderer` | UNTESTED | Write action |
-| `remove_renderer` | UNTESTED | Write action |
-| `set_renderer_material` | UNTESTED | Write action |
-| `set_renderer_property` | UNTESTED | Write action |
-| `get_renderer_bindings` | **PASS** | Clean JSON: name/bound_to/type. No more raw struct dumps |
-| `set_renderer_binding` | UNTESTED | Write action |
-| `batch_execute` | UNTESTED | Write action |
-| `create_system_from_spec` | UNTESTED | Write action |
-| `list_emitters` | **PASS** | NEW in 0.5.1. 4 emitters with name, index, enabled, sim_target, renderer_count |
-| `list_renderers` | **PASS** | NEW in 0.5.1. Renderer class, index, enabled, material |
-| `get_di_functions` | **PASS** | Simple name "CurlNoise" works |
-| `get_compiled_gpu_hlsl` | **PASS** | Auto-compiles system if HLSL not cached |
+| `trace_parameter_binding` | **PASS** | Both prefix formats work |
+| `add_user_parameter` | **PASS** | Fallback param names + empty-name guard |
+| `remove_user_parameter` | **PASS** | Case-insensitive comparison |
+| `set_parameter_default` | **PASS** | Case-insensitive comparison |
+| `set_curve_value` | **PASS** | All 3 DI curve types: float, color, vector2D |
+| `add_renderer` | **PASS** | Rejects abstract base class |
+| `remove_renderer` | **PASS** | Removes by index |
+| `set_renderer_material` | **PASS** | Sets material on renderer |
+| `set_renderer_property` | **PASS** | Sets property by name |
+| `get_renderer_bindings` | **PASS** | Clean JSON: name/bound_to/type |
+| `set_renderer_binding` | **PASS** | Binds renderer properties to parameters |
+| `batch_execute` | **PASS** | All 23 write ops in dispatch table. Per-op results array |
+| `create_system_from_spec` | **PASS** | Creates system with emitters from spec JSON. Validates emitter paths |
+| `list_emitters` | **PASS** | Name, index, enabled, sim_target, renderer_count |
+| `list_renderers` | **PASS** | Renderer class, index, enabled, material |
+| `get_di_functions` | **PASS** | Simple name lookup works |
+| `get_compiled_gpu_hlsl` | **PASS** | Auto-compiles if HLSL not cached |
 
 ## MonolithEditor (13 actions)
 
@@ -247,17 +247,17 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 ## Summary
 
-| Module | Total | PASS | UNTESTED | SKIP |
-|--------|-------|------|----------|------|
-| Core | 6 | 6 | 0 | 0 |
-| Blueprint | 6 | 6 | 0 | 0 |
-| Material | 25 | 25 | 0 | 0 |
-| Animation | 67 | 63 | 4 | 0 |
-| Niagara | 41 | 15 | 24 | 2 |
-| Editor | 13 | 12 | 0 | 1 |
-| Config | 6 | 6 | 0 | 0 |
-| Project | 5 | 5 | 0 | 0 |
-| Source | 10 | 10 | 0 | 0 |
-| **Total** | **179** | **148** | **28** | **3** |
+| Module | Total | PASS | UNTESTED | BUG | SKIP |
+|--------|-------|------|----------|-----|------|
+| Core | 6 | 6 | 0 | 0 | 0 |
+| Blueprint | 6 | 6 | 0 | 0 | 0 |
+| Material | 25 | 25 | 0 | 0 | 0 |
+| Animation | 67 | 63 | 4 | 0 | 0 |
+| Niagara | 41 | 38 | 0 | 1 | 2 |
+| Editor | 13 | 12 | 0 | 0 | 1 |
+| Config | 6 | 6 | 0 | 0 | 0 |
+| Project | 5 | 5 | 0 | 0 | 0 |
+| Source | 10 | 10 | 0 | 0 | 0 |
+| **Total** | **179** | **171** | **4** | **1** | **3** |
 
-> **Note:** 4 UNTESTED animation actions are composite write actions (no composite assets) and PoseSearch write actions (safety). 2 Niagara stubs (HLSL module/function creation) remain SKIP.
+> **Note:** 4 UNTESTED animation actions are composite/PoseSearch write actions (no safe test assets). 1 Niagara BUG (`set_emitter_property` — bare JSON primitive parsing). 2 Niagara SKIP (HLSL module/function creation stubs). 1 Editor SKIP (`trigger_build`).

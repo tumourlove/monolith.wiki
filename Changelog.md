@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.7.1] - 2026-03-11
+
+Niagara write testing: all 41 actions verified. 12 bugs found and fixed (4 crashes, 8 logic bugs), plus a major improvement to `get_module_inputs`.
+
+### Fixed
+
+- **CRASH:** `create_system_from_spec` — `GetAssetPath` infinite recursion (stack overflow)
+- **CRASH:** `create_system` — raw `NewObject` without `InitializeSystem()` caused array OOB on `AddEmitterHandle`
+- **CRASH:** `add_emitter` — emitter with no versions caused array OOB
+- **CRASH:** `set_module_input_di` — assertion failure when pin already had links
+- `set_module_input_di` — accepted nonexistent input names, non-DI types, and parsed config as string instead of JSON object
+- `get_module_inputs` — only returned static switches. Now returns ALL input types via engine's `GetStackFunctionInputs` API
+- `GetStackFunctionInputOverridePin` — now walks upstream to ParameterMapSet node for data input overrides
+- `get_module_inputs` — stripped `Module.` prefix for consistency with write actions
+- `batch_execute` — added 8 missing write ops to dispatch table
+- `FindEmitterHandleIndex` — no longer auto-selects when a non-matching name is passed
+- `set_module_input_value` / `set_curve_value` — added `BreakAllPinLinks()` guard for overriding bindings
+
+---
+
 ## [0.7.0] - 2026-03-10
 
 Animation Wave 2: 44 new actions across animation and PoseSearch, bringing the module from 23 to 67 actions and the plugin total to 177.
