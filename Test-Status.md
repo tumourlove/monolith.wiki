@@ -1,10 +1,10 @@
 # Test Status
 
-Last updated: 2026-03-11 | Version: 0.7.1
+Last updated: 2026-03-15 | Version: 0.7.3
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**172/177 actions PASS. All Blueprint, Material, Niagara, Editor, Config, Project, and Source actions verified. 4 animation actions untested (no test assets), 1 Niagara action has known bug (set_emitter_property).**
+**174/181 actions PASS. All Blueprint, Material, Niagara, Editor, Config, Project, and Source actions verified. 4 animation actions untested (no test assets), 1 Niagara action has known bug (set_emitter_property).**
 
 ---
 
@@ -12,9 +12,9 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | All 9 namespaces, 177 actions. Per-action param schemas included |
-| `discover(namespace)` | **PASS** | All 8 namespaces, correct action counts |
-| `status` | **PASS** | Version, port 9316, 177 actions, engine version, project name |
+| `discover` | **PASS** | All 9 namespaces, 218 actions. Per-action param schemas included |
+| `discover(namespace)` | **PASS** | All 9 namespaces, correct action counts |
+| `status` | **PASS** | Version, port 9316, 218 actions, engine version, project name |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
@@ -127,7 +127,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `remove_database_sequence` | UNTESTED | Would need safe test database |
 | `get_database_stats` | **PASS** | 368 poses, PCAKDTree mode, is_valid=true |
 
-## MonolithNiagara (41 actions)
+## MonolithNiagara (47 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -149,8 +149,8 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `set_module_input_value` | **PASS** | Sets literal values. BreakAllPinLinks guard for bound inputs |
 | `set_module_input_binding` | **PASS** | Binds inputs to parameters. Static switch guard. Accepts short names |
 | `set_module_input_di` | **PASS** | Validates input exists and is DI type. Full input enumeration via engine API |
-| `create_module_from_hlsl` | **SKIP** | Stub — Epic APIs not exported |
-| `create_function_from_hlsl` | **SKIP** | Stub — Epic APIs not exported |
+| `create_module_from_hlsl` | **PASS** | Creates .niagaraFunction asset. Inputs overridable via set_module_input_value. Dot validation rejects dotted I/O names with clear error |
+| `create_function_from_hlsl` | **PASS** | Creates function-usage .niagaraFunction asset. Same param schema and HLSL body rules as create_module_from_hlsl |
 | `get_all_parameters` | **PASS** | Filtering: scope, emitter, combined |
 | `get_user_parameters` | **PASS** | Clean, compact output |
 | `get_parameter_value` | **PASS** | Both User.X and X formats work |
@@ -170,6 +170,10 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `create_system_from_spec` | **PASS** | Creates system with emitters from spec JSON. Validates emitter paths |
 | `list_emitters` | **PASS** | Name, index, enabled, sim_target, renderer_count |
 | `list_renderers` | **PASS** | Renderer class, index, enabled, material |
+| `list_module_scripts` | **PASS** | Keyword search across available Niagara module scripts |
+| `list_renderer_properties` | **PASS** | Editable properties on a renderer by emitter + renderer index |
+| `set_system_property` | **PASS** | WarmupTime, bDeterminism, bFixedTickDelta, RandomSeed, MaxPoolSize. Snake_case aliases supported |
+| `set_static_switch_value` | **PASS** | Bool, enum (by value name), or int static switch inputs on modules |
 | `get_di_functions` | **PASS** | Simple name lookup works |
 | `get_compiled_gpu_hlsl` | **PASS** | Auto-compiles if HLSL not cached |
 
@@ -241,7 +245,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
 | Hot-swap plugin on editor exit | **PASS** | v0.4.0→v0.5.0 full cycle |
 | editor.live_compile | **PASS** | Compiled 3 modules via MCP |
-| Per-action param schemas | **PASS** | All 177 actions self-documenting via discover() |
+| Per-action param schemas | **PASS** | All 218 actions self-documenting via discover() |
 
 ---
 
@@ -253,11 +257,11 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | Blueprint | 6 | 6 | 0 | 0 | 0 |
 | Material | 25 | 25 | 0 | 0 | 0 |
 | Animation | 67 | 63 | 4 | 0 | 0 |
-| Niagara | 41 | 38 | 0 | 1 | 2 |
+| Niagara | 47 | 46 | 0 | 1 | 0 |
 | Editor | 13 | 12 | 0 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 | 0 |
 | Project | 5 | 5 | 0 | 0 | 0 |
 | Source | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **179** | **171** | **4** | **1** | **3** |
+| **Total** | **185** | **179** | **4** | **1** | **1** |
 
-> **Note:** 4 UNTESTED animation actions are composite/PoseSearch write actions (no safe test assets). 1 Niagara BUG (`set_emitter_property` — bare JSON primitive parsing). 2 Niagara SKIP (HLSL module/function creation stubs). 1 Editor SKIP (`trigger_build`).
+> **Note:** 4 UNTESTED animation actions are composite/PoseSearch write actions (no safe test assets). 1 Niagara BUG (`set_emitter_property` — bare JSON primitive parsing). 1 Editor SKIP (`trigger_build`). As of 0.7.3, `create_module_from_hlsl` and `create_function_from_hlsl` are fully implemented — no longer stubs.

@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.3] - 2026-03-15
+
+Niagara HLSL module creation fully implemented, input exposure for CustomHlsl modules, dot validation, and numeric emitter index fallback. Total: 218 actions (Niagara: 47).
+
+### Added
+
+- **`create_module_from_hlsl`** — Create a reusable Niagara module script from HLSL source. Inputs defined in the signature are exposed as overridable pins and are settable via `set_module_input_value` after adding to a system. Works on CPU and GPU sim targets.
+- **`create_function_from_hlsl`** — Create a Niagara function script from HLSL source. Same param schema; produces a Function-usage script (pure utility, no implicit particle attribute access).
+- **Dot validation** — Both HLSL creation actions now reject input/output names containing dots with a clear error message. Dotted names break the HLSL tokenizer and produce misleading compiler errors.
+- **Numeric emitter index fallback** — All actions that accept `emitter_name` now also accept a numeric string (e.g. `"0"`) as a fallback when no emitter matches by name.
+
+### Fixed
+
+- `create_module_from_hlsl` and `create_function_from_hlsl` were previously stubs returning a not-implemented error. Both are now fully functional using a custom graph-construction path that avoids the unexported Epic factory APIs.
+- Module inputs defined in a CustomHlsl script's signature are now correctly exposed as overridable FunctionCall pins — `set_module_input_value` works on CustomHlsl modules the same as built-in modules.
+
+---
+
 ## [0.7.1] - 2026-03-11
 
 Niagara write testing: all 41 actions verified. 12 bugs found and fixed (4 crashes, 8 logic bugs), plus a major improvement to `get_module_inputs`.

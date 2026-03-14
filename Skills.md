@@ -12,7 +12,7 @@ cp -r Plugins/Monolith/Skills/* ~/.claude/skills/
 
 | Skill | Description |
 |-------|-------------|
-| `unreal-blueprints` | Graph reading, variable inspection, execution flow |
+| `unreal-blueprints` | Full Blueprint CRUD — read, create, edit variables/components/functions/nodes, compile |
 | `unreal-materials` | PBR setup, graph building, validation |
 | `unreal-animation` | Montages, ABP state machines, blend spaces |
 | `unreal-niagara` | Particle system creation, HLSL modules, scalability |
