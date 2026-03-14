@@ -4,7 +4,7 @@ Last updated: 2026-03-15 | Version: 0.7.3
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**174/181 actions PASS. All Blueprint, Material, Niagara, Editor, Config, Project, and Source actions verified. 4 animation actions untested (no test assets), 1 Niagara action has known bug (set_emitter_property).**
+**174/218 actions PASS. 40 new Blueprint write actions are UNTESTED (added in v0.7.3). 4 animation actions untested (no test assets). 1 Niagara action has known bug (`set_emitter_property`). All other modules verified.**
 
 ---
 
@@ -19,7 +19,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
 
-## MonolithBlueprint (6 actions)
+## MonolithBlueprint (46 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -254,7 +254,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | Module | Total | PASS | UNTESTED | BUG | SKIP |
 |--------|-------|------|----------|-----|------|
 | Core | 6 | 6 | 0 | 0 | 0 |
-| Blueprint | 6 | 6 | 0 | 0 | 0 |
+| Blueprint | 46 | 6 | 40 | 0 | 0 |
 | Material | 25 | 25 | 0 | 0 | 0 |
 | Animation | 67 | 63 | 4 | 0 | 0 |
 | Niagara | 47 | 46 | 0 | 1 | 0 |
@@ -262,6 +262,6 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | Config | 6 | 6 | 0 | 0 | 0 |
 | Project | 5 | 5 | 0 | 0 | 0 |
 | Source | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **185** | **179** | **4** | **1** | **1** |
+| **Total** | **218** | **179** | **40** | **1** | **1** |
 
-> **Note:** 4 UNTESTED animation actions are composite/PoseSearch write actions (no safe test assets). 1 Niagara BUG (`set_emitter_property` — bare JSON primitive parsing). 1 Editor SKIP (`trigger_build`). As of 0.7.3, `create_module_from_hlsl` and `create_function_from_hlsl` are fully implemented — no longer stubs.
+> **Note:** 40 UNTESTED Blueprint write actions added in v0.7.3 — full test pass pending. 4 UNTESTED animation actions are composite/PoseSearch write actions (no safe test assets). 1 Niagara BUG (`set_emitter_property` — bare JSON primitive parsing). 1 Editor SKIP (`trigger_build`). As of 0.7.3, `create_module_from_hlsl` and `create_function_from_hlsl` are fully implemented — no longer stubs.

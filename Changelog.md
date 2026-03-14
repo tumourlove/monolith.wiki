@@ -2,19 +2,65 @@
 
 ## [0.7.3] - 2026-03-15
 
-Niagara HLSL module creation fully implemented, input exposure for CustomHlsl modules, dot validation, and numeric emitter index fallback. Total: 218 actions (Niagara: 47).
+Blueprint module fully realized (6 → 46 actions). Niagara HLSL module creation implemented. Major Niagara, Material, and MCP reliability fixes. 218 actions total.
 
 ### Added
 
-- **`create_module_from_hlsl`** — Create a reusable Niagara module script from HLSL source. Inputs defined in the signature are exposed as overridable pins and are settable via `set_module_input_value` after adding to a system. Works on CPU and GPU sim targets.
-- **`create_function_from_hlsl`** — Create a Niagara function script from HLSL source. Same param schema; produces a Function-usage script (pure utility, no implicit particle attribute access).
-- **Dot validation** — Both HLSL creation actions now reject input/output names containing dots with a clear error message. Dotted names break the HLSL tokenizer and produce misleading compiler errors.
-- **Numeric emitter index fallback** — All actions that accept `emitter_name` now also accept a numeric string (e.g. `"0"`) as a fallback when no emitter matches by name.
+**Blueprint — 40 new write actions (6 → 46 total)**
+- **Variables (7):** `add_variable`, `remove_variable`, `set_variable_default`, `set_variable_type`, `set_variable_flags`, `rename_variable`, `get_variable_details`
+- **Components (6):** `add_component`, `remove_component`, `set_component_property`, `get_components`, `get_component_details`, `reparent_component`
+- **Graph management (9):** `add_function_graph`, `remove_function_graph`, `add_macro_graph`, `remove_macro_graph`, `add_event_graph`, `remove_event_graph`, `get_functions`, `get_event_dispatchers`, `get_construction_script`
+- **Nodes & pins (6):** `add_node`, `remove_node`, `connect_pins`, `disconnect_pins`, `get_pin_info`, `find_nodes_by_class`
+- **Compile & create (5):** `compile_blueprint`, `create_blueprint`, `reparent_blueprint`, `add_interface`, `remove_interface`
+- `add_node` now resolves common node class aliases (`CallFunction`, `VariableGet`, `VariableSet`, `Branch`, `Sequence`, `ForEach`) and tries `K2_` prefix automatically
+
+**Niagara — HLSL module authoring (2 new)**
+- **`create_module_from_hlsl`** — Creates a `UNiagaraScript` (module usage) with a CustomHlsl node and typed ParameterMap I/O pins. Inputs are exposed as overridable parameters — compatible with `get_module_inputs` and `set_module_input_value`. CPU and GPU sim targets supported.
+- **`create_function_from_hlsl`** — Same as above in function usage context (reusable utility, direct typed pin wiring, no ParameterMap wrapper).
+- Dot-containing pin names (e.g. `Module.Color`) rejected at creation time with clear guidance.
+
+**Niagara — System controls & discovery (5 new)**
+- **`set_system_property`** — Set system-level properties (e.g. `WarmupTime`, `bDeterminism`) via UE reflection. Any `UPROPERTY` on `UNiagaraSystem` is settable.
+- **`set_static_switch_value`** — Set static switch inputs on module stack entries for compile-time code path control.
+- **`list_module_scripts`** — Keyword search for available Niagara module script assets.
+- **`list_renderer_properties`** — Lists all editable `UPROPERTY` fields on a renderer via reflection, with current values.
+- **`get_system_diagnostics`** — Compile errors, warnings, renderer/SimTarget incompatibility flags, GPU/dynamic bounds warnings, per-script stats (op count, register count, compile status).
+
+**MCP**
+- `tools/list` now embeds per-action param schemas at session start — full documentation without calling `monolith_discover()` first.
+- Registry-level required param validation: missing params return a clear error before the handler is called.
+
+**Offline CLI**
+- `Saved/monolith_offline.py` — pure Python (stdlib, zero deps) read-only CLI for querying the source and project DBs when the editor is not running. 14 actions across `source` and `project` namespaces.
 
 ### Fixed
 
-- `create_module_from_hlsl` and `create_function_from_hlsl` were previously stubs returning a not-implemented error. Both are now fully functional using a custom graph-construction path that avoids the unexported Epic factory APIs.
-- Module inputs defined in a CustomHlsl script's signature are now correctly exposed as overridable FunctionCall pins — `set_module_input_value` works on CustomHlsl modules the same as built-in modules.
+**Niagara**
+- `add_emitter` — emitters were not persisting in the saved asset. Fixed by switching to `FNiagaraEditorUtilities::AddEmitterToSystem()`.
+- `create_system_from_spec` — failed with `failed_steps:1` on any spec with modules. Root cause: missing synchronous compile after each emitter add. Failed sub-operations now reported in `"errors"` array.
+- `set_emitter_property` — SimTarget change caused "Data missing please force a recompile". Fixed with `PostEditChangeVersionedProperty` + `RebuildEmitterNodes` + `SynchronizeOverviewGraphWithSystem`.
+- `set_module_input_value` / `set_module_input_binding` — were using stripped short names where the full `Module.`-prefixed name was required, causing namespace warnings on every Niagara compile.
+- `get_module_inputs` — correctly deserializes `LinearColor` and vector defaults; returns real `FRichCurve` key data for curve DI inputs; works with CustomHlsl modules.
+- `list_emitters` — now includes emitter GUID in output.
+- `list_renderers` — now returns short renderer class name (e.g. `SpriteRenderer`) instead of full UClass path.
+
+**Material**
+- `set_expression_property` — now calls `PostEditChangeProperty` with the actual property; changes reflect without a manual recompile.
+- `build_material_graph` — now auto-recompiles on success.
+- `delete_expression`, `connect_expressions`, `disconnect_expression` — wrapped in `PreEditChange`/`PostEditChange` for correct undo history and editor updates.
+- `disconnect_expression` — now accepts optional `input_name`/`output_name` for targeted disconnection.
+
+**Blueprint**
+- `add_node` — now resolves node class aliases and `K2_` prefix. Previously failed with class-not-found on all common node types.
+
+**Core**
+- `LoadAssetByPath` — queries Asset Registry first to prevent stale `RF_Standalone` ghost objects from shadowing recreated assets.
+
+### Changed
+
+- Blueprint action count 6 → 46
+- Niagara action count 41 → 47
+- Total action count 177 → 218
 
 ---
 
