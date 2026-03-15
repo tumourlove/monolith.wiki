@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes 12 MCP tools instead of 218 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
 ## Namespace Overview
 
@@ -10,14 +10,14 @@ Monolith exposes 12 MCP tools instead of 218 individual tools. Call `monolith_di
 | `monolith` | `monolith_status` | — | Server health, version, index status |
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
-| `blueprint` | `blueprint_query` | 46 | Full Blueprint CRUD — read/write graphs, variables, components, functions, nodes, compile |
+| `blueprint` | `blueprint_query` | 47 | Full Blueprint CRUD — read/write graphs, variables, components, functions, nodes, compile, CDO properties |
 | `material` | `material_query` | 25 | Inspection, editing, graph building, previews, validation, creation, instances |
 | `animation` | `animation_query` | 62 | Montages, blend spaces, ABPs, skeletons, bone tracks, curves, sockets, notifies, PoseSearch |
 | `niagara` | `niagara_query` | 47 | Systems, emitters, modules, parameters, renderers, HLSL module creation |
 | `editor` | `editor_query` | 13 | Build triggers, error logs, compile output, crash context |
 | `config` | `config_query` | 6 | INI resolution, explain, diff, search |
-| `project` | `project_query` | 5 | Deep project search — FTS5 across all indexed assets |
-| `source` | `source_query` | 10 | Engine source lookup, call graphs, class hierarchy |
+| `project` | `project_query` | 5 | Deep project search — FTS5 across all indexed assets including marketplace plugins |
+| `source` | `source_query` | 11 | Native C++ engine source lookup, call graphs, class hierarchy, project reindex |
 
 ---
 
@@ -31,7 +31,7 @@ Monolith exposes 12 MCP tools instead of 218 individual tools. Call `monolith_di
 | `update(check/install)` | Check for or install updates from GitHub Releases |
 | `reindex` | Trigger full project re-index |
 
-## MonolithBlueprint (46 actions)
+## MonolithBlueprint (47 actions)
 
 ### Read (13)
 
@@ -108,6 +108,12 @@ Monolith exposes 12 MCP tools instead of 218 individual tools. Call `monolith_di
 | `create_blueprint` | Create new Blueprint asset with parent class |
 | `duplicate_blueprint` | Duplicate Blueprint to new path |
 | `get_dependencies` | Asset dependencies (depends_on/referenced_by/both) |
+
+### Inspection (1)
+
+| Action | Description |
+|--------|-------------|
+| `get_cdo_properties` | Read `UPROPERTY` defaults from any Blueprint CDO or `UObject` asset |
 
 ## MonolithMaterial (25 actions)
 
@@ -336,7 +342,9 @@ All Niagara actions that take `emitter_name` also accept a numeric string index 
 | `get_stats` | Index statistics (tables, counts) |
 | `get_asset_details` | Deep asset data (nodes, vars, connections) |
 
-## MonolithSource (10 actions)
+## MonolithSource (11 actions)
+
+The source indexer runs natively in C++ — no Python required. Engine source is indexed automatically on startup. Project C++ source can be indexed separately with `Scripts/index_project.py`.
 
 | Action | Description |
 |--------|-------------|
@@ -348,4 +356,5 @@ All Niagara actions that take `emitter_name` also accept a numeric string index 
 | `get_module_info` | Module path, type, file count, key classes |
 | `get_symbol_context` | Definition with surrounding context |
 | `read_file` | Raw source file by path |
-| `trigger_reindex` | Re-run the source indexer |
+| `trigger_reindex` | Re-run the engine source indexer |
+| `trigger_project_reindex` | Incremental re-index of project C++ source (runs `index_project.py` pipeline) |

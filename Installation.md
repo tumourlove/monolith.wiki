@@ -5,7 +5,7 @@
 - **Unreal Engine 5.7+** (Launcher or source build)
 - **Windows** (Mac/Linux coming soon)
 - **Claude Code, Cursor, or another MCP client**
-- **(Optional) Python 3.10+** — Only for engine source lookups
+- **(Optional) Python 3.10+** — Only needed to index your own project's C++ source. Engine source indexing is built-in.
 
 ## Step 1: Download Monolith
 

@@ -1,10 +1,10 @@
 # Test Status
 
-Last updated: 2026-03-15 | Version: 0.7.3
+Last updated: 2026-03-15 | Version: 0.8.0
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**174/218 actions PASS. 40 new Blueprint write actions are UNTESTED (added in v0.7.3). 4 animation actions untested (no test assets). 1 Niagara action has known bug (`set_emitter_property`). All other modules verified.**
+**174/220 actions PASS. 40 new Blueprint write actions are UNTESTED (added in v0.7.3). 4 animation actions untested (no test assets). 1 Niagara action has known bug (`set_emitter_property`). 2 new source actions UNTESTED (v0.8.0). All other modules verified.**
 
 ---
 
@@ -12,14 +12,14 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | All 9 namespaces, 218 actions. Per-action param schemas included |
+| `discover` | **PASS** | All 9 namespaces, 220 actions. Per-action param schemas included |
 | `discover(namespace)` | **PASS** | All 9 namespaces, correct action counts |
-| `status` | **PASS** | Version, port 9316, 218 actions, engine version, project name |
+| `status` | **PASS** | Version, port 9316, 220 actions, engine version, project name |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
 
-## MonolithBlueprint (46 actions)
+## MonolithBlueprint (47 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -29,6 +29,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `get_variables` | **PASS** | 8KB, 40 vars. CDO defaults confirmed populated (37/40 non-trivial) |
 | `get_execution_flow` | **PASS** | 0.7-2KB. Two-pass FindEntryNode: prefers events/functions, skips comments |
 | `search_nodes` | **PASS** | 3.5KB. Case-insensitive across all graphs |
+| `get_cdo_properties` | UNTESTED | New in v0.8.0 (NRG-Nad PR #5) |
 
 ## MonolithMaterial (25 actions)
 
@@ -216,7 +217,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `get_stats` | **PASS** | 11 tables, 9,571 assets, 80,991 nodes |
 | `get_asset_details` | **PASS** | Deep data: nodes, vars, refs |
 
-## MonolithSource (10 actions)
+## MonolithSource (11 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -230,6 +231,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `get_module_info` | **PASS** | Path, type, file count, key classes |
 | `get_symbol_context` | **PASS** | Implementation + 20 lines context |
 | `read_file` | **PASS** | Relative path suffix matching |
+| `trigger_project_reindex` | UNTESTED | New in v0.8.0 — incremental project C++ re-index |
 
 ---
 
@@ -245,7 +247,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
 | Hot-swap plugin on editor exit | **PASS** | v0.4.0→v0.5.0 full cycle |
 | editor.live_compile | **PASS** | Compiled 3 modules via MCP |
-| Per-action param schemas | **PASS** | All 218 actions self-documenting via discover() |
+| Per-action param schemas | **PASS** | All 220 actions self-documenting via discover() |
 
 ---
 
@@ -254,14 +256,14 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | Module | Total | PASS | UNTESTED | BUG | SKIP |
 |--------|-------|------|----------|-----|------|
 | Core | 6 | 6 | 0 | 0 | 0 |
-| Blueprint | 46 | 6 | 40 | 0 | 0 |
+| Blueprint | 47 | 6 | 41 | 0 | 0 |
 | Material | 25 | 25 | 0 | 0 | 0 |
 | Animation | 67 | 63 | 4 | 0 | 0 |
 | Niagara | 47 | 46 | 0 | 1 | 0 |
 | Editor | 13 | 12 | 0 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 | 0 |
 | Project | 5 | 5 | 0 | 0 | 0 |
-| Source | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **218** | **179** | **40** | **1** | **1** |
+| Source | 11 | 10 | 1 | 0 | 0 |
+| **Total** | **220** | **179** | **46** | **1** | **1** |
 
-> **Note:** 40 UNTESTED Blueprint write actions added in v0.7.3 — full test pass pending. 4 UNTESTED animation actions are composite/PoseSearch write actions (no safe test assets). 1 Niagara BUG (`set_emitter_property` — bare JSON primitive parsing). 1 Editor SKIP (`trigger_build`). As of 0.7.3, `create_module_from_hlsl` and `create_function_from_hlsl` are fully implemented — no longer stubs.
+> **Note:** 41 UNTESTED Blueprint write/inspect actions (40 write from v0.7.3 + `get_cdo_properties` from v0.8.0). 4 UNTESTED animation actions are composite/PoseSearch write actions (no safe test assets). 1 UNTESTED source action (`trigger_project_reindex`, new in v0.8.0). 1 Niagara BUG (`set_emitter_property` — bare JSON primitive parsing). 1 Editor SKIP (`trigger_build`).

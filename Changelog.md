@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.8.0] - 2026-03-15
+
+Native C++ source indexer, marketplace content indexing, CDO properties, and project C++ source indexing. 3 community PRs from NRG-Nad. 220 actions total.
+
+### Added
+
+**Source — Native C++ indexer (no Python required)**
+- Completely rewrote the engine source indexer in native C++ (4,119 lines). Engine source indexing now works out of the box — no Python install, no separate indexer script. Two indexing modes: full engine source on startup, incremental project-only via the new `trigger_project_reindex` action.
+- New `MonolithQueryCommandlet` for offline source queries from the command line.
+- New `trigger_project_reindex` action: triggers an incremental re-index of project C++ source from an MCP session. **(220 total actions)**
+
+**Index — Marketplace plugin content**
+- Auto-discovers installed marketplace and Fab plugins and indexes their content alongside project assets. Toggle with `bIndexMarketplacePlugins` in plugin settings.
+
+**Index — Configurable content paths (#4)**
+- `AdditionalContentPaths` setting for adding arbitrary extra content paths (e.g. external asset packs) to the project index. Credit: **NRG-Nad** ([#4](https://github.com/tumourlove/monolith/pull/4)).
+
+**Blueprint — CDO property reader (#5)**
+- New `get_cdo_properties` action: reads `UPROPERTY` defaults from any Blueprint CDO or `UObject` asset. Credit: **NRG-Nad** ([#5](https://github.com/tumourlove/monolith/pull/5)).
+- New `FDataAssetIndexer`: deep-indexes DataAsset subclasses. 15 registered indexers total. `bIndexDataAssets` toggle in settings. Credit: **NRG-Nad** ([#5](https://github.com/tumourlove/monolith/pull/5)).
+
+**Source — Project C++ source indexing (#6)**
+- `Scripts/index_project.py`: indexes project C++ source into `EngineSource.db` alongside engine symbols. Incremental pipeline — only changed files are reprocessed. Source DB grows from ~1.8 GB to ~3.4 GB with a full project. Credit: **NRG-Nad** ([#6](https://github.com/tumourlove/monolith/pull/6)).
+
+### Fixed
+
+- **MonolithSource** — Improved error handling throughout the source indexer pipeline.
+- **MonolithNiagara** — 5 bugs fixed: DI class auto-prefix, DI curve data in `get_module_inputs`, LinearColor/vector defaults, `disconnect_expression` targeted disconnection, `list_renderers` type short name.
+
+### Changed
+
+- MonolithBlueprint: 46 → 47 actions (`get_cdo_properties`)
+- MonolithSource: 10 → 11 actions (`trigger_project_reindex`)
+- Total: 219 → 220 actions
+- Source indexing no longer requires Python for engine lookups. Python is only needed for optional project C++ source indexing.
+
+---
+
 ## [0.7.3] - 2026-03-15
 
 Blueprint module fully realized (6 → 46 actions). Niagara HLSL module creation implemented. Major Niagara, Material, and MCP reliability fixes. 218 actions total.
