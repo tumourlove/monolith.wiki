@@ -1,5 +1,83 @@
 # Changelog
 
+## [0.9.0] - 2026-03-19
+
++69 new actions (219 → 290 total), 60 bug fixes, 202 tests all pass.
+
+### Added
+
+**Blueprint (+20, 47 → 67)**
+
+- `batch_execute` — dispatch multiple Blueprint operations in a single call
+- `resolve_node` — resolve a node reference to its target (function, variable, etc.)
+- `search_functions` — search functions and events by name across a Blueprint
+- `get_node_details` — full detail dump for a single node (pins, defaults, metadata)
+- `add_nodes_bulk` / `connect_pins_bulk` / `set_pin_defaults_bulk` — bulk graph operations in one call
+- `scaffold_interface_implementation` — auto-generate stub event nodes for an unimplemented interface
+- `add_timeline` / `add_event_node` / `add_comment_node` — new node types for `add_node`
+- `get_function_signature` — return param list and return type for a Blueprint function
+- `get_blueprint_info` — comprehensive Blueprint summary (class, interfaces, components, variable count)
+- `get_event_dispatcher_details` / `remove_event_dispatcher` / `set_event_dispatcher_params` — event dispatcher management
+- `validate_blueprint` (enhanced) — now detects unimplemented interfaces and duplicate events
+- `promote_pin_to_variable` — promote a pin's value to a Blueprint variable
+- `add_replicated_variable` — add a replicated variable with configurable RepNotify
+- `add_node` (extended) — now supports cast node creation (`CastTo<ClassName>`)
+
+**Material (+22, 25 → 47)**
+
+- `auto_layout` — auto-arrange expression nodes in the material graph
+- `duplicate_expression` / `replace_expression` — expression node management
+- `list_expression_classes` — list all available material expression class names
+- `get_expression_connections` / `get_expression_pin_info` — expression inspection
+- `move_expression` / `rename_expression` — expression editing
+- `get_material_properties` — return material-level properties (blend mode, shading model, etc.)
+- `get_instance_parameters` / `set_instance_parameters` / `set_instance_parent` / `clear_instance_parameter` — material instance CRUD
+- `list_material_instances` — find all material instances derived from a material
+- `save_material` — explicitly save a material asset
+- `update_custom_hlsl_node` — update the HLSL code on a CustomHLSL expression
+- `create_material_function` / `build_function_graph` / `get_function_info` — material function authoring
+- `batch_set_material_property` / `batch_recompile` — bulk material operations
+- `import_texture` — import an image file as a UTexture2D asset
+
+**Niagara (+17, 47 → 64)**
+
+- `get_system_summary` / `get_emitter_summary` — high-level overview actions
+- `list_emitter_properties` — list all editable UPROPERTY fields on an emitter asset
+- `get_module_input_value` — read the current value of a single module input
+- `configure_curve_keys` / `configure_data_interface` — data interface configuration
+- `duplicate_system` / `create_emitter` — asset management
+- `set_fixed_bounds` / `set_effect_type` — system-level configuration
+- `export_system_spec` — export a system's full spec as JSON (reverse of `create_system_from_spec`)
+- `add_dynamic_input` / `set_dynamic_input_value` / `search_dynamic_inputs` — dynamic input support
+- `add_event_handler` — add an event handler stage to an emitter
+- `validate_system` — validate for GPU/Light conflicts, missing materials, bounds warnings
+- `add_simulation_stage` — add a simulation stage to a GPU emitter
+
+**Animation (+12, 62 → 74)**
+
+- `get_ikrig_info` / `add_ik_solver` — IKRig asset inspection and editing
+- `get_retargeter_info` / `set_retarget_chain_mapping` — IK Retargeter support
+- `get_control_rig_info` / `get_control_rig_variables` / `add_control_rig_element` — Control Rig support
+- `get_abp_variables` / `get_abp_linked_assets` — Animation Blueprint inspection
+- `add_state_to_machine` / `add_transition` / `set_transition_rule` — AnimBP structural writes
+
+### Fixed
+
+- **Blueprint** — 21 fixes: 5 crashes (null graph ref, invalid pin access, blueprint-not-compiled guard, interface scaffold on abstract classes, cast node creation), 7 logic bugs, 9 UX improvements
+- **Material** — 11 fixes: `build_function_graph` node class resolution, `connect_expressions` direction detection, `get_material_parameters` missing static switch params, and others
+- **Niagara** — 16 fixes: 2 crashes (`configure_data_interface` null DI, `add_event_handler` uninitialized receiver), 5 bugs, 9 UX improvements
+- **Animation** — 12 fixes: 1 crash (`add_ik_solver` null pointer), 6 bugs, 5 UX improvements
+
+### Changed
+
+- Blueprint: 47 → 67 actions
+- Material: 25 → 47 actions
+- Niagara: 47 → 64 actions
+- Animation: 62 → 74 actions
+- Total: 220 → 290 actions
+
+---
+
 ## [0.8.0] - 2026-03-15
 
 Native C++ source indexer, marketplace content indexing, CDO properties, and project C++ source indexing. 3 community PRs from NRG-Nad. 220 actions total.

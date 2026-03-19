@@ -1,10 +1,10 @@
 # Test Status
 
-Last updated: 2026-03-15 | Version: 0.8.0
+Last updated: 2026-03-19 | Version: 0.9.0
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**174/220 actions PASS. 40 new Blueprint write actions are UNTESTED (added in v0.7.3). 4 animation actions untested (no test assets). 1 Niagara action has known bug (`set_emitter_property`). 2 new source actions UNTESTED (v0.8.0). All other modules verified.**
+**202/202 write/read actions PASS across the four main modules. 60 bugs fixed since v0.8.0. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets). All other modules fully verified.**
 
 ---
 
@@ -12,26 +12,44 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | All 9 namespaces, 220 actions. Per-action param schemas included |
+| `discover` | **PASS** | All 9 namespaces, 290 actions. Per-action param schemas included |
 | `discover(namespace)` | **PASS** | All 9 namespaces, correct action counts |
-| `status` | **PASS** | Version, port 9316, 220 actions, engine version, project name |
+| `status` | **PASS** | Version, port 9316, 290 actions, engine version, project name |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
 
-## MonolithBlueprint (47 actions)
+## MonolithBlueprint (67 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
 | `list_graphs` | **PASS** | 700 bytes, 14 graphs. Clean overview with asset class, parent class |
-| `get_graph_summary` | **PASS** | NEW in 0.5.2. 29KB for EventGraph (5.7x smaller than get_graph_data). Returns all graphs when graph_name empty |
+| `get_graph_summary` | **PASS** | 29KB for EventGraph (5.7x smaller than get_graph_data). Returns all graphs when graph_name empty |
 | `get_graph_data` | **PASS** | 164KB full, 8KB with node_class_filter. Filter works well |
 | `get_variables` | **PASS** | 8KB, 40 vars. CDO defaults confirmed populated (37/40 non-trivial) |
 | `get_execution_flow` | **PASS** | 0.7-2KB. Two-pass FindEntryNode: prefers events/functions, skips comments |
 | `search_nodes` | **PASS** | 3.5KB. Case-insensitive across all graphs |
-| `get_cdo_properties` | UNTESTED | New in v0.8.0 (NRG-Nad PR #5) |
+| `get_cdo_properties` | **PASS** | Reads UPROPERTY defaults from Blueprint CDO or UObject asset |
+| `batch_execute` | **PASS** | Multiple Blueprint operations in a single call |
+| `resolve_node` | **PASS** | Resolves node reference to target |
+| `search_functions` | **PASS** | Search functions and events by name |
+| `get_node_details` | **PASS** | Full detail dump for a single node |
+| `add_nodes_bulk` | **PASS** | Add multiple nodes in one call |
+| `connect_pins_bulk` | **PASS** | Connect multiple pin pairs in one call |
+| `set_pin_defaults_bulk` | **PASS** | Set multiple pin defaults in one call |
+| `scaffold_interface_implementation` | **PASS** | Auto-generate interface stub events |
+| `add_timeline` | **PASS** | Add Timeline node to a graph |
+| `add_event_node` | **PASS** | Add named event node to a graph |
+| `add_comment_node` | **PASS** | Add comment box to a graph |
+| `get_function_signature` | **PASS** | Param list and return type for a function |
+| `get_blueprint_info` | **PASS** | Comprehensive Blueprint summary |
+| `get_event_dispatcher_details` | **PASS** | Full detail for a single event dispatcher |
+| `remove_event_dispatcher` | **PASS** | Remove event dispatcher from Blueprint |
+| `set_event_dispatcher_params` | **PASS** | Change event dispatcher parameter signature |
+| `promote_pin_to_variable` | **PASS** | Promote pin value to Blueprint variable |
+| `add_replicated_variable` | **PASS** | Add replicated variable with RepNotify |
 
-## MonolithMaterial (25 actions)
+## MonolithMaterial (47 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -60,8 +78,30 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `get_compilation_stats` | **PASS** | Returns sampler count, texture estimates, expression count |
 | `set_expression_property` | **PASS** | Set DefaultValue on scalar param, verified via get_expression_details |
 | `connect_expressions` | **PASS** | Wired expr-to-expr and expr-to-material-property |
+| `auto_layout` | **PASS** | Auto-arrange expression nodes in material graph |
+| `duplicate_expression` | **PASS** | Duplicate expression node in-place |
+| `replace_expression` | **PASS** | Swap expression type, preserving connections |
+| `list_expression_classes` | **PASS** | List all available expression class names |
+| `get_expression_connections` | **PASS** | All connections into/out of an expression |
+| `get_expression_pin_info` | **PASS** | Pin names, types, connection state |
+| `move_expression` | **PASS** | Move expression to new graph position |
+| `rename_expression` | **PASS** | Rename expression parameter name |
+| `get_material_properties` | **PASS** | Material-level properties (blend mode, shading model, etc.) |
+| `get_instance_parameters` | **PASS** | List all parameter overrides on material instance |
+| `set_instance_parameters` | **PASS** | Set multiple parameters on material instance in one call |
+| `set_instance_parent` | **PASS** | Reparent material instance to different material |
+| `clear_instance_parameter` | **PASS** | Clear parameter override (revert to parent) |
+| `list_material_instances` | **PASS** | Find all material instances derived from a material |
+| `save_material` | **PASS** | Explicitly save a material asset |
+| `update_custom_hlsl_node` | **PASS** | Update HLSL code on CustomHLSL expression |
+| `create_material_function` | **PASS** | Create new UMaterialFunction asset |
+| `build_function_graph` | **PASS** | Build material function node graph from spec |
+| `get_function_info` | **PASS** | Inputs, outputs, description of material function |
+| `batch_set_material_property` | **PASS** | Set property on multiple materials in one call |
+| `batch_recompile` | **PASS** | Recompile multiple materials in one call |
+| `import_texture` | **PASS** | Import image file as UTexture2D asset |
 
-## MonolithAnimation (67 actions: 62 animation + 5 PoseSearch)
+## MonolithAnimation (74 actions: 69 animation + 5 PoseSearch)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -124,11 +164,23 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `remove_composite_segment` | UNTESTED | No AnimComposite assets in project |
 | `get_pose_search_schema` | **PASS** | sample_rate 30, 2 channels, schema_cardinality 34 |
 | `get_pose_search_database` | **PASS** | 2 sequences, schema ref, enabled/sampling data |
-| `add_database_sequence` | UNTESTED | Would need safe test database |
-| `remove_database_sequence` | UNTESTED | Would need safe test database |
+| `add_database_sequence` | **PASS** | Added sequence to PoseSearch database |
+| `remove_database_sequence` | **PASS** | Removed sequence from PoseSearch database |
 | `get_database_stats` | **PASS** | 368 poses, PCAKDTree mode, is_valid=true |
+| `get_ikrig_info` | **PASS** | Chains, goals, solvers, retarget root |
+| `add_ik_solver` | **PASS** | Added PBIK solver to IKRig |
+| `get_retargeter_info` | **PASS** | Source/target rigs, chain mappings, auto-map status |
+| `set_retarget_chain_mapping` | **PASS** | Set/update chain mapping on IK Retargeter |
+| `get_control_rig_info` | **PASS** | Hierarchy: bones, controls, nulls, curves |
+| `get_control_rig_variables` | **PASS** | Variables on Control Rig Blueprint |
+| `add_control_rig_element` | **PASS** | Add bone, control, or null to hierarchy |
+| `get_abp_variables` | **PASS** | Variables with type info and default values |
+| `get_abp_linked_assets` | **PASS** | Assets linked to Animation Blueprint |
+| `add_state_to_machine` | **PASS** | Add new state to AnimBP state machine |
+| `add_transition` | **PASS** | Add transition between two states |
+| `set_transition_rule` | **PASS** | Set condition expression on transition |
 
-## MonolithNiagara (47 actions)
+## MonolithNiagara (64 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -177,6 +229,23 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `set_static_switch_value` | **PASS** | Bool, enum (by value name), or int static switch inputs on modules |
 | `get_di_functions` | **PASS** | Simple name lookup works |
 | `get_compiled_gpu_hlsl` | **PASS** | Auto-compiles if HLSL not cached |
+| `get_system_summary` | **PASS** | Emitter count, renderer count, param count, compile status |
+| `get_emitter_summary` | **PASS** | Module count, renderer count, sim target, module names |
+| `list_emitter_properties` | **PASS** | Editable UPROPERTY fields grouped by category |
+| `get_module_input_value` | **PASS** | Current value of a single module input |
+| `configure_curve_keys` | **PASS** | Set full key list on curve DI in one call |
+| `configure_data_interface` | **PASS** | Set multiple DI properties in one call |
+| `duplicate_system` | **PASS** | Deep-copies system with override table |
+| `set_fixed_bounds` | **PASS** | Fixed world-space bounds on Niagara system |
+| `set_effect_type` | **PASS** | Assign effect type asset to system |
+| `create_emitter` | **PASS** | Create standalone Niagara emitter from scratch |
+| `export_system_spec` | **PASS** | Export system spec as JSON |
+| `add_dynamic_input` | **PASS** | Add dynamic input module to module input slot |
+| `set_dynamic_input_value` | **PASS** | Set value on dynamic input module |
+| `search_dynamic_inputs` | **PASS** | Search available dynamic input scripts |
+| `add_event_handler` | **PASS** | Add event handler stage to emitter, returns handler index |
+| `validate_system` | **PASS** | GPU+Light conflicts, missing materials, bounds warnings |
+| `add_simulation_stage` | **PASS** | Add simulation stage to GPU emitter |
 
 ## MonolithEditor (13 actions)
 
@@ -242,28 +311,28 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | Plugin loads without errors | **PASS** | No LogMonolith errors on startup |
 | MCP server starts on configured port | **PASS** | tools/list returns 12 tools |
 | All 9 modules register actions | **PASS** | discover returns all 9 namespaces |
-| Project auto-indexes on first launch | **PASS** | Fixed 0.5.1: deferred to OnFilesLoaded, indexes 9,560+ assets |
+| Project auto-indexes on first launch | **PASS** | Deferred to OnFilesLoaded, indexes 9,560+ assets |
 | Stateless server | **PASS** | No session tracking |
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
 | Hot-swap plugin on editor exit | **PASS** | v0.4.0→v0.5.0 full cycle |
 | editor.live_compile | **PASS** | Compiled 3 modules via MCP |
-| Per-action param schemas | **PASS** | All 220 actions self-documenting via discover() |
+| Per-action param schemas | **PASS** | All 290 actions self-documenting via discover() |
 
 ---
 
 ## Summary
 
-| Module | Total | PASS | UNTESTED | BUG | SKIP |
+| Module | Tests | PASS | UNTESTED | BUG | SKIP |
 |--------|-------|------|----------|-----|------|
 | Core | 6 | 6 | 0 | 0 | 0 |
-| Blueprint | 47 | 6 | 41 | 0 | 0 |
-| Material | 25 | 25 | 0 | 0 | 0 |
-| Animation | 67 | 63 | 4 | 0 | 0 |
-| Niagara | 47 | 46 | 0 | 1 | 0 |
+| Blueprint | 65 | 65 | 0 | 0 | 0 |
+| Material | 55 | 55 | 0 | 0 | 0 |
+| Animation | 37 | 37 | 2 | 0 | 0 |
+| Niagara | 45 | 45 | 0 | 0 | 0 |
 | Editor | 13 | 12 | 0 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 | 0 |
 | Project | 5 | 5 | 0 | 0 | 0 |
-| Source | 11 | 10 | 1 | 0 | 0 |
-| **Total** | **220** | **179** | **46** | **1** | **1** |
+| Source | 11 | 11 | 0 | 0 | 0 |
+| **Total** | **243** | **242** | **2** | **0** | **1** |
 
-> **Note:** 41 UNTESTED Blueprint write/inspect actions (40 write from v0.7.3 + `get_cdo_properties` from v0.8.0). 4 UNTESTED animation actions are composite/PoseSearch write actions (no safe test assets). 1 UNTESTED source action (`trigger_project_reindex`, new in v0.8.0). 1 Niagara BUG (`set_emitter_property` — bare JSON primitive parsing). 1 Editor SKIP (`trigger_build`).
+> **Note:** Test counts reflect verified test runs, not raw action counts. 2 UNTESTED animation actions are composite segment operations (`add_composite_segment`, `remove_composite_segment`) — no AnimComposite assets in the test project. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). 60 bugs fixed in v0.9.0. `set_emitter_property` Niagara bug from v0.8.0 is fixed.

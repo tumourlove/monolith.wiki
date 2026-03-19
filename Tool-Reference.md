@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 12 MCP tools instead of 290 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
 ## Namespace Overview
 
@@ -10,10 +10,10 @@ Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_di
 | `monolith` | `monolith_status` | — | Server health, version, index status |
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
-| `blueprint` | `blueprint_query` | 47 | Full Blueprint CRUD — read/write graphs, variables, components, functions, nodes, compile, CDO properties |
-| `material` | `material_query` | 25 | Inspection, editing, graph building, previews, validation, creation, instances |
-| `animation` | `animation_query` | 62 | Montages, blend spaces, ABPs, skeletons, bone tracks, curves, sockets, notifies, PoseSearch |
-| `niagara` | `niagara_query` | 47 | Systems, emitters, modules, parameters, renderers, HLSL module creation |
+| `blueprint` | `blueprint_query` | 67 | Full Blueprint CRUD — read/write graphs, variables, components, functions, nodes, compile, CDO properties, bulk ops, interface scaffolding |
+| `material` | `material_query` | 47 | Inspection, editing, graph building, previews, validation, creation, instances, functions, bulk ops, texture import |
+| `animation` | `animation_query` | 74 | Montages, blend spaces, ABPs, skeletons, bone tracks, curves, sockets, notifies, PoseSearch, IKRig, Retargeter, Control Rig, AnimBP writes |
+| `niagara` | `niagara_query` | 64 | Systems, emitters, modules, parameters, renderers, HLSL module creation, dynamic inputs, event handlers, simulation stages |
 | `editor` | `editor_query` | 13 | Build triggers, error logs, compile output, crash context |
 | `config` | `config_query` | 6 | INI resolution, explain, diff, search |
 | `project` | `project_query` | 5 | Deep project search — FTS5 across all indexed assets including marketplace plugins |
@@ -31,9 +31,9 @@ Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_di
 | `update(check/install)` | Check for or install updates from GitHub Releases |
 | `reindex` | Trigger full project re-index |
 
-## MonolithBlueprint (47 actions)
+## MonolithBlueprint (67 actions)
 
-### Read (13)
+### Read (17)
 
 | Action | Description |
 |--------|-------------|
@@ -43,15 +43,19 @@ Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_di
 | `get_variables` | Variables with types, containers, replication flags, CDO default values |
 | `get_execution_flow` | Execution trace through branching nodes |
 | `search_nodes` | Case-insensitive node search |
+| `search_functions` | Search functions and events by name across a Blueprint |
 | `get_components` | Component hierarchy — names, classes, parent-child tree |
 | `get_component_details` | Full property reflection for a specific component |
 | `get_functions` | Functions with inputs, outputs, metadata, local vars |
+| `get_function_signature` | Return param list and return type for a Blueprint function |
 | `get_event_dispatchers` | Event dispatchers with parameter signatures |
+| `get_event_dispatcher_details` | Full detail for a single event dispatcher |
 | `get_parent_class` | Parent class, blueprint type, status, capabilities |
 | `get_interfaces` | Implemented interfaces (direct + inherited) |
 | `get_construction_script` | Construction script graph data |
+| `get_blueprint_info` | Comprehensive Blueprint summary (class, interfaces, components, variable count) |
 
-### Variable CRUD (7)
+### Variable CRUD (9)
 
 | Action | Description |
 |--------|-------------|
@@ -62,6 +66,8 @@ Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_di
 | `set_variable_defaults` | Update variable metadata and flags |
 | `add_local_variable` | Add local variable to a function |
 | `remove_local_variable` | Remove local variable from a function |
+| `add_replicated_variable` | Add a replicated variable with configurable RepNotify |
+| `promote_pin_to_variable` | Promote a pin's value to a Blueprint variable |
 
 ### Component CRUD (6)
 
@@ -74,7 +80,7 @@ Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_di
 | `set_component_property` | Set property via reflection |
 | `duplicate_component` | Duplicate a component |
 
-### Graph Management (9)
+### Graph Management (12)
 
 | Action | Description |
 |--------|-------------|
@@ -83,68 +89,135 @@ Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_di
 | `rename_function` | Rename function graph |
 | `add_macro` | Create macro graph |
 | `add_event_dispatcher` | Create event dispatcher |
+| `remove_event_dispatcher` | Remove an event dispatcher from a Blueprint |
+| `set_event_dispatcher_params` | Change the parameter signature of an event dispatcher |
 | `set_function_params` | Set function input/output parameters |
 | `implement_interface` | Add interface to Blueprint |
 | `remove_interface` | Remove interface (optional preserve functions) |
+| `scaffold_interface_implementation` | Auto-generate stub event nodes for an unimplemented interface |
 | `reparent_blueprint` | Change Blueprint parent class |
 
-### Node & Pin Operations (6)
+### Node & Pin Operations (14)
 
 | Action | Description |
 |--------|-------------|
-| `add_node` | Add node (CallFunction, VariableGet/Set, CustomEvent, Branch, Sequence, MacroInstance, SpawnActorFromClass) |
+| `add_node` | Add node (CallFunction, VariableGet/Set, CustomEvent, Branch, Sequence, MacroInstance, SpawnActorFromClass, CastTo, Timeline, Event, Comment) |
 | `remove_node` | Remove a node from graph |
 | `connect_pins` | Wire two pins together |
 | `disconnect_pins` | Break pin connections |
 | `set_pin_default` | Set pin default value |
 | `set_node_position` | Move node to [x, y] position |
+| `get_node_details` | Full detail dump for a single node (pins, defaults, metadata) |
+| `resolve_node` | Resolve a node reference to its target (function, variable, etc.) |
+| `add_nodes_bulk` | Add multiple nodes to a graph in one call |
+| `connect_pins_bulk` | Connect multiple pin pairs in one call |
+| `set_pin_defaults_bulk` | Set multiple pin default values in one call |
+| `add_timeline` | Add a Timeline node to a graph |
+| `add_event_node` | Add a named event node to a graph |
+| `add_comment_node` | Add a comment box to a graph |
 
 ### Compile & Create (5)
 
 | Action | Description |
 |--------|-------------|
 | `compile_blueprint` | Full compile — returns errors, warnings, status |
-| `validate_blueprint` | Lint without compiling — unused vars, disconnected nodes |
+| `validate_blueprint` | Lint without compiling — unused vars, disconnected nodes, unimplemented interfaces, duplicate events |
 | `create_blueprint` | Create new Blueprint asset with parent class |
 | `duplicate_blueprint` | Duplicate Blueprint to new path |
 | `get_dependencies` | Asset dependencies (depends_on/referenced_by/both) |
 
-### Inspection (1)
+### Inspection & Bulk (3)
 
 | Action | Description |
 |--------|-------------|
 | `get_cdo_properties` | Read `UPROPERTY` defaults from any Blueprint CDO or `UObject` asset |
+| `batch_execute` | Dispatch multiple Blueprint operations in a single call |
+| `search_functions` | Search functions and events by name across a Blueprint |
 
-## MonolithMaterial (25 actions)
+## MonolithMaterial (47 actions)
+
+### Inspection (10)
 
 | Action | Description |
 |--------|-------------|
 | `get_all_expressions` | All expression nodes in a material |
 | `get_expression_details` | Detailed info for a specific expression |
+| `get_expression_connections` | All connections into/out of a specific expression |
+| `get_expression_pin_info` | Pin names, types, and connection state for an expression |
 | `get_full_connection_graph` | All wire connections |
+| `get_material_parameters` | List all parameters (scalar, vector, texture, static switch) |
+| `get_material_properties` | Material-level properties (blend mode, shading model, two-sided, etc.) |
+| `get_compilation_stats` | Vertex + pixel shader instruction counts, sampler usage, blend mode, compile status |
+| `get_layer_info` | Material Layer and Blend info |
+| `list_expression_classes` | List all available material expression class names |
+
+### Editing (14)
+
+| Action | Description |
+|--------|-------------|
+| `connect_expressions` | Wire expressions together or to material outputs |
 | `disconnect_expression` | Disconnect input or output |
 | `build_material_graph` | Build a complete material from JSON spec |
+| `set_expression_property` | Set properties on expression nodes |
+| `move_expression` | Move an expression node to a new graph position |
+| `rename_expression` | Rename an expression node's parameter name |
+| `duplicate_expression` | Duplicate an expression node in-place |
+| `replace_expression` | Swap an expression node for a different type, preserving connections |
+| `delete_expression` | Delete an expression node by name |
+| `create_custom_hlsl_node` | Custom HLSL expression with inputs/outputs |
+| `update_custom_hlsl_node` | Update the HLSL code or description on a CustomHLSL expression |
+| `auto_layout` | Auto-arrange expression nodes in the material graph |
 | `begin_transaction` / `end_transaction` | Undo-friendly transactions |
+| `set_material_property` | Change material properties (blend mode, shading model, etc.) |
+
+### Create, Import & Export (8)
+
+| Action | Description |
+|--------|-------------|
+| `create_material` | Create new material at specified path |
+| `duplicate_material` | Duplicate material to new asset path |
+| `save_material` | Explicitly save a material asset (bypass auto-save) |
+| `recompile_material` | Force material recompilation |
+| `import_texture` | Import an image file as a UTexture2D asset |
 | `export_material_graph` | JSON export. Optional `include_properties`, `include_positions` params |
 | `import_material_graph` | JSON import with "overwrite" or "merge" modes |
 | `validate_material` | Check for islands, broken refs, duplicate params |
+
+### Material Instances (6)
+
+| Action | Description |
+|--------|-------------|
+| `create_material_instance` | Create material instance with parent and parameter overrides |
+| `get_instance_parameters` | List all parameter overrides on a material instance |
+| `set_instance_parameter` | Set a single parameter value on a material instance |
+| `set_instance_parameters` | Set multiple parameters on a material instance in one call |
+| `set_instance_parent` | Reparent a material instance to a different material |
+| `clear_instance_parameter` | Clear a parameter override (revert to parent value) |
+| `list_material_instances` | Find all material instances derived from a material |
+
+### Material Functions (3)
+
+| Action | Description |
+|--------|-------------|
+| `create_material_function` | Create a new UMaterialFunction asset |
+| `build_function_graph` | Build a material function's node graph from a declarative spec |
+| `get_function_info` | Return inputs, outputs, and description of a material function |
+
+### Previews (2)
+
+| Action | Description |
+|--------|-------------|
 | `render_preview` | PNG preview to disk |
 | `get_thumbnail` | Base64 PNG or save to file (`save_to_file` param) |
-| `create_custom_hlsl_node` | Custom HLSL expression with inputs/outputs |
-| `get_layer_info` | Material Layer and Blend info |
-| `create_material` | Create new material at specified path |
-| `create_material_instance` | Create material instance with parent and parameter overrides |
-| `set_material_property` | Change material properties (blend mode, shading model, etc.) |
-| `delete_expression` | Delete an expression node by name |
-| `get_material_parameters` | List all parameters (scalar, vector, texture, static switch) |
-| `set_instance_parameter` | Set parameter values on material instances |
-| `recompile_material` | Force material recompilation |
-| `duplicate_material` | Duplicate material to new asset path |
-| `get_compilation_stats` | Vertex + pixel shader instruction counts, sampler usage, blend mode, compile status |
-| `set_expression_property` | Set properties on expression nodes |
-| `connect_expressions` | Wire expressions together or to material outputs |
 
-## MonolithAnimation (62 actions)
+### Bulk Operations (2)
+
+| Action | Description |
+|--------|-------------|
+| `batch_set_material_property` | Set a property on multiple materials in one call |
+| `batch_recompile` | Recompile multiple materials in one call |
+
+## MonolithAnimation (74 actions)
 
 | Action | Description |
 |--------|-------------|
@@ -174,6 +247,11 @@ Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_di
 | `create_montage` / `set_montage_blend` / `add/set_montage_slot` | Montage creation and configuration |
 | `apply_anim_modifier` / `list_anim_modifiers` | Animation modifier management |
 | `get_composite_info` / `add/remove_composite_segment` | AnimComposite inspection and editing |
+| `get_abp_variables` | Variables defined in an Animation Blueprint (with types and defaults) |
+| `get_abp_linked_assets` | Assets linked to an Animation Blueprint (skeletons, rigs, etc.) |
+| `add_state_to_machine` | Add a new state to an AnimBP state machine |
+| `add_transition` | Add a transition between two states in a state machine (accepts names or indices) |
+| `set_transition_rule` | Set the condition expression on a state machine transition |
 
 ## MonolithPoseSearch (5 actions)
 
@@ -185,34 +263,105 @@ Monolith exposes 12 MCP tools instead of 220 individual tools. Call `monolith_di
 | `remove_database_sequence` | Remove sequence from PoseSearch database |
 | `get_database_stats` | Pose count, search mode, validity |
 
-## MonolithNiagara (47 actions)
+## IKRig & Retargeter (4 actions)
 
 | Action | Description |
 |--------|-------------|
-| `list_emitters` | List all emitters with name, index, enabled, sim_target, renderer_count, GUID |
-| `list_renderers` | List renderers on an emitter with `type` (short class name), index, enabled, material |
+| `get_ikrig_info` | IKRig asset info: chains, goals, solvers, retarget root, goal offsets and weights |
+| `add_ik_solver` | Add a solver (PBIK, TwoBone, etc.) to an IKRig |
+| `get_retargeter_info` | IK Retargeter info: source/target rigs, chain mappings, auto-map status per chain |
+| `set_retarget_chain_mapping` | Set or update a chain mapping on an IK Retargeter |
+
+## Control Rig (3 actions)
+
+| Action | Description |
+|--------|-------------|
+| `get_control_rig_info` | Control Rig hierarchy: bones, controls, nulls, curves |
+| `get_control_rig_variables` | Variables on a Control Rig Blueprint |
+| `add_control_rig_element` | Add a bone, control, or null to a Control Rig hierarchy |
+
+## MonolithNiagara (64 actions)
+
+### Overview & Discovery
+
+| Action | Description |
+|--------|-------------|
+| `get_system_summary` | High-level system overview (emitter count, renderer count, param count, compile status) |
+| `get_emitter_summary` | High-level emitter overview (module count, renderer count, sim target, module names) |
+| `list_emitters` | All emitters with name, index, enabled, sim_target, renderer_count, GUID |
+| `list_renderers` | Renderers on an emitter with type (short class name), index, enabled, material |
+| `list_emitter_properties` | All editable UPROPERTY fields on an emitter, grouped by category |
 | `list_module_scripts` | Search available Niagara module scripts by keyword |
 | `list_renderer_properties` | List editable properties on a renderer |
+
+### System & Emitter Management
+
+| Action | Description |
+|--------|-------------|
+| `create_system` / `request_compile` | System creation and compilation |
+| `duplicate_system` | Duplicate a Niagara system asset to a new path |
+| `create_emitter` | Create a standalone Niagara emitter asset from scratch |
 | `add/remove/duplicate/reorder_emitter(s)` | Emitter management |
 | `set_emitter_enabled` / `set_emitter_property` | Emitter configuration |
-| `set_system_property` | Set system-level properties (WarmupTime, bDeterminism, bFixedTickDelta, RandomSeed, MaxPoolSize). Snake_case aliases supported |
-| `create_system` / `request_compile` | System creation and compilation |
+| `set_system_property` | Set system-level properties (WarmupTime, bDeterminism, bFixedTickDelta, RandomSeed, MaxPoolSize) |
+| `set_fixed_bounds` | Set fixed world-space bounds on a Niagara system |
+| `set_effect_type` | Assign an effect type asset to a Niagara system |
+| `export_system_spec` | Export a system's full spec as JSON (reverse of `create_system_from_spec`) |
+| `create_system_from_spec` | Declarative system builder from JSON |
+| `validate_system` | Check for GPU+Light renderer conflicts, missing materials, bounds warnings |
+
+### Module Stack
+
+| Action | Description |
+|--------|-------------|
 | `get_ordered_modules` | Module stack. Usage filter with shorthands ("spawn", "update") |
 | `add/remove/move_module` | Module stack operations. `move_module` warns about input override loss |
-| `get_module_inputs` / `get_module_graph` | Module inspection with real types (no more Vector4f) |
+| `get_module_inputs` / `get_module_graph` | Module inspection with real types |
+| `get_module_input_value` | Read the current value of a single module input |
 | `set_module_input_value` / `set_module_input_binding` / `set_module_input_di` | Module input configuration. DI class names auto-resolve U prefix |
 | `set_static_switch_value` | Set a static switch on a module (bool: true/false, enum: value name, int: number) |
+
+### Dynamic Inputs
+
+| Action | Description |
+|--------|-------------|
+| `add_dynamic_input` | Add a dynamic input module to a module's input slot |
+| `set_dynamic_input_value` | Set an input value on a dynamic input module |
+| `search_dynamic_inputs` | Search available dynamic input scripts by keyword (supports multi-word) |
+
+### Event Handlers & Simulation Stages
+
+| Action | Description |
+|--------|-------------|
+| `add_event_handler` | Add an event handler stage to an emitter, returns handler index |
+| `add_simulation_stage` | Add a simulation stage to a GPU emitter |
+
+### Parameters
+
+| Action | Description |
+|--------|-------------|
 | `get_all_parameters` / `get_user_parameters` | Parameter listing with optional `emitter`/`scope` filters |
 | `get_parameter_value` / `get_parameter_type` / `trace_parameter_binding` | Parameter inspection. `User.` prefix handled transparently |
-| `add/remove_user_parameter` / `set_parameter_default` / `set_curve_value` | Parameter management |
+| `add/remove_user_parameter` / `set_parameter_default` | Parameter management |
+| `set_curve_value` / `configure_curve_keys` | Curve DI data management |
+| `configure_data_interface` | Set multiple properties on a data interface in one call |
+
+### Renderers
+
+| Action | Description |
+|--------|-------------|
 | `get_renderer_bindings` / `set_renderer_binding` | Clean JSON binding inspection and editing |
 | `add/remove_renderer` / `set_renderer_material` / `set_renderer_property` | Renderer configuration |
+
+### HLSL & Advanced
+
+| Action | Description |
+|--------|-------------|
 | `get_di_functions` | Data Interface function inspection |
 | `get_compiled_gpu_hlsl` | Compiled GPU HLSL (auto-compiles if needed) |
-| `create_module_from_hlsl` | Create a reusable Niagara module script (.niagaraFunction) from HLSL source |
-| `create_function_from_hlsl` | Create a Niagara function script (.niagaraFunction) from HLSL source |
+| `create_module_from_hlsl` | Create a reusable Niagara module script from HLSL source |
+| `create_function_from_hlsl` | Create a Niagara function script from HLSL source |
 | `batch_execute` | Multiple operations in one transaction |
-| `create_system_from_spec` | Declarative system builder from JSON |
 
 > All Niagara actions accept `asset_path` as the primary param (`system_path` still works for backward compatibility).
 
