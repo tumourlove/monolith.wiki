@@ -4,21 +4,21 @@ Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_di
 
 ## Namespace Overview
 
-| Namespace | Tool | Actions | Description |
-|-----------|------|---------|-------------|
-| `monolith` | `monolith_discover` | — | List available actions per namespace (includes param schemas) |
+| Namespace | Tool | Actions | Domain |
+|-----------|------|---------|--------|
+| `monolith` | `monolith_discover` | — | Discovery and introspection |
 | `monolith` | `monolith_status` | — | Server health, version, index status |
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
-| `blueprint` | `blueprint_query` | 86 | Full Blueprint CRUD — read/write graphs, variables, components, functions, nodes, compile, CDO properties, bulk ops, interface scaffolding, auto-layout |
-| `material` | `material_query` | 57 | Inspection, editing, graph building, previews, validation, creation, instances, functions, bulk ops, texture import |
-| `animation` | `animation_query` | 115 | Montages, blend spaces, ABPs, skeletons, bone tracks, curves, sockets, notifies, PoseSearch, IKRig, Retargeter, Control Rig, AnimBP writes |
-| `niagara` | `niagara_query` | 96 | Systems, emitters, modules, parameters, renderers, HLSL module creation, dynamic inputs, event handlers, simulation stages, NPC systems, effect types |
-| `editor` | `editor_query` | 19 | Build triggers, error logs, compile output, crash context, scene capture, texture import |
-| `config` | `config_query` | 6 | INI resolution, explain, diff, search |
-| `project` | `project_query` | 7 | Deep project search — FTS5 across all indexed assets including marketplace plugins |
-| `source` | `source_query` | 11 | Native C++ engine source lookup, call graphs, class hierarchy, project reindex |
-| `ui` | `ui_query` | 42 | UI widget blueprint CRUD, templates, styling, animation, settings scaffolding, accessibility |
+| `blueprint` | `blueprint_query` | 86 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation |
+| `material` | `material_query` | 57 | Materials, instances, functions, graph building, HLSL, texture import, previews, batch ops |
+| `animation` | `animation_query` | 115 | Sequences, montages, blend spaces, ABP state machines, PoseSearch, IK Rigs, Control Rig, skeleton management |
+| `niagara` | `niagara_query` | 96 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, NPC support |
+| `editor` | `editor_query` | 19 | Build/compile triggers, log ring buffer, crash context, scene capture, texture import |
+| `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
+| `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
+| `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required |
+| `ui` | `ui_query` | 42 | UMG widget CRUD, pre-built templates, styling, animation, game scaffolding, accessibility |
 
 ---
 
@@ -33,6 +33,8 @@ Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_di
 | `reindex` | Trigger full project re-index |
 
 ## MonolithBlueprint (86 actions)
+
+Complete Blueprint lifecycle management. Create Blueprints from any parent class, then build them out entirely through MCP — add variables (including replicated with RepNotify), components with hierarchy, functions with full signatures, macros, event dispatchers. Wire up node graphs with typed pins, set defaults, connect execution flow. Bulk operations let you add dozens of nodes and wire them in a single call. Sugiyama auto-layout cleans up messy graphs. Interface scaffolding auto-generates stub event nodes for unimplemented interfaces. CDO property reading gives reflection-level access to any UPROPERTY default. Validation catches unused variables, disconnected nodes, duplicate events, and unimplemented interfaces without triggering a full compile.
 
 ### Read (17)
 
@@ -137,6 +139,8 @@ Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_di
 
 ## MonolithMaterial (57 actions)
 
+Full material authoring pipeline. Create materials, material instances, and material functions from scratch. Build complete material graphs from a declarative JSON spec — one call to define expressions, wire connections, and set properties. Or work incrementally: add expressions, connect them, set properties, recompile. Custom HLSL expression nodes with typed inputs/outputs. Material instances with full parameter override lifecycle — scalar, vector, texture, static switch. Import textures from disk directly into UE assets. Render material previews to PNG or base64. Validate graphs for islands, broken references, and duplicate parameters. Export/import graphs as JSON for templating, migration, or version control. Batch operations across multiple materials. Compilation stats give you shader instruction counts and sampler usage.
+
 ### Inspection (10)
 
 | Action | Description |
@@ -220,6 +224,8 @@ Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_di
 
 ## MonolithAnimation (115 actions)
 
+The most comprehensive animation tooling available through any MCP server. Covers the entire UE animation pipeline — from raw sequences and bone-level key editing through montages, blend spaces, and composites, all the way up to Animation Blueprint state machines with structural writes. PoseSearch integration for motion matching workflows. IK Rig and Retargeter configuration. Control Rig hierarchy manipulation. Skeleton management with socket CRUD, virtual bones, and curve editing. Notify systems with track management and duration control. This isn't read-only inspection — you can add states to ABP state machines, wire transitions, and set transition rule expressions programmatically.
+
 | Action | Description |
 |--------|-------------|
 | `add/delete/set_section_*` | Montage section management |
@@ -256,6 +262,8 @@ Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_di
 
 ## MonolithPoseSearch (5 actions)
 
+Motion matching support via Epic's PoseSearch plugin. Read schema configurations (channels, sample rates, cardinality), inspect databases (sequences, sampling data), and manage database contents — add or remove animation sequences and query stats like pose count and search mode. Useful for setting up and iterating on motion matching configurations without touching the editor UI.
+
 | Action | Description |
 |--------|-------------|
 | `get_pose_search_schema` | Schema channels, sample rate, cardinality |
@@ -266,6 +274,8 @@ Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_di
 
 ## IKRig & Retargeter (4 actions)
 
+Inspect and configure IK Rigs and IK Retargeters. Read chain definitions, goals, solvers, and retarget roots from IK Rigs. Add solvers (PBIK, TwoBone, etc.). Inspect Retargeter chain mappings between source and target rigs, including auto-map status per chain. Set or update chain mappings programmatically — essential for retargeting workflows where you need to map skeletons with different bone structures.
+
 | Action | Description |
 |--------|-------------|
 | `get_ikrig_info` | IKRig asset info: chains, goals, solvers, retarget root, goal offsets and weights |
@@ -275,6 +285,8 @@ Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_di
 
 ## Control Rig (3 actions)
 
+Read and modify Control Rig Blueprints. Inspect the full hierarchy — bones, controls, nulls, and curves. Read variables defined on the Control Rig. Add new elements (bones, controls, nulls) to the hierarchy with parent specification. Useful for procedural rig setup and bulk configuration.
+
 | Action | Description |
 |--------|-------------|
 | `get_control_rig_info` | Control Rig hierarchy: bones, controls, nulls, curves |
@@ -282,6 +294,8 @@ Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_di
 | `add_control_rig_element` | Add a bone, control, or null to a Control Rig hierarchy |
 
 ## MonolithNiagara (96 actions)
+
+Deep Niagara control — from system creation to individual module input configuration. Build complete particle systems from declarative JSON specs, or work incrementally through the module stack. Dynamic inputs get full lifecycle support: search available scripts, attach them to module inputs, configure their sub-inputs, read the tree, remove them. Event handler and simulation stage CRUD for advanced GPU particle workflows. Create custom Niagara modules and functions directly from HLSL source — define typed inputs/outputs, write the shader body, and it produces a proper `.niagaraFunction` asset that appears in the module stack with overridable pins. Renderer management with mesh, ribbon, and SubUV presets. Data interface configuration supports JSON arrays and structs. Export any system as a complete JSON spec for diffing, templating, or version control. System validation catches common issues like GPU+Light renderer conflicts. NPC particle system support with 5 dedicated actions. Override-preserving module reorder.
 
 ### Overview & Discovery
 
@@ -460,6 +474,8 @@ All Niagara actions that take `emitter_name` also accept a numeric string index 
 
 ## MonolithEditor (19 actions)
 
+Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures.
+
 | Action | Description |
 |--------|-------------|
 | `trigger_build` | Trigger full UBT build |
@@ -473,6 +489,8 @@ All Niagara actions that take `emitter_name` also accept a numeric string index 
 
 ## MonolithConfig (6 actions)
 
+INI config resolution and debugging. UE's config system stacks multiple INI files (Base, Default, Saved, platform overrides) and it's not always obvious which layer wins. These actions resolve any setting to its effective value, show a multi-layer breakdown of where the value comes from, diff your project against engine defaults, and search across all config files. Essential for debugging "why isn't this setting taking effect" situations.
+
 | Action | Description |
 |--------|-------------|
 | `resolve_setting` | Resolve a config key to its effective value |
@@ -484,6 +502,8 @@ All Niagara actions that take `emitter_name` also accept a numeric string index 
 
 ## MonolithIndex / Project (7 actions)
 
+Deep project search powered by SQLite FTS5. The plugin automatically indexes every asset in your project on editor startup — including marketplace plugins — into a searchable database. Full-text search with ranking and match highlighting. Bidirectional dependency tracing (what does this asset depend on, what references it). Filter by asset type with pagination. Deep asset details pull nodes, variables, and connections. Covers 9,500+ assets out of the box with zero configuration.
+
 | Action | Description |
 |--------|-------------|
 | `search` | FTS5 full-text search across all indexed assets |
@@ -494,7 +514,7 @@ All Niagara actions that take `emitter_name` also accept a numeric string index 
 
 ## MonolithSource (11 actions)
 
-The source indexer runs natively in C++ — no Python required. Engine source is indexed automatically on startup. Project C++ source can be indexed separately with `Scripts/index_project.py`.
+1M+ C++ symbols indexed natively in C++ — no Python, no external tools, no network access required. The engine source indexer runs automatically on startup and builds a local SQLite database of every class, function, enum, struct, and macro in UE. Read full class source or just the member list. Traverse call graphs in both directions (callers and callees). Walk class hierarchies with configurable depth. Search symbols by name across the entire engine codebase. Read raw source files by relative path. Optional project C++ indexing (via `Scripts/index_project.py`) adds your own source code alongside engine symbols, enabling `find_callers`/`find_callees`/`get_class_hierarchy` results that span both engine and project code.
 
 | Action | Description |
 |--------|-------------|
@@ -511,10 +531,6 @@ The source indexer runs natively in C++ — no Python required. Engine source is
 
 ## MonolithUI (42 actions)
 
-UI widget blueprint CRUD, templates, styling, animation, settings scaffolding, and accessibility. Covers the full UMG widget lifecycle from creation to runtime configuration.
+Full UMG widget lifecycle — from creation to runtime configuration, with a template system that generates complete, functional UI from a single call. Widget Blueprint CRUD with hierarchy management. The template system is the headline feature: call one action and get a fully wired-up HUD, main menu, settings screen, dialog box, loading screen, inventory grid, save/load menu, or toast notification system. These aren't empty shells — they come with proper widget hierarchy, data bindings, event handling, and navigation. Styling system for consistent theming across your UI. Widget animation support. Game-level scaffolding actions generate settings systems, save games, audio managers, input rebinding, and accessibility configurations. Built-in accessibility audit checks your UI against common accessibility standards.
 
-| Action | Description |
-|--------|-------------|
-| Widget creation, templates, styling, animation, settings scaffolding, accessibility | 42 actions covering the full UMG pipeline |
-
-> For the full action list with parameter schemas, call `monolith_discover("ui")` or check `Docs/API_REFERENCE.md`.
+For the full action list with parameter schemas, call `monolith_discover("ui")` or check `Docs/API_REFERENCE.md`.
