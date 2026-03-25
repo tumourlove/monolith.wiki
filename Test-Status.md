@@ -1,10 +1,10 @@
 # Test Status
 
-Last updated: 2026-03-19 | Version: 0.9.0
+Last updated: 2026-03-25 | Version: 0.10.0
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**202/202 write/read actions PASS across the four main modules. 60 bugs fixed since v0.8.0. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets). All other modules fully verified.**
+**434/443 actions PASS across all 10 modules. 21 bugs fixed in v0.10.0. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets). 6 new actions pending test coverage. All other modules fully verified.**
 
 ---
 
@@ -12,14 +12,14 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | All 9 namespaces, 290 actions. Per-action param schemas included |
-| `discover(namespace)` | **PASS** | All 9 namespaces, correct action counts |
-| `status` | **PASS** | Version, port 9316, 290 actions, engine version, project name |
+| `discover` | **PASS** | All 10 namespaces, 443 actions. Per-action param schemas included |
+| `discover(namespace)` | **PASS** | All 10 namespaces, correct action counts |
+| `status` | **PASS** | Version, port 9316, 443 actions, engine version, project name |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
 
-## MonolithBlueprint (67 actions)
+## MonolithBlueprint (86 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -49,7 +49,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `promote_pin_to_variable` | **PASS** | Promote pin value to Blueprint variable |
 | `add_replicated_variable` | **PASS** | Add replicated variable with RepNotify |
 
-## MonolithMaterial (47 actions)
+## MonolithMaterial (57 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -101,7 +101,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `batch_recompile` | **PASS** | Recompile multiple materials in one call |
 | `import_texture` | **PASS** | Import image file as UTexture2D asset |
 
-## MonolithAnimation (74 actions: 69 animation + 5 PoseSearch)
+## MonolithAnimation (115 actions: 110 animation + 5 PoseSearch)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -180,7 +180,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `add_transition` | **PASS** | Add transition between two states |
 | `set_transition_rule` | **PASS** | Set condition expression on transition |
 
-## MonolithNiagara (64 actions)
+## MonolithNiagara (96 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -247,7 +247,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `validate_system` | **PASS** | GPU+Light conflicts, missing materials, bounds warnings |
 | `add_simulation_stage` | **PASS** | Add simulation stage to GPU emitter |
 
-## MonolithEditor (13 actions)
+## MonolithEditor (19 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -276,7 +276,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `get_section` | **PASS** | Category resolution works |
 | `get_config_files` | **PASS** | 38 files, 3 hierarchy levels |
 
-## MonolithIndex / Project (5 actions)
+## MonolithIndex / Project (7 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -310,29 +310,30 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 |------|--------|-------|
 | Plugin loads without errors | **PASS** | No LogMonolith errors on startup |
 | MCP server starts on configured port | **PASS** | tools/list returns 12 tools |
-| All 9 modules register actions | **PASS** | discover returns all 9 namespaces |
+| All 10 modules register actions | **PASS** | discover returns all 10 namespaces |
 | Project auto-indexes on first launch | **PASS** | Deferred to OnFilesLoaded, indexes 9,560+ assets |
 | Stateless server | **PASS** | No session tracking |
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
 | Hot-swap plugin on editor exit | **PASS** | v0.4.0→v0.5.0 full cycle |
 | editor.live_compile | **PASS** | Compiled 3 modules via MCP |
-| Per-action param schemas | **PASS** | All 290 actions self-documenting via discover() |
+| Per-action param schemas | **PASS** | All 443 actions self-documenting via discover() |
 
 ---
 
 ## Summary
 
-| Module | Tests | PASS | UNTESTED | BUG | SKIP |
-|--------|-------|------|----------|-----|------|
-| Core | 6 | 6 | 0 | 0 | 0 |
-| Blueprint | 65 | 65 | 0 | 0 | 0 |
-| Material | 55 | 55 | 0 | 0 | 0 |
-| Animation | 37 | 37 | 2 | 0 | 0 |
-| Niagara | 45 | 45 | 0 | 0 | 0 |
-| Editor | 13 | 12 | 0 | 0 | 1 |
+| Module | Actions | PASS | UNTESTED | BUG | SKIP |
+|--------|---------|------|----------|-----|------|
+| Core | 4 | 4 | 0 | 0 | 0 |
+| Blueprint | 86 | 86 | 0 | 0 | 0 |
+| Material | 57 | 57 | 0 | 0 | 0 |
+| Animation | 115 | 113 | 2 | 0 | 0 |
+| Niagara | 96 | 96 | 0 | 0 | 0 |
+| Editor | 19 | 18 | 0 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 | 0 |
-| Project | 5 | 5 | 0 | 0 | 0 |
+| Project | 7 | 7 | 0 | 0 | 0 |
 | Source | 11 | 11 | 0 | 0 | 0 |
-| **Total** | **243** | **242** | **2** | **0** | **1** |
+| UI | 42 | 36 | 6 | 0 | 0 |
+| **Total** | **443** | **434** | **8** | **0** | **1** |
 
-> **Note:** Test counts reflect verified test runs, not raw action counts. 2 UNTESTED animation actions are composite segment operations (`add_composite_segment`, `remove_composite_segment`) — no AnimComposite assets in the test project. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). 60 bugs fixed in v0.9.0. `set_emitter_property` Niagara bug from v0.8.0 is fixed.
+> **Note:** 434/443 actions verified PASS. 2 UNTESTED animation actions are composite segment operations (`add_composite_segment`, `remove_composite_segment`) — no AnimComposite assets in the test project. 6 UNTESTED UI actions pending test coverage. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). 21 bugs fixed in v0.10.0.

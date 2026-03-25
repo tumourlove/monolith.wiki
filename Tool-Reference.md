@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes 12 MCP tools instead of 290 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
 ## Namespace Overview
 
@@ -10,14 +10,15 @@ Monolith exposes 12 MCP tools instead of 290 individual tools. Call `monolith_di
 | `monolith` | `monolith_status` | — | Server health, version, index status |
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
-| `blueprint` | `blueprint_query` | 67 | Full Blueprint CRUD — read/write graphs, variables, components, functions, nodes, compile, CDO properties, bulk ops, interface scaffolding |
-| `material` | `material_query` | 47 | Inspection, editing, graph building, previews, validation, creation, instances, functions, bulk ops, texture import |
-| `animation` | `animation_query` | 74 | Montages, blend spaces, ABPs, skeletons, bone tracks, curves, sockets, notifies, PoseSearch, IKRig, Retargeter, Control Rig, AnimBP writes |
-| `niagara` | `niagara_query` | 64 | Systems, emitters, modules, parameters, renderers, HLSL module creation, dynamic inputs, event handlers, simulation stages |
-| `editor` | `editor_query` | 13 | Build triggers, error logs, compile output, crash context |
+| `blueprint` | `blueprint_query` | 86 | Full Blueprint CRUD — read/write graphs, variables, components, functions, nodes, compile, CDO properties, bulk ops, interface scaffolding, auto-layout |
+| `material` | `material_query` | 57 | Inspection, editing, graph building, previews, validation, creation, instances, functions, bulk ops, texture import |
+| `animation` | `animation_query` | 115 | Montages, blend spaces, ABPs, skeletons, bone tracks, curves, sockets, notifies, PoseSearch, IKRig, Retargeter, Control Rig, AnimBP writes |
+| `niagara` | `niagara_query` | 96 | Systems, emitters, modules, parameters, renderers, HLSL module creation, dynamic inputs, event handlers, simulation stages, NPC systems, effect types |
+| `editor` | `editor_query` | 19 | Build triggers, error logs, compile output, crash context, scene capture, texture import |
 | `config` | `config_query` | 6 | INI resolution, explain, diff, search |
-| `project` | `project_query` | 5 | Deep project search — FTS5 across all indexed assets including marketplace plugins |
+| `project` | `project_query` | 7 | Deep project search — FTS5 across all indexed assets including marketplace plugins |
 | `source` | `source_query` | 11 | Native C++ engine source lookup, call graphs, class hierarchy, project reindex |
+| `ui` | `ui_query` | 42 | UI widget blueprint CRUD, templates, styling, animation, settings scaffolding, accessibility |
 
 ---
 
@@ -31,7 +32,7 @@ Monolith exposes 12 MCP tools instead of 290 individual tools. Call `monolith_di
 | `update(check/install)` | Check for or install updates from GitHub Releases |
 | `reindex` | Trigger full project re-index |
 
-## MonolithBlueprint (67 actions)
+## MonolithBlueprint (86 actions)
 
 ### Read (17)
 
@@ -134,7 +135,7 @@ Monolith exposes 12 MCP tools instead of 290 individual tools. Call `monolith_di
 | `batch_execute` | Dispatch multiple Blueprint operations in a single call |
 | `search_functions` | Search functions and events by name across a Blueprint |
 
-## MonolithMaterial (47 actions)
+## MonolithMaterial (57 actions)
 
 ### Inspection (10)
 
@@ -217,7 +218,7 @@ Monolith exposes 12 MCP tools instead of 290 individual tools. Call `monolith_di
 | `batch_set_material_property` | Set a property on multiple materials in one call |
 | `batch_recompile` | Recompile multiple materials in one call |
 
-## MonolithAnimation (74 actions)
+## MonolithAnimation (115 actions)
 
 | Action | Description |
 |--------|-------------|
@@ -280,7 +281,7 @@ Monolith exposes 12 MCP tools instead of 290 individual tools. Call `monolith_di
 | `get_control_rig_variables` | Variables on a Control Rig Blueprint |
 | `add_control_rig_element` | Add a bone, control, or null to a Control Rig hierarchy |
 
-## MonolithNiagara (64 actions)
+## MonolithNiagara (96 actions)
 
 ### Overview & Discovery
 
@@ -457,7 +458,7 @@ A few things will burn you if you're not expecting them:
 
 All Niagara actions that take `emitter_name` also accept a numeric string index (e.g. `"0"`, `"1"`) as a fallback when no emitter matches the name exactly. Useful for inspecting emitters with auto-generated or non-obvious names.
 
-## MonolithEditor (13 actions)
+## MonolithEditor (19 actions)
 
 | Action | Description |
 |--------|-------------|
@@ -481,7 +482,7 @@ All Niagara actions that take `emitter_name` also accept a numeric string index 
 | `get_section` | Read a full INI section |
 | `get_config_files` | List all config files with hierarchy info |
 
-## MonolithIndex / Project (5 actions)
+## MonolithIndex / Project (7 actions)
 
 | Action | Description |
 |--------|-------------|
@@ -507,3 +508,13 @@ The source indexer runs natively in C++ — no Python required. Engine source is
 | `read_file` | Raw source file by path |
 | `trigger_reindex` | Re-run the engine source indexer |
 | `trigger_project_reindex` | Incremental re-index of project C++ source (runs `index_project.py` pipeline) |
+
+## MonolithUI (42 actions)
+
+UI widget blueprint CRUD, templates, styling, animation, settings scaffolding, and accessibility. Covers the full UMG widget lifecycle from creation to runtime configuration.
+
+| Action | Description |
+|--------|-------------|
+| Widget creation, templates, styling, animation, settings scaffolding, accessibility | 42 actions covering the full UMG pipeline |
+
+> For the full action list with parameter schemas, call `monolith_discover("ui")` or check `Docs/API_REFERENCE.md`.

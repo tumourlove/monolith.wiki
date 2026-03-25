@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero Python bridges.**
 
-Monolith is an Unreal Engine editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 290 actions across 9 domains, exposed through 12 MCP tools.
+Monolith is an Unreal Engine editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 443 actions across 10 domains, exposed through 13 MCP tools.
 
 ---
 
@@ -27,7 +27,7 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Engine Source Index]] — Optional Python indexer for C++ API lookups
 
 ### Reference
-- [[Tool Reference]] — All 9 namespaces and their actions
+- [[Tool Reference]] — All 10 namespaces and their actions
 - [[Auto-Updater]] — How the built-in update system works
 - [[Skills]] — Claude Code workflow skills bundled with Monolith
 
