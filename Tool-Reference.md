@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 14 MCP tools instead of 630 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
 ## Namespace Overview
 
@@ -18,6 +18,7 @@ Monolith exposes 13 MCP tools instead of 443 individual tools. Call `monolith_di
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
 | `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
 | `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required |
+| `mesh` | `mesh_query` | 187 | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design |
 | `ui` | `ui_query` | 42 | UMG widget CRUD, pre-built templates, styling, animation, game scaffolding, accessibility |
 
 ---
@@ -534,3 +535,294 @@ Deep project search powered by SQLite FTS5. The plugin automatically indexes eve
 Full UMG widget lifecycle — from creation to runtime configuration, with a template system that generates complete, functional UI from a single call. Widget Blueprint CRUD with hierarchy management. The template system is the headline feature: call one action and get a fully wired-up HUD, main menu, settings screen, dialog box, loading screen, inventory grid, save/load menu, or toast notification system. These aren't empty shells — they come with proper widget hierarchy, data bindings, event handling, and navigation. Styling system for consistent theming across your UI. Widget animation support. Game-level scaffolding actions generate settings systems, save games, audio managers, input rebinding, and accessibility configurations. Built-in accessibility audit checks your UI against common accessibility standards.
 
 For the full action list with parameter schemas, call `monolith_discover("ui")` or check `Docs/API_REFERENCE.md`.
+
+## MonolithMesh (187 actions)
+
+The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline, advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. For a narrative walkthrough, see [[Mesh Module]].
+
+### Mesh Inspection (12)
+
+| Action | Description |
+|--------|-------------|
+| `get_mesh_info` | Tri/vert count, bounds, materials, LODs, collision, Nanite, vertex colors |
+| `get_mesh_bounds` | AABB, extent, sphere radius, volume (cm^3), surface area |
+| `get_mesh_materials` | Per-section material paths + tri counts |
+| `get_mesh_lods` | Per-LOD tri/vert counts + screen sizes |
+| `get_mesh_collision` | Collision type, shape counts (box/sphere/capsule/convex) |
+| `get_mesh_uvs` | UV channels, island count, overlap % |
+| `analyze_skeletal_mesh` | Quality analysis: bone weights, degenerate tris, LOD delta |
+| `analyze_mesh_quality` | Non-manifold edges, degenerate tris, loose verts, quality score |
+| `compare_meshes` | Side-by-side delta with percentages |
+| `get_vertex_data` | Paginated vertex positions + normals (max 5000) |
+| `search_meshes_by_size` | Find meshes by dimension range from catalog |
+| `get_mesh_catalog_stats` | Total indexed meshes, category + size breakdown |
+
+### Scene Manipulation (8)
+
+| Action | Description |
+|--------|-------------|
+| `get_actor_info` | Class, transform, mesh, materials, mobility, tags, components |
+| `spawn_actor` | Spawn StaticMeshActor (path starts with `/`) or class |
+| `move_actor` | Set or offset actor transform |
+| `duplicate_actor` | Clone actor with optional offset |
+| `delete_actors` | Delete placed actors (NOT asset files) |
+| `group_actors` | Move actors to folder |
+| `set_actor_properties` | Set mobility, physics, shadows, tags, mass |
+| `batch_execute` | Multiple actions in single undo transaction (cap 200) |
+
+### Scene Spatial Queries (11)
+
+| Action | Description |
+|--------|-------------|
+| `query_raycast` | Line trace — hit actor, location, normal, distance, phys material |
+| `query_multi_raycast` | Multi-hit trace sorted by distance |
+| `query_radial_sweep` | Sonar sweep — compass direction summary (cap 512 rays) |
+| `query_overlap` | Overlap test (box/sphere/capsule) |
+| `query_nearest` | Find nearest actors (broadphase) |
+| `query_line_of_sight` | Visibility check — bool + blocking actor |
+| `get_actors_in_volume` | All actors in a named volume |
+| `get_scene_bounds` | World AABB enclosing all actors |
+| `get_scene_statistics` | Actor counts, total tris, lights, navmesh status |
+| `get_spatial_relationships` | Neighbors with relationships (on_top_of, adjacent, near...) |
+| `query_navmesh` | Navigation path query — points, distance, reachable |
+
+### Level Blockout (15)
+
+| Action | Description |
+|--------|-------------|
+| `get_blockout_volumes` | List all Monolith.Blockout tagged volumes |
+| `get_blockout_volume_info` | Volume details, primitive list, other actors |
+| `setup_blockout_volume` | Apply Monolith tags to a BlockingVolume |
+| `create_blockout_primitive` | Spawn tagged blockout primitive |
+| `create_blockout_primitives_batch` | Batch placement (cap 200, single undo) |
+| `create_blockout_grid` | Floor grid in volume |
+| `match_asset_to_blockout` | Find size-matched assets from catalog |
+| `match_all_in_volume` | Batch match all primitives in volume |
+| `apply_replacement` | Atomic replace blockouts with real assets (pivot-adjusted) |
+| `set_actor_tags` | Batch apply tags |
+| `clear_blockout` | Remove blockout primitives by owner tag |
+| `export_blockout_layout` | Export as JSON (positions relative 0-1, sizes absolute) |
+| `import_blockout_layout` | Import layout (scales positions, keeps sizes) |
+| `scan_volume` | Daredevil scan — walls, floor, ceiling, openings |
+| `scatter_props` | Poisson disk scatter with collision avoidance |
+
+### Mesh Operations / GeometryScript (12)
+
+Requires `WITH_GEOMETRYSCRIPT`. Handle-based workflow — load a mesh into a handle, operate on it, save when done.
+
+| Action | Description |
+|--------|-------------|
+| `create_handle` | Load mesh into editable handle (asset path or "primitive:box") |
+| `release_handle` | Free a handle |
+| `list_handles` | All handles with tri count, last access time |
+| `save_handle` | Commit handle to new StaticMesh asset |
+| `mesh_boolean` | Union/subtract/intersect |
+| `mesh_simplify` | Reduce triangle count |
+| `mesh_remesh` | Isotropic remeshing |
+| `generate_collision` | Convex decomp/auto shapes |
+| `generate_lods` | LOD chain via repeated simplification |
+| `fill_holes` | Automatic hole detection + fill |
+| `compute_uvs` | Auto-unwrap/box/planar/cylinder projection |
+| `mirror_mesh` | Mirror across X/Y/Z |
+
+### Horror Spatial Analysis (8)
+
+| Action | Description |
+|--------|-------------|
+| `analyze_sightlines` | Claustrophobia score, blocked % at 5/10/20m |
+| `find_hiding_spots` | Grid-sample concealment from viewpoints |
+| `find_ambush_points` | Concealed positions with surprise angles |
+| `analyze_choke_points` | Navmesh path width, flank possibility |
+| `analyze_escape_routes` | Paths to exits scored by threat exposure |
+| `classify_zone_tension` | Calm/uneasy/tense/dread/panic composite |
+| `analyze_pacing_curve` | Tension along path, scare point detection |
+| `find_dead_ends` | Navmesh flood-fill for single-exit regions |
+
+### Accessibility Analysis (6)
+
+| Action | Description |
+|--------|-------------|
+| `validate_path_width` | Wheelchair clearance (120cm default) |
+| `validate_navigation_complexity` | Cognitive difficulty scoring |
+| `analyze_visual_contrast` | WCAG-inspired contrast for interactables |
+| `find_rest_points` | Safe room spacing along path |
+| `validate_interactive_reach` | Height/distance/obstruction checks |
+| `generate_accessibility_report` | Motor/vision/cognitive profile, A-F grade |
+
+### Lighting Analysis (5)
+
+| Action | Description |
+|--------|-------------|
+| `sample_light_levels` | Per-point luminance via scene capture or analytic |
+| `find_dark_corners` | Ortho capture + flood-fill dark zones |
+| `analyze_light_transitions` | Flag harsh bright-to-dark (>4:1 ratio) |
+| `get_light_coverage` | % lit/shadow/dark, light inventory, histogram |
+| `suggest_light_placement` | Inverse-square placement for horror_dim/safe_room/clinical |
+
+### Audio & Acoustics (14)
+
+| Action | Description |
+|--------|-------------|
+| `get_audio_volumes` | Enumerate AudioVolumes with reverb settings |
+| `get_surface_materials` | Physical material breakdown (% concrete, tile, etc.) |
+| `estimate_footstep_sound` | Surface type to loudness factor (0-1) |
+| `analyze_room_acoustics` | Sabine RT60 reverb estimation from surfaces |
+| `analyze_sound_propagation` | Material-based occlusion, wall count, dB reduction |
+| `find_loud_surfaces` | Dangerous surfaces (metal, glass, gravel) |
+| `find_sound_paths` | Image-source reflection paths with attenuation |
+| `can_ai_hear_from` | Monster hearing detection with surface awareness |
+| `get_stealth_map` | Per-cell loudness + detection radius heatmap |
+| `find_quiet_path` | Navmesh path preferring quiet surfaces |
+| `suggest_audio_volumes` | Auto-suggest reverb settings from room materials |
+| `create_audio_volume` | Spawn AudioVolume with suggested settings |
+| `set_surface_type` | Set physical material surface override |
+| `create_surface_datatable` | Bootstrap acoustic system (12 horror surfaces) |
+
+### Performance Analysis (5)
+
+| Action | Description |
+|--------|-------------|
+| `get_region_performance` | Tri count, draw calls, lights, shadow casters |
+| `estimate_placement_cost` | Pre-spawn budgeting without spawning |
+| `find_overdraw_hotspots` | Translucent screen-space overlap |
+| `analyze_shadow_cost` | Flag small props casting shadows pointlessly |
+| `get_triangle_budget` | Frustum-culled LOD-aware count vs budget |
+
+### Decal & Detail Placement (4)
+
+| Action | Description |
+|--------|-------------|
+| `place_decals` | Surface-aligned decals, Poisson scatter |
+| `place_along_path` | Blood trails, footprints, drag marks (Catmull-Rom) |
+| `analyze_prop_density` | Grid-cell density vs target |
+| `place_storytelling_scene` | 5 horror presets (violence/abandoned/dragged/medical/corruption) |
+
+### Level Design (9)
+
+| Action | Description |
+|--------|-------------|
+| `place_light` | Spawn point/spot/rect/directional lights |
+| `set_light_properties` | Modify existing light |
+| `set_actor_material` | Assign material to placed actor |
+| `swap_material_in_level` | Bulk replace material X with Y |
+| `find_replace_mesh` | Swap all instances of mesh X with Y |
+| `set_lod_screen_sizes` | Set LOD transition thresholds |
+| `find_instancing_candidates` | Find repeated meshes for HISM conversion |
+| `convert_to_hism` | Convert StaticMeshActors to HISM |
+| `get_actor_component_properties` | Read arbitrary UPROPERTYs |
+
+### Volumes & Properties (7)
+
+| Action | Description |
+|--------|-------------|
+| `spawn_volume` | Trigger/kill/pain/blocking/audio/post_process volumes |
+| `get_actor_properties` | Read properties via reflection |
+| `copy_actor_properties` | Copy settings between actors |
+| `build_navmesh` | Trigger navmesh rebuild |
+| `select_actors` | Control editor selection + camera focus |
+| `snap_to_surface` | Trace + normal alignment |
+| `set_collision_preset` | Set collision profile |
+
+### Horror Intelligence (4)
+
+| Action | Description |
+|--------|-------------|
+| `predict_player_paths` | 4 strategies: shortest/safest/curious/cautious |
+| `evaluate_spawn_point` | Composite spawn quality score (S-F grade) |
+| `suggest_scare_positions` | Optimal scripted event positions along path |
+| `evaluate_encounter_pacing` | Spacing/intensity/rest period analysis |
+
+### Tech Art Pipeline (7)
+
+| Action | Description |
+|--------|-------------|
+| `import_mesh` | FBX/glTF import with settings |
+| `fix_mesh_quality` | GeometryScript repair (degenerate/weld/holes/normals) |
+| `auto_generate_lods` | One-shot LOD chain generation |
+| `analyze_texel_density` | UV area x texture res = texels/cm |
+| `analyze_material_cost_in_region` | Shader complexity per placed mesh |
+| `set_mesh_collision` | Write collision to mesh asset |
+| `analyze_lightmap_density` | Lightmap resolution + UV density |
+
+### Advanced Level Design (8)
+
+| Action | Description |
+|--------|-------------|
+| `manage_sublevel` | Create/add/remove/move_actors_to |
+| `place_blueprint_actor` | Spawn BP with exposed property values |
+| `place_spline` | Spawn spline actor with mesh segments |
+| `create_prefab` / `spawn_prefab` | Level Instance creation + placement |
+| `randomize_transforms` | Batch random offset/rotation/scale |
+| `get_level_actors` | Filtered actor enumeration |
+| `measure_distance` | Euclidean/horizontal/navmesh distance |
+
+### Context-Aware Props (8)
+
+| Action | Description |
+|--------|-------------|
+| `scatter_on_surface` | Props ON shelves/tables (not just floors) |
+| `set_room_disturbance` | Orderly/slightly_messy/ransacked/abandoned |
+| `configure_physics_props` | SimulatePhysics + sleep state |
+| `settle_props` | Trace-snap with random tilt |
+| `create_prop_kit` / `place_prop_kit` | Themed prop group authoring + placement |
+| `scatter_on_walls` | Horizontal trace wall placement |
+| `scatter_on_ceiling` | Upward trace ceiling placement |
+
+### Procedural Geometry (8)
+
+See [[Procedural Geometry]] for a full tutorial.
+
+| Action | Description |
+|--------|-------------|
+| `create_parametric_mesh` | 15 furniture types (chair, table, shelf, desk, bed, cabinet, dresser, nightstand, bookcase, wardrobe, couch, bathtub, sink, toilet, mirror) |
+| `create_horror_prop` | 7 horror types (barricade, boarded_window, debris_pile, broken_furniture, vent_grate, cage, chain_link) |
+| `create_structure` | Room/corridor/L/T-junction with openings |
+| `create_building_shell` | Multi-story from 2D polygon |
+| `create_maze` | 3 algorithms (recursive_backtrack, prims, ellers) + layout JSON |
+| `create_pipe_network` | Swept polygon with ball joints |
+| `create_fragments` | Plane-slice mesh fragmentation |
+| `create_terrain_patch` | Perlin noise heightmap mesh |
+
+### Genre Presets (8)
+
+See [[Genre Presets]] for how to create preset packs for any genre.
+
+| Action | Description |
+|--------|-------------|
+| `list_storytelling_patterns` | Browse available storytelling patterns |
+| `create_storytelling_pattern` | Author horror/fantasy/sci-fi storytelling presets |
+| `list_acoustic_profiles` | Browse available acoustic profiles |
+| `create_acoustic_profile` | Genre-specific surface acoustics |
+| `create_tension_profile` | Genre-specific tension factor weights |
+| `list_genre_presets` | Browse available preset packs |
+| `export_genre_preset` | Bundle presets to JSON file |
+| `import_genre_preset` | Load preset pack with merge mode |
+
+### Encounter Design (8)
+
+See [[Horror Level Design]] for workflows and hospice considerations.
+
+| Action | Description |
+|--------|-------------|
+| `design_encounter` | Capstone: spawn+patrol+exits+sightlines composed |
+| `suggest_patrol_route` | Stalker/patrol/ambusher navmesh routes |
+| `analyze_ai_territory` | Hiding/patrol/ambush heatmap |
+| `evaluate_safe_room` | Defensibility + hospice amenity scoring |
+| `analyze_level_pacing_structure` | Macro tension-to-release mapping |
+| `generate_scare_sequence` | 4 styles: slow_burn/escalating/relentless/single_peak |
+| `validate_horror_intensity` | Hospice intensity cap audit |
+| `generate_hospice_report` | 5-section accessibility audit, A-F grade |
+
+### Quality & Polish (9)
+
+| Action | Description |
+|--------|-------------|
+| `validate_naming_conventions` | Flag assets missing SM_/M_/T_ prefixes |
+| `batch_rename_assets` | Find/replace with reference fixup |
+| `generate_proxy_mesh` | Merge meshes into simplified proxy |
+| `setup_hlod` | Configure HLOD layers |
+| `analyze_texture_budget` | Streaming pool usage + top textures |
+| `analyze_framing` | Rule-of-thirds composition scoring |
+| `evaluate_monster_reveal` | Silhouette/distance/backlight scoring |
+| `analyze_co_op_balance` | Coverage blind spots (P3 placeholder) |
+| `integration_hooks_stub` | AI Director/GAS/telemetry stubs |

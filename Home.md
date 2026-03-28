@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero Python bridges.**
 
-Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 443 actions across 10 domains, exposed through 13 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 630 actions across 11 domains, exposed through 14 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 ---
 
@@ -25,6 +25,21 @@ Comprehensive particle system control. Create systems and emitters from scratch,
 ### UI / UMG (42 actions)
 Widget Blueprint CRUD with a template system that scaffolds complete, functional UI from a single call. Pre-built templates for HUDs, main menus, settings screens, dialog boxes, loading screens, inventory grids, save/load menus, and toast notifications. Styling system for consistent theming. Widget animation support. Game-level scaffolding actions that generate settings, save systems, audio managers, input rebinding, and accessibility configurations. Built-in accessibility audit. The templates produce wired-up UI with proper hierarchy, bindings, and event handling.
 
+### Mesh & Spatial (187 actions)
+This is the big one. 187 actions across 22 capability tiers, covering everything from basic mesh inspection to full procedural level design. Read any StaticMesh or SkeletalMesh — triangle counts, LODs, collision, UVs, quality analysis, side-by-side comparison. Scene manipulation gives you full actor CRUD — spawn, move, duplicate, delete, group, set properties. Physics-based spatial queries let you raycast, overlap test, radial sweep, navmesh path, and check line of sight — all in-editor, no play session needed.
+
+Level blockout is where it gets interesting. Tag BlockingVolumes, drop in primitives, auto-match them to real assets from your project's mesh catalog by size, then atomically replace the blockout with production meshes. Export/import layouts as JSON for templating. Scan volumes with a "Daredevil mode" raycaster that maps walls, floors, ceilings, and openings.
+
+GeometryScript mesh operations give you boolean, simplify, remesh, LOD generation, hole filling, UV projection, and mirroring through a handle-based workflow. Horror spatial analysis scores sightlines, finds hiding spots and ambush points, analyzes choke points and escape routes, classifies zone tension, and traces pacing curves along player paths. Accessibility analysis validates wheelchair clearance, navigation complexity, visual contrast, rest point spacing, interactive reach, and generates full accessibility reports with A-F grading — built specifically because the game this was developed alongside is used by hospice patients.
+
+Lighting analysis samples light levels, finds dark corners, flags harsh light transitions, maps coverage, and suggests placement for horror/safe room/clinical moods. Audio and acoustics cover 14 actions — surface material detection, Sabine RT60 reverb estimation, sound propagation with material-based occlusion, stealth maps, quiet path routing, and AI hearing simulation. Performance analysis gives you region budgeting, pre-spawn cost estimation, overdraw hotspot detection, shadow cost analysis, and frustum-culled triangle budgets.
+
+Beyond that: decal placement with Catmull-Rom path following and 5 horror storytelling presets. Level design tools for lights, materials, mesh swaps, LOD thresholds, and HISM instancing. Volume spawning (trigger, kill, pain, blocking, audio, post-process). Tech art pipeline for mesh import, LOD generation, texel density analysis, collision authoring, and lightmap density checks. Advanced level design with sublevel management, prefab creation, spline placement, and filtered actor enumeration. Context-aware prop placement that scatters on surfaces (floors, shelves, tables, walls, ceilings), applies room disturbance levels, configures physics sleep states, and manages themed prop kits.
+
+Procedural geometry generates parametric furniture (15 types from chairs to bathtubs), horror props (7 types including barricades and vent grates), architectural structures (rooms, corridors, L/T-junctions), multi-story building shells, mazes (3 algorithms), pipe networks, mesh fragmentation, and terrain patches. An extensible [[Genre Presets]] system lets you author storytelling patterns, acoustic profiles, and tension profiles for any genre — horror ships as the default, but the system is genre-agnostic. Encounter design covers spawn evaluation, patrol route suggestion, AI territory analysis, safe room scoring, level pacing structure, scare sequence generation, horror intensity validation, and full hospice accessibility reports. Quality and polish rounds it out with naming convention checks, batch rename with reference fixup, proxy mesh generation, HLOD setup, texture budget analysis, composition framing, and monster reveal scoring.
+
+For the full breakdown, see [[Mesh Module]] and [[Tool Reference]].
+
 ### Editor Tools (19 actions)
 Trigger UBT builds and Live Coding compiles. Read build errors, compile output, and crash context. 10,000-entry log ring buffer with full-text search, category filtering, and verbosity control. Scene capture to disk. Texture import. Flipbook stitching from sprite sheets. Viewport info queries.
 
@@ -41,7 +56,7 @@ FTS5 full-text search across every indexed asset in your project, including mark
 
 ## Architecture
 
-Monolith uses a **namespace dispatch pattern**. Instead of registering 443 individual MCP tools (which would overwhelm any AI client's context window), it exposes 13 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
+Monolith uses a **namespace dispatch pattern**. Instead of registering 630 individual MCP tools (which would overwhelm any AI client's context window), it exposes 14 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
 
 The plugin runs as an HTTP server inside the Unreal Editor (default port 9316). No sidecar process, no bridge, no relay. The MCP connection is direct — your AI client talks to the editor.
 
@@ -70,7 +85,11 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Engine Source Index]] — Optional Python indexer for C++ API lookups
 
 ### Reference
-- [[Tool Reference]] — All 10 namespaces and 443 actions
+- [[Tool Reference]] — All 11 namespaces and 630 actions
+- [[Mesh Module]] — Deep dive into the 187-action mesh and spatial system
+- [[Genre Presets]] — Creating preset packs for any genre (horror ships by default)
+- [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions
+- [[Horror Level Design]] — Horror analysis, encounter design, and hospice considerations
 - [[Auto-Updater]] — How the built-in update system works
 - [[Skills]] — Claude Code workflow skills bundled with Monolith
 
