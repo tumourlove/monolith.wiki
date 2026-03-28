@@ -5,7 +5,7 @@
 - **Unreal Engine 5.7+** (Launcher or source build)
 - **Windows** (Mac/Linux coming soon)
 - **Claude Code, Cursor, or another MCP client**
-- **(Optional) Python 3.10+** — Only needed to index your own project's C++ source. Engine source indexing is built-in.
+- **(Optional) Python 3.8+** — Recommended for Claude Code users (enables the auto-reconnect proxy). Also needed to index your own project's C++ source. Engine source indexing is built-in.
 
 ## Step 1: Download Monolith
 
@@ -40,20 +40,40 @@ The AI will create `.mcp.json` and configure everything. After it finishes, **re
 
 Create `.mcp.json` in your **project root** (same directory as your `.uproject`):
 
-**For Claude Code:**
+### Claude Code (with auto-reconnect proxy — recommended)
+
+The proxy keeps your MCP session alive when the Unreal Editor restarts. Requires Python 3.8+.
 
 ```json
 {
   "mcpServers": {
     "monolith": {
-      "type": "http",
-      "url": "http://localhost:9316/mcp"
+      "command": "Plugins/Monolith/Scripts/monolith_proxy.bat",
+      "args": []
     }
   }
 }
 ```
 
-**For Cursor / Cline:**
+Or copy the template:
+
+```bash
+cp Plugins/Monolith/Templates/.mcp.json.proxy.example .mcp.json
+```
+
+> **No Python?** Use the direct HTTP connection instead — you'll just need to restart Claude Code each time the editor restarts:
+> ```json
+> {
+>   "mcpServers": {
+>     "monolith": {
+>       "type": "http",
+>       "url": "http://localhost:9316/mcp"
+>     }
+>   }
+> }
+> ```
+
+### Cursor / Cline
 
 ```json
 {
@@ -66,13 +86,7 @@ Create `.mcp.json` in your **project root** (same directory as your `.uproject`)
 }
 ```
 
-> **Important:** Claude Code uses `"http"` as the transport type, while Cursor and Cline use `"streamableHttp"`. Using the wrong type will cause connection failures.
-
-Or copy the template:
-
-```bash
-cp Plugins/Monolith/Templates/.mcp.json.example .mcp.json
-```
+> **Important:** Claude Code uses `"http"` as the transport type, while Cursor and Cline use `"streamableHttp"`. Using the wrong type will cause connection failures. The proxy sidesteps this entirely since it uses stdio.
 
 ## Step 3: Launch Unreal Editor
 
