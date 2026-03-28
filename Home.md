@@ -92,6 +92,7 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Horror Level Design]] — Horror analysis, encounter design, and hospice considerations
 - [[Auto-Updater]] — How the built-in update system works
 - [[Skills]] — Claude Code workflow skills bundled with Monolith
+- [[Optional Modules]] — Extend Monolith with new MCP namespaces for third-party plugins
 
 ### Status
 - [[Test Status]] — Current test matrix with pass/fail status
