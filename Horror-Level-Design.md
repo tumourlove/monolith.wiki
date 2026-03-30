@@ -2,9 +2,9 @@
 
 **Tools for building scary spaces — and making sure they're still playable by everyone.**
 
-MonolithMesh includes 24 actions specifically for horror spatial analysis and encounter design, plus 6 accessibility actions and a full hospice reporting system. This page covers how to use them together to design horror levels that are genuinely frightening, well-paced, and accessible to players with motor, vision, or cognitive impairments.
+MonolithMesh includes 24 actions specifically for horror spatial analysis and encounter design, plus 6 accessibility actions and a comprehensive reporting system. This page covers how to use them together to design horror levels that are genuinely frightening, well-paced, and accessible to players with motor, vision, or cognitive impairments.
 
-> **Context:** The game Monolith was developed alongside is used by hospice patients. It's a survival horror FPS — not set in a hospice. Horror is the genre, hospice patients are part of the audience. That's why the horror tools and accessibility tools live side by side — they need to work together.
+> **Context:** The horror tools and accessibility tools live side by side because they need to work together. A good horror game should be playable by everyone, including players with accessibility needs.
 
 ---
 
@@ -163,7 +163,7 @@ mesh_query({
 })
 ```
 
-Scores a room for defensibility (sightlines to entrances, number of exits, cover positions) AND hospice amenity scoring (space for wheelchair turning, rest point availability, cognitive simplicity). A good safe room for a hospice player might need wider doorways and fewer confusing paths than one designed for a typical FPS player.
+Scores a room for defensibility (sightlines to entrances, number of exits, cover positions) AND accessibility amenity scoring (space for wheelchair turning, rest point availability, cognitive simplicity). A good safe room for a player with accessibility needs might need wider doorways and fewer confusing paths than one designed for a typical FPS player.
 
 ### Scare Sequences
 
@@ -194,7 +194,7 @@ mesh_query({
 })
 ```
 
-Audits the path against hospice intensity caps. Flags sections that are too intense for too long without rest, or transitions that are too abrupt. This isn't about making the game less scary — it's about making sure the pacing allows players with lower stress tolerance to still enjoy the experience. A well-paced horror game is scarier than a constantly overwhelming one anyway.
+Audits the path against accessibility intensity caps. Flags sections that are too intense for too long without rest, or transitions that are too abrupt. This isn't about making the game less scary — it's about making sure the pacing allows players with lower stress tolerance to still enjoy the experience. A well-paced horror game is scarier than a constantly overwhelming one anyway.
 
 ---
 
@@ -248,7 +248,7 @@ mesh_query({
 })
 ```
 
-### Hospice Report
+### Accessibility Report (generate_hospice_report)
 
 ```json
 mesh_query({
@@ -261,7 +261,7 @@ mesh_query({
 })
 ```
 
-5-section accessibility audit specifically tuned for hospice patients. More conservative thresholds than the general accessibility report — wider paths, shorter distances between rest points, lower cognitive complexity caps. Returns an A-F grade with specific recommendations.
+5-section accessibility audit with more conservative thresholds than the general accessibility report — wider paths, shorter distances between rest points, lower cognitive complexity caps. Designed for players with diverse accessibility needs. Returns an A-F grade with specific recommendations.
 
 ---
 
@@ -291,7 +291,7 @@ Make sure the tension-release rhythm works. No sustained maxima without rest.
 ```
 validate_horror_intensity
 ```
-Run the hospice intensity cap audit. Adjust sections that are too much for too long.
+Run the accessibility intensity cap audit. Adjust sections that are too much for too long.
 
 ### 5. Accessibility pass
 ```
@@ -321,7 +321,7 @@ A few principles that shaped these tools:
 
 **Quantify, don't dictate.** These tools score spaces — they don't force you to change them. A dead-end that fails the accessibility check might be exactly the right design choice for a particular moment. The tools give you data; you make the creative calls.
 
-**Hospice players are players.** They want the same game everyone else gets, possibly with adjusted intensity pacing and wider corridors. The accessibility tools exist to make that possible without dumbing anything down.
+**Players with accessibility needs are players.** They want the same game everyone else gets, possibly with adjusted intensity pacing and wider corridors. The accessibility tools exist to make that possible without dumbing anything down.
 
 ---
 

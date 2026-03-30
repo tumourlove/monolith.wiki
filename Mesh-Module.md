@@ -1,8 +1,8 @@
 # Mesh Module
 
-**242 actions (197 core + 45 experimental town gen). 22 capability tiers. The biggest module in Monolith by a wide margin.**
+**242 actions (197 core + 45 work-in-progress town gen). 22 capability tiers. The biggest module in Monolith by a wide margin.**
 
-MonolithMesh started as basic mesh inspection and scene actor manipulation, then kept growing. It now covers the entire spatial side of Unreal level design — from reading triangle counts to procedurally generating entire building shells with furniture inside them. Plus 45 experimental procedural town generation actions for full city-block-scale generation (disabled by default — enable via `bEnableProceduralTownGen` in Editor Preferences). If it involves 3D space, placed actors, or level geometry, there's probably a mesh action for it.
+MonolithMesh started as basic mesh inspection and scene actor manipulation, then kept growing. It now covers the entire spatial side of Unreal level design — from reading triangle counts to procedurally generating entire building shells with furniture inside them. Plus 45 procedural town generation actions for full city-block-scale generation (**work-in-progress** -- disabled by default — enable via `bEnableProceduralTownGen` in Editor Preferences). Unless you're willing to dig in and help improve it, it's best left alone for now. If it involves 3D space, placed actors, or level geometry, there's probably a mesh action for it.
 
 ---
 
@@ -51,7 +51,7 @@ Requires `WITH_GEOMETRYSCRIPT`. Handle-based workflow — load a mesh into an ed
 create_handle -> [mesh_simplify | mesh_boolean | compute_uvs | ...] -> save_handle -> release_handle
 ```
 
-### Tier 6: Horror Spatial Analysis (8 actions)
+### Tier 6: Horror Spatial Analysis (8 actions) — *Work-in-progress: functional but still being refined*
 
 Sightline analysis with claustrophobia scoring (blocked % at 5/10/20m ranges). Grid-sampled hiding spot detection from viewpoints. Ambush point finding with surprise angles. Choke point analysis via navmesh path width. Escape route scoring by threat exposure. Zone tension classification (calm/uneasy/tense/dread/panic composite). Pacing curve analysis along player paths with scare point detection. Dead-end detection via navmesh flood-fill.
 
@@ -59,13 +59,13 @@ For full workflows, see [[Horror Level Design]].
 
 ### Tier 7: Accessibility Analysis (6 actions)
 
-Built because the game this was developed alongside is used by hospice patients. Validates wheelchair clearance (120cm default), navigation complexity (cognitive difficulty), visual contrast (WCAG-inspired), rest point spacing along paths, interactive reach (height/distance/obstruction), and generates full accessibility reports with motor/vision/cognitive profiles and A-F grading.
+Built for players with diverse accessibility needs. Validates wheelchair clearance (120cm default), navigation complexity (cognitive difficulty), visual contrast (WCAG-inspired), rest point spacing along paths, interactive reach (height/distance/obstruction), and generates full accessibility reports with motor/vision/cognitive profiles and A-F grading.
 
-### Tier 8: Lighting Analysis (5 actions)
+### Tier 8: Lighting Analysis (5 actions) — *Work-in-progress: functional but still being refined*
 
 Hybrid scene capture and analytic approach. Sample light levels at arbitrary points. Find dark corners via ortho capture and flood-fill. Flag harsh bright-to-dark transitions (>4:1 ratio). Map coverage percentage (lit/shadow/dark) with light inventory. Suggest placement for mood presets: `horror_dim`, `safe_room`, `clinical`.
 
-### Tier 9: Audio & Acoustics (14 actions)
+### Tier 9: Audio & Acoustics (14 actions) — *Work-in-progress: functional but still being refined*
 
 Physical material-aware spatial audio. Enumerate AudioVolumes. Detect surface material breakdown (% concrete, tile, metal, etc.). Estimate footstep loudness by surface. Sabine RT60 reverb estimation from room surfaces. Sound propagation analysis with material-based occlusion. Dangerous surface detection (metal, glass, gravel). Image-source reflection path tracing. AI hearing simulation with surface awareness. Per-cell stealth maps. Quiet path routing via navmesh. Auto-suggest and create AudioVolumes from room materials. Surface type overrides. Bootstrap the whole system with `create_surface_datatable` (12 horror surface types).
 
@@ -74,7 +74,7 @@ Physical material-aware spatial audio. Enumerate AudioVolumes. Detect surface ma
 create_surface_datatable (first time) -> get_surface_materials -> analyze_room_acoustics -> get_stealth_map -> can_ai_hear_from -> suggest_audio_volumes
 ```
 
-### Tier 10: Performance Analysis (5 actions)
+### Tier 10: Performance Analysis (5 actions) — *Work-in-progress: functional but still being refined*
 
 Budget-aware placement tools. Get region performance (tri count, draw calls, lights, shadow casters). Pre-spawn cost estimation without actually spawning anything. Overdraw hotspot detection for translucent screen-space overlap. Shadow cost analysis that flags small props casting shadows pointlessly. Frustum-culled LOD-aware triangle budget vs target.
 
@@ -125,7 +125,7 @@ Horror ships as the default, but the preset system is genre-agnostic. Author sto
 
 ### Tier 20: Encounter Design (8 actions)
 
-The capstone tier. `design_encounter` is a composite action that evaluates spawn points, suggests patrol routes, analyzes exits and sightlines, and delivers a complete encounter design for a region. Also includes patrol route suggestion (stalker, patrol, ambusher archetypes), AI territory heatmaps, safe room evaluation with defensibility + hospice amenity scoring, level pacing structure analysis, scare sequence generation (4 styles), horror intensity validation, and full hospice accessibility reports. See [[Horror Level Design]].
+The capstone tier. `design_encounter` is a composite action that evaluates spawn points, suggests patrol routes, analyzes exits and sightlines, and delivers a complete encounter design for a region. Also includes patrol route suggestion (stalker, patrol, ambusher archetypes), AI territory heatmaps, safe room evaluation with defensibility + accessibility amenity scoring, level pacing structure analysis, scare sequence generation (4 styles), horror intensity validation, and full accessibility reports. See [[Horror Level Design]].
 
 ### Tier 21-22: Quality & Polish (9 actions)
 
@@ -154,4 +154,4 @@ A few things that will burn you if you're not expecting them:
 - [[Tool Reference]] — Full action tables with descriptions
 - [[Genre Presets]] — Creating preset packs for any genre
 - [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions
-- [[Horror Level Design]] — Horror analysis, encounter design, and hospice considerations
+- [[Horror Level Design]] — Horror analysis, encounter design, and accessibility considerations

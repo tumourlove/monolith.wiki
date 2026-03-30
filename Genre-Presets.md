@@ -4,8 +4,6 @@
 
 Monolith ships with horror presets because that's the genre of the project it was built for. But the underlying systems — storytelling patterns, acoustic profiles, tension profiles — are abstract enough to work with any genre. You can author presets for fantasy dungeons, sci-fi corridors, cozy cottages, or post-apocalyptic wastelands. The horror-specific stuff (scare placement, hiding spots, monster spawns) still uses the same analysis engines; they just score differently with different tension weights.
 
-> **Important note:** The game Monolith was developed alongside is a survival horror FPS used by hospice patients. The game is NOT set in a hospice — it's a full horror game. The hospice connection is about the players, not the setting. Genre presets for other genres have nothing to do with hospice — they're there because a general-purpose level design tool should work for any project.
-
 ---
 
 ## What Ships By Default

@@ -539,7 +539,7 @@ For the full action list with parameter schemas, call `monolith_discover("ui")` 
 
 ## MonolithMesh (242 actions — 197 core + 45 experimental town gen)
 
-The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline, advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. Plus 45 experimental procedural town generation actions (disabled by default via `bEnableProceduralTownGen`). For a narrative walkthrough, see [[Mesh Module]].
+The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline, advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. Plus 45 procedural town generation actions (work-in-progress, disabled by default via `bEnableProceduralTownGen` -- unless you're willing to dig in and help improve it, best left alone for now). For a narrative walkthrough, see [[Mesh Module]].
 
 ### Mesh Inspection (12)
 
@@ -626,7 +626,7 @@ Requires `WITH_GEOMETRYSCRIPT`. Handle-based workflow — load a mesh into a han
 | `compute_uvs` | Auto-unwrap/box/planar/cylinder projection |
 | `mirror_mesh` | Mirror across X/Y/Z |
 
-### Horror Spatial Analysis (8)
+### Horror Spatial Analysis (8) — *Work-in-progress: functional but still being refined*
 
 | Action | Description |
 |--------|-------------|
@@ -650,7 +650,7 @@ Requires `WITH_GEOMETRYSCRIPT`. Handle-based workflow — load a mesh into a han
 | `validate_interactive_reach` | Height/distance/obstruction checks |
 | `generate_accessibility_report` | Motor/vision/cognitive profile, A-F grade |
 
-### Lighting Analysis (5)
+### Lighting Analysis (5) — *Work-in-progress: functional but still being refined*
 
 | Action | Description |
 |--------|-------------|
@@ -660,7 +660,7 @@ Requires `WITH_GEOMETRYSCRIPT`. Handle-based workflow — load a mesh into a han
 | `get_light_coverage` | % lit/shadow/dark, light inventory, histogram |
 | `suggest_light_placement` | Inverse-square placement for horror_dim/safe_room/clinical |
 
-### Audio & Acoustics (14)
+### Audio & Acoustics (14) — *Work-in-progress: functional but still being refined*
 
 | Action | Description |
 |--------|-------------|
@@ -679,7 +679,7 @@ Requires `WITH_GEOMETRYSCRIPT`. Handle-based workflow — load a mesh into a han
 | `set_surface_type` | Set physical material surface override |
 | `create_surface_datatable` | Bootstrap acoustic system (12 horror surfaces) |
 
-### Performance Analysis (5)
+### Performance Analysis (5) — *Work-in-progress: functional but still being refined*
 
 | Action | Description |
 |--------|-------------|
@@ -801,18 +801,18 @@ See [[Genre Presets]] for how to create preset packs for any genre.
 
 ### Encounter Design (8)
 
-See [[Horror Level Design]] for workflows and hospice considerations.
+See [[Horror Level Design]] for workflows and accessibility considerations.
 
 | Action | Description |
 |--------|-------------|
 | `design_encounter` | Capstone: spawn+patrol+exits+sightlines composed |
 | `suggest_patrol_route` | Stalker/patrol/ambusher navmesh routes |
 | `analyze_ai_territory` | Hiding/patrol/ambush heatmap |
-| `evaluate_safe_room` | Defensibility + hospice amenity scoring |
+| `evaluate_safe_room` | Defensibility + accessibility amenity scoring |
 | `analyze_level_pacing_structure` | Macro tension-to-release mapping |
 | `generate_scare_sequence` | 4 styles: slow_burn/escalating/relentless/single_peak |
-| `validate_horror_intensity` | Hospice intensity cap audit |
-| `generate_hospice_report` | 5-section accessibility audit, A-F grade |
+| `validate_horror_intensity` | Accessibility intensity cap audit |
+| `generate_hospice_report` | 5-section accessibility audit for players with diverse needs, A-F grade |
 
 ### Quality & Polish (9)
 
@@ -828,9 +828,9 @@ See [[Horror Level Design]] for workflows and hospice considerations.
 | `analyze_co_op_balance` | Coverage blind spots (P3 placeholder) |
 | `integration_hooks_stub` | AI Director/GAS/telemetry stubs |
 
-### Experimental: Procedural Town Generation (45 actions)
+### Procedural Town Generation (45 actions) — Work-in-Progress
 
-> **Disabled by default.** Enable via `bEnableProceduralTownGen` in Editor Preferences > Plugins > Monolith. Known geometry issues — wall misalignment, room separation. Use at your own risk.
+> **Disabled by default.** Enable via `bEnableProceduralTownGen` in Editor Preferences > Plugins > Monolith. Known geometry issues — wall misalignment, room separation. This is very much a work-in-progress — unless you're willing to dig in and help improve it, it's best left alone for now.
 
 Floor plan generation, building facades, roofs, city blocks, spatial registry, auto-volumes, terrain/foundations, architectural features, room furnishing, and debug views. The pipeline: `generate_floor_plan` -> `create_building_from_grid` -> `generate_facade` -> `generate_roof` -> `register_building`. Or use `create_city_block` for the full pipeline in one call.
 
@@ -1014,7 +1014,7 @@ All 4 implementation phases complete, 53/53 tests PASS. 12 bugs fixed across 8 c
 | `scaffold_targeting_setup` | Generate targeting tasks for common patterns |
 | `scaffold_cue_library` | Generate cue assets for an effect library |
 | `scaffold_full_gas_setup` | One-shot: abilities + attributes + effects + input + cues |
-| `scaffold_hospice_effects` | Generate hospice-friendly infinite-duration GEs for accessibility |
+| `scaffold_hospice_effects` | Generate accessibility-focused infinite-duration GEs |
 | `create_combo_system` | Scaffold combo ability chain |
 | `create_passive_system` | Scaffold passive ability set with attribute listeners |
 | `create_cooldown_system` | Scaffold shared cooldown groups |
