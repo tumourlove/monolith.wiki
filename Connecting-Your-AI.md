@@ -84,7 +84,7 @@ http://localhost:9316/mcp
 
 ## How It Works
 
-Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available. This keeps the tool list small (13 tools) while exposing 443 actions.
+Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available. This keeps the tool list small (15 tools) while exposing 815 actions.
 
 ## Testing the Connection
 

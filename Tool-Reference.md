@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes 14 MCP tools instead of 630 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 15 MCP tools instead of 815 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
 ## Namespace Overview
 
@@ -18,8 +18,9 @@ Monolith exposes 14 MCP tools instead of 630 individual tools. Call `monolith_di
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
 | `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
 | `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required |
-| `mesh` | `mesh_query` | 187 | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design |
+| `mesh` | `mesh_query` | 242 | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, town gen (experimental) |
 | `ui` | `ui_query` | 42 | UMG widget CRUD, pre-built templates, styling, animation, game scaffolding, accessibility |
+| `gas` | `gas_query` | 130 | Gameplay Ability System — abilities, effects, attributes, ASC, tags, cues, targeting, input, inspect, scaffold |
 
 ---
 
@@ -536,9 +537,9 @@ Full UMG widget lifecycle — from creation to runtime configuration, with a tem
 
 For the full action list with parameter schemas, call `monolith_discover("ui")` or check `Docs/API_REFERENCE.md`.
 
-## MonolithMesh (187 actions)
+## MonolithMesh (242 actions — 197 core + 45 experimental town gen)
 
-The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline, advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. For a narrative walkthrough, see [[Mesh Module]].
+The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline, advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. Plus 45 experimental procedural town generation actions (disabled by default via `bEnableProceduralTownGen`). For a narrative walkthrough, see [[Mesh Module]].
 
 ### Mesh Inspection (12)
 
@@ -826,3 +827,197 @@ See [[Horror Level Design]] for workflows and hospice considerations.
 | `evaluate_monster_reveal` | Silhouette/distance/backlight scoring |
 | `analyze_co_op_balance` | Coverage blind spots (P3 placeholder) |
 | `integration_hooks_stub` | AI Director/GAS/telemetry stubs |
+
+### Experimental: Procedural Town Generation (45 actions)
+
+> **Disabled by default.** Enable via `bEnableProceduralTownGen` in Editor Preferences > Plugins > Monolith. Known geometry issues — wall misalignment, room separation. Use at your own risk.
+
+Floor plan generation, building facades, roofs, city blocks, spatial registry, auto-volumes, terrain/foundations, architectural features, room furnishing, and debug views. The pipeline: `generate_floor_plan` -> `create_building_from_grid` -> `generate_facade` -> `generate_roof` -> `register_building`. Or use `create_city_block` for the full pipeline in one call.
+
+---
+
+## MonolithGAS (130 actions)
+
+Complete Gameplay Ability System integration. Works with the engine's built-in GameplayAbilities plugin — no marketplace dependencies required for core functionality. Blueprint-based AttributeSets require the optional GBA (Blueprint Attributes) plugin from Fab.
+
+All 4 implementation phases complete, 53/53 tests PASS. 12 bugs fixed across 8 commits.
+
+### Abilities (14)
+
+| Action | Description |
+|--------|-------------|
+| `create_ability` | Create a new Gameplay Ability Blueprint |
+| `get_ability_info` | Inspect ability properties — tags, cooldown, cost, activation |
+| `set_ability_property` | Set ability properties (activation policy, cooldown, costs, tags) |
+| `list_abilities` | List all Gameplay Ability assets in project |
+| `grant_ability` | Grant ability to an ASC at runtime |
+| `revoke_ability` | Revoke ability from an ASC |
+| `activate_ability` | Activate an ability on an ASC |
+| `cancel_ability` | Cancel a running ability |
+| `list_granted_abilities` | List abilities granted to an ASC |
+| `get_ability_state` | Query activation state of a specific ability |
+| `set_ability_tags` | Configure ability tags (cancel, block, activation required/blocked) |
+| `create_ability_from_template` | Scaffold from common patterns (melee, projectile, buff, toggle, passive) |
+| `duplicate_ability` | Duplicate an ability to a new path |
+| `validate_ability` | Check for common configuration issues |
+
+### Attributes (16)
+
+| Action | Description |
+|--------|-------------|
+| `create_attribute_set` | Create AttributeSet (C++ scaffold or Blueprint via GBA) |
+| `add_attribute` | Add attribute to an AttributeSet |
+| `remove_attribute` | Remove attribute from an AttributeSet |
+| `get_attribute_set_info` | Inspect attributes, defaults, and clamping |
+| `list_attribute_sets` | List all AttributeSet classes in project |
+| `set_attribute_default` | Set default value for an attribute |
+| `set_attribute_clamp` | Set min/max clamping (GBA Blueprint sets) |
+| `get_attribute_value` | Read current attribute value at runtime |
+| `set_attribute_value` | Set attribute value at runtime |
+| `initialize_from_datatable` | Initialize attribute defaults from a DataTable |
+| `create_attribute_datatable` | Create a DataTable for attribute initialization |
+| `list_attribute_types` | List available attribute types |
+| `get_attribute_modifiers` | List active modifiers on an attribute |
+| `batch_set_attributes` | Set multiple attribute values in one call |
+| `export_attribute_set` | Export AttributeSet definition as JSON |
+| `import_attribute_set` | Import AttributeSet definition from JSON |
+
+### Effects (18)
+
+| Action | Description |
+|--------|-------------|
+| `create_effect` | Create a new Gameplay Effect Blueprint |
+| `get_effect_info` | Inspect effect modifiers, duration, stacking, period |
+| `set_effect_property` | Set effect properties |
+| `add_modifier` | Add attribute modifier to an effect |
+| `remove_modifier` | Remove modifier from an effect |
+| `set_duration_policy` | Set instant/infinite/has_duration with duration value |
+| `set_stacking` | Configure stacking (aggregate by source/target, stack limit, overflow) |
+| `set_period` | Configure periodic effects with interval and execute_on_apply |
+| `add_granted_ability` | Add ability granted by this effect |
+| `set_immunity` | Configure immunity tag requirements |
+| `add_conditional_effect` | Add conditional child effect |
+| `list_effects` | List all Gameplay Effect assets |
+| `apply_effect` | Apply effect to an ASC at runtime |
+| `remove_effect` | Remove active effect from an ASC |
+| `list_active_effects` | List active effects on an ASC |
+| `duplicate_effect` | Duplicate effect to a new path |
+| `create_effect_from_template` | Scaffold from patterns (damage, heal, buff, debuff, DOT, HOT) |
+| `validate_effect` | Check for common configuration issues |
+
+### ASC Management (12)
+
+| Action | Description |
+|--------|-------------|
+| `get_asc_info` | Inspect ASC — granted abilities, active effects, owned tags |
+| `initialize_asc` | Initialize ASC with abilities and attributes |
+| `grant_ability_set` | Grant multiple abilities at once |
+| `apply_effect_set` | Apply multiple effects at once |
+| `clear_all_abilities` | Remove all granted abilities |
+| `clear_all_effects` | Remove all active effects |
+| `get_owned_tags` | Query gameplay tags on an ASC |
+| `has_matching_tag` | Check if ASC has a specific tag |
+| `initialize_from_datatable` | Initialize abilities and attributes from DataTables |
+| `get_asc_debug_info` | Comprehensive ASC debug dump |
+| `list_asc_actors` | Find all actors with ASCs in the level |
+| `configure_replication` | Set ASC replication mode |
+
+### Tags (10)
+
+| Action | Description |
+|--------|-------------|
+| `query_tags` | Check tag container state |
+| `add_loose_tag` | Add a loose gameplay tag |
+| `remove_loose_tag` | Remove a loose gameplay tag |
+| `has_tag` | Check for exact tag match |
+| `has_any_tags` | Check for any matching tags |
+| `has_all_tags` | Check for all matching tags |
+| `get_tag_container` | Get full tag container contents |
+| `search_tags` | Search registered gameplay tags |
+| `create_tag` | Register a new gameplay tag |
+| `get_tag_hierarchy` | Get parent/child tag relationships |
+
+### Cues (10)
+
+| Action | Description |
+|--------|-------------|
+| `create_cue` | Create a Gameplay Cue notify actor or static |
+| `trigger_cue` | Trigger a cue on an ASC |
+| `get_cue_info` | Inspect cue properties |
+| `list_cues` | List all Gameplay Cue assets |
+| `set_cue_property` | Set cue properties |
+| `add_cue_to_effect` | Associate a cue with a Gameplay Effect |
+| `remove_cue_from_effect` | Remove cue association |
+| `list_cue_tags` | List registered GameplayCue tags |
+| `validate_cue` | Check for missing assets or tag mismatches |
+| `duplicate_cue` | Duplicate a cue to a new path |
+
+### Targeting (12)
+
+| Action | Description |
+|--------|-------------|
+| `create_target_data` | Create target data from trace or actor selection |
+| `create_targeting_task` | Create a targeting task Blueprint |
+| `get_targeting_info` | Inspect targeting task configuration |
+| `set_targeting_property` | Configure targeting parameters |
+| `trace_target` | Perform line/sphere/capsule trace for targets |
+| `actor_target` | Select specific actors as targets |
+| `radius_target` | Find all targets in radius |
+| `list_targeting_tasks` | List all targeting task assets |
+| `validate_targeting` | Check targeting configuration |
+| `create_target_filter` | Create target filter for ability targeting |
+| `get_targets_in_range` | Query targets at runtime |
+| `duplicate_targeting_task` | Duplicate targeting task |
+
+### Input (8)
+
+| Action | Description |
+|--------|-------------|
+| `bind_ability_to_input` | Bind ability activation to Enhanced Input action |
+| `unbind_ability_input` | Remove input binding |
+| `get_input_bindings` | List all ability-input bindings |
+| `create_input_config` | Create input configuration for abilities |
+| `set_input_binding_property` | Configure input binding details |
+| `list_input_actions` | List available Enhanced Input actions |
+| `auto_bind_abilities` | Auto-bind abilities to input based on naming conventions |
+| `validate_input_bindings` | Check for conflicts or missing input actions |
+
+### Inspect / Debug (16)
+
+| Action | Description |
+|--------|-------------|
+| `get_active_abilities` | Query active ability instances on an ASC |
+| `get_active_effects` | Query active effect instances with remaining duration |
+| `get_cooldown_remaining` | Check cooldown time remaining for an ability |
+| `get_blocking_tags` | Find tags blocking ability activation |
+| `get_attribute_aggregator` | Inspect modifier aggregation for an attribute |
+| `get_effect_stack_count` | Query current stack count for an effect |
+| `can_activate_ability` | Check if ability can be activated (tags, cost, cooldown) |
+| `get_ability_spec` | Inspect ability spec handle details |
+| `trace_effect_application` | Debug why an effect failed to apply |
+| `get_tag_count` | Query tag count on a container |
+| `list_blocked_abilities` | List abilities blocked by current tags |
+| `get_granted_effects` | List effects granted by abilities |
+| `snapshot_asc_state` | Save ASC state for comparison |
+| `diff_asc_states` | Compare two ASC snapshots |
+| `get_prediction_key` | Query prediction key state (multiplayer debugging) |
+| `log_gas_debug` | Write GAS debug info to editor log |
+
+### Scaffold (14)
+
+| Action | Description |
+|--------|-------------|
+| `scaffold_character_abilities` | Generate standard character ability set |
+| `scaffold_attribute_set` | Generate attribute set from template (RPG, FPS, survival) |
+| `scaffold_effect_library` | Generate common effects (damage types, buffs, debuffs) |
+| `scaffold_input_config` | Generate input configuration for ability sets |
+| `scaffold_targeting_setup` | Generate targeting tasks for common patterns |
+| `scaffold_cue_library` | Generate cue assets for an effect library |
+| `scaffold_full_gas_setup` | One-shot: abilities + attributes + effects + input + cues |
+| `scaffold_hospice_effects` | Generate hospice-friendly infinite-duration GEs for accessibility |
+| `create_combo_system` | Scaffold combo ability chain |
+| `create_passive_system` | Scaffold passive ability set with attribute listeners |
+| `create_cooldown_system` | Scaffold shared cooldown groups |
+| `create_resource_system` | Scaffold mana/stamina/energy resource with regen |
+| `export_gas_setup` | Export full GAS configuration as JSON |
+| `import_gas_setup` | Import GAS configuration from JSON |

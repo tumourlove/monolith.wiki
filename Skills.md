@@ -1,6 +1,6 @@
 # Skills
 
-Monolith bundles 9 Claude Code skills in `Skills/` for domain-specific workflows. These teach the AI how to use Monolith's tools effectively for each domain.
+Monolith bundles 12 Claude Code skills in `Skills/` for domain-specific workflows. These teach the AI how to use Monolith's tools effectively for each domain.
 
 ## Installation
 
@@ -16,6 +16,9 @@ cp -r Plugins/Monolith/Skills/* ~/.claude/skills/
 | `unreal-materials` | PBR setup, graph building, validation |
 | `unreal-animation` | Montages, ABP state machines, blend spaces |
 | `unreal-niagara` | Particle system creation, HLSL modules, scalability |
+| `unreal-mesh` | Mesh inspection, spatial queries, blockout, procedural geometry, horror/accessibility |
+| `unreal-ui` | Widget Blueprint CRUD, templates, styling, accessibility |
+| `unreal-gas` | Gameplay Ability System — abilities, effects, attributes, ASC, tags, cues |
 | `unreal-debugging` | Build errors, log search, crash context |
 | `unreal-performance` | Config auditing, shader stats, INI tuning |
 | `unreal-project-search` | FTS5 search syntax, reference tracing |

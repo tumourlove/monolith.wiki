@@ -1,5 +1,28 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.11.0] - 2026-03-30
+
+Massive expansion: +372 actions (443 to 815). Three new modules (MonolithMesh, MonolithGAS, MonolithBABridge). MCP auto-reconnect proxy for Claude Code. Optional module system for third-party plugin integrations. 12 skills (up from 9).
+
+### Added
+
+- **MonolithMesh (242 actions)** — 22 capability tiers: mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror spatial analysis, accessibility, lighting, audio/acoustics, performance, decals, level design, tech art, context-aware props, procedural geometry (furniture, horror props, structures, mazes, terrain), genre presets, encounter design, quality/polish. +45 experimental town gen (disabled by default).
+- **MonolithGAS (130 actions)** — Complete Gameplay Ability System: abilities, attributes, effects, ASC, tags, cues, targeting, input, inspect, scaffold. 53/53 tests PASS. Optional GBA support for Blueprint AttributeSets.
+- **MonolithUI (42 actions)** — Widget Blueprint CRUD, templates (HUDs, menus, settings, inventory), styling, animation, game scaffolding, accessibility.
+- **MonolithBABridge** — Blueprint Assist integration via IModularFeatures bridge. Enhanced auto_layout when BA is installed.
+- **MCP auto-reconnect proxy** — stdio-to-HTTP proxy keeps Claude Code sessions alive across editor restarts.
+- **Optional module system** — `Build.cs` probe pattern for third-party plugins (GeometryScripting, BlueprintAssist, GBA).
+- **3 new skills** — `unreal-mesh`, `unreal-ui`, `unreal-gas`.
+
+### Changed
+
+- Total: 443 -> 815 actions across 13 modules, exposed through 15 MCP tools
+- Skills: 9 -> 12 bundled with plugin
+
+---
+
 ## [0.10.0] - 2026-03-25
 
 Massive expansion across all modules: +153 actions (290 to 443). Niagara nearly doubles with 31 new actions and 10 bug fixes. Blueprint and Animation get major expansions. Material function suite rounds out the material pipeline.

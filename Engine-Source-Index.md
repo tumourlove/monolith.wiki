@@ -1,40 +1,45 @@
 # Engine Source Index
 
-The optional engine source indexer builds a local SQLite database of the entire UE C++ source tree, enabling API lookups, call graphs, and class hierarchy queries.
+Monolith includes a **native C++ source indexer** that runs automatically on editor startup. No Python, no external tools, no setup required. It indexes the entire UE engine source tree into a local SQLite database, enabling instant API lookups, call graphs, and class hierarchy queries.
 
-## Prerequisites
+## How It Works
 
-- Python 3.10+
-- tree-sitter (`pip install tree-sitter tree-sitter-cpp`)
+1. **Automatic on startup** — The native indexer runs inside the editor when it first launches. No separate script to run.
+2. **1M+ symbols indexed** — 62K class definitions, 37K inheritance links, full call graphs.
+3. **Database** — Stored in `Saved/Monolith/EngineSource.db` (~1.8 GB for engine only).
+4. **Fully offline** — All queries run against the local SQLite database. No network access needed.
 
-## Running the Indexer
+## Available Actions (11)
 
-```bash
-cd Plugins/Monolith/Scripts/source_indexer
-python -m indexer --clean
-```
+| Action | Description |
+|--------|-------------|
+| `read_source` | Full source code for any class (or `members_only` mode for just the interface) |
+| `find_references` | Type references across the engine codebase |
+| `find_callers` | Who calls a given function |
+| `find_callees` | What a function calls |
+| `search_source` | Full-text search across all indexed source |
+| `get_class_hierarchy` | Ancestors and descendants with configurable depth |
+| `get_module_info` | Module path, type, file count, key classes |
+| `get_symbol_context` | Definition with surrounding context lines |
+| `read_file` | Raw source file by relative path |
+| `trigger_reindex` | Re-run the engine source indexer |
+| `trigger_project_reindex` | Incremental re-index of project C++ source |
 
-This parses the full engine source (~81K files) and builds a database with:
-- 1.1M+ symbols
-- 62K class definitions
-- 37K inheritance links
-- Full call graphs
+## Optional: Index Your Project's C++ Source
 
-The database is ~1.8 GB and stored in `Saved/Monolith/`.
+Engine source indexing is automatic. If you also want your own project's C++ source indexed (so `find_callers`/`find_callees`/`get_class_hierarchy` span your project code too):
 
-## Available Actions
+1. Install **Python 3.10+**
+2. Run `python Plugins/Monolith/Scripts/index_project.py` from your project root
+3. Your source gets added to `EngineSource.db` alongside engine symbols
+4. Database grows from ~1.8 GB to ~3.4 GB with a full project
+5. To re-run without leaving the editor: `source_query("trigger_project_reindex")`
 
-Once indexed, `source_query` provides 10 actions:
+The project indexer is incremental — only changed files are reprocessed on subsequent runs.
 
-| Action | Status | Description |
-|--------|--------|-------------|
-| `read_source` | PASS | Full source code for any class |
-| `read_source` (members_only) | PASS | Class members with bodies omitted |
-| `find_references` | PASS | Type references across the codebase |
-| `find_callers` | PASS | Who calls a function |
-| `find_callees` | PASS | What a function calls |
-| `search_source` | PASS | Full-text search across source |
-| `get_class_hierarchy` | PASS | Ancestors and descendants |
-| `get_module_info` | PASS | Module stats and key classes |
-| `get_symbol_context` | PASS | Definition with surrounding context |
-| `read_file` | PASS | Raw source file by path |
+## Usage Tips
+
+- **Always use `source_query` when debugging** — never guess UE API signatures, include paths, or function names
+- **`read_source` with `members_only: true`** — returns the class interface without function bodies, much more compact
+- **`find_callers`/`find_callees`** — great for understanding how engine systems interact
+- **`get_class_hierarchy`** — trace inheritance from any class up or down the tree

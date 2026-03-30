@@ -20,7 +20,7 @@ Extend Monolith with new MCP action namespaces for any third-party plugin — wi
 
 ### The Problem
 
-Monolith is a single `.uplugin` with 683 actions across 11 domain modules. All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
+Monolith is a single `.uplugin` with 815 actions across 13 modules (12 domain modules + 1 integration bridge). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
 
 There is no `bOptional` flag on module descriptors. `ConditionallyLoadedModuleNames` was removed in UE 5.7. `SoftDependencies` on `.uplugin` files never existed. You cannot gracefully degrade at the module level within a single plugin.
 
@@ -566,6 +566,44 @@ For the full IModularFeatures bridge pattern documentation, see [`Docs/OPTIONAL_
 
 ---
 
+## MonolithGAS (GBA Conditional)
+
+MonolithGAS registers 130 actions under the `gas` namespace for Gameplay Ability System manipulation. It uses the **registry pattern** (actions registered into `FMonolithToolRegistry`) with a conditional `#if WITH_GBA` boundary for GBA (Gameplay Blueprint Attributes) features.
+
+### How GBA Conditionality Works
+
+GAS engine modules (`GameplayAbilities`, `GameplayTags`, `GameplayTasks`) are always available — they ship with every UE install. The GBA plugin (`BlueprintAttributes` from Fab) is optional and enables Blueprint-only AttributeSets.
+
+**Source mode:** `MonolithGAS.Build.cs` probes for GBA in project `Plugins/`, engine `Plugins/Marketplace/` (using `Gameplaya*` wildcard for obfuscated Fab directory), and engine `Plugins/` root. Defines `WITH_GBA=1` or `=0`.
+
+**Binary release mode:** `MonolithGAS.Build.cs.release` unconditionally sets `WITH_GBA=0`. GBA features are not available in binary releases — users who want them must build from source.
+
+### What's Behind `#if WITH_GBA`
+
+- Blueprint AttributeSet creation (`create_attribute_set` with `mode: "blueprint"`) — uses `UGBAAttributeSetBlueprintBase`
+- `FGBAGameplayClampedAttributeData` for min/max clamping
+- K2_PreGameplayEffectExecute auto-wiring
+- DataTable `_C` suffix stripping
+
+Everything else (130 actions for abilities, effects, C++ attribute sets, ASC management, tags, cues, targeting, input, debugging) works without GBA.
+
+### Binary Release Checklist
+
+When building release zips:
+1. Force `bHasGBA = false` in `MonolithGAS.Build.cs` (or copy `MonolithGAS.Build.cs.release` over it)
+2. Full UBT build
+3. Run `make_release.ps1`
+4. Revert Build.cs
+
+### Source Files
+
+- [`MonolithGAS.Build.cs`](../Source/MonolithGAS/MonolithGAS.Build.cs) — conditional GBA detection
+- [`MonolithGAS.Build.cs.release`](../Source/MonolithGAS/MonolithGAS.Build.cs.release) — binary release version (WITH_GBA=0)
+- [`MonolithGASModule.cpp`](../Source/MonolithGAS/Private/MonolithGASModule.cpp) — startup with `bEnableGAS` settings check
+- [`MonolithGASAttributeActions.cpp`](../Source/MonolithGAS/Private/MonolithGASAttributeActions.cpp) — contains `#if WITH_GBA` guards
+
+---
+
 ## Tips for LLM Agents
 
 If you're an AI assistant writing an optional module for Monolith, follow these rules:
@@ -593,7 +631,7 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### JSON Conventions
 
 12. **Return JSON objects, not arrays, at the top level.** Monolith actions always return `FMonolithActionResult::Success(TSharedPtr<FJsonObject>)`. Wrap arrays in a named field (e.g., `{"foos": [...], "count": 5}`).
-13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 683 actions.
+13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 815 actions.
 14. **Include `count` fields alongside arrays.** Agents use these for quick checks without parsing the full array.
 15. **Return asset paths in `/Game/Path/To/Asset` format** (no `.uasset` extension). This is the UE convention used across all Monolith namespaces.
 
@@ -651,7 +689,7 @@ For full details on satellite packaging, `.uplugin` templates, and the release s
     |  MonolithMaterial   (57 actions)             |
     |  MonolithAnimation  (115 actions)            |
     |  MonolithNiagara    (96 actions)             |
-    |  MonolithMesh       (192 actions)            |
+    |  MonolithMesh       (242 actions)            |
     |  MonolithEditor     (19 actions)             |
     |  MonolithConfig     (6 actions)              |
     |  MonolithIndex      (7 actions)              |

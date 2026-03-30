@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero Python bridges.**
 
-Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 630 actions across 11 domains, exposed through 14 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 815 actions across 13 modules, exposed through 15 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 ---
 
@@ -25,8 +25,8 @@ Comprehensive particle system control. Create systems and emitters from scratch,
 ### UI / UMG (42 actions)
 Widget Blueprint CRUD with a template system that scaffolds complete, functional UI from a single call. Pre-built templates for HUDs, main menus, settings screens, dialog boxes, loading screens, inventory grids, save/load menus, and toast notifications. Styling system for consistent theming. Widget animation support. Game-level scaffolding actions that generate settings, save systems, audio managers, input rebinding, and accessibility configurations. Built-in accessibility audit. The templates produce wired-up UI with proper hierarchy, bindings, and event handling.
 
-### Mesh & Spatial (187 actions)
-This is the big one. 187 actions across 22 capability tiers, covering everything from basic mesh inspection to full procedural level design. Read any StaticMesh or SkeletalMesh — triangle counts, LODs, collision, UVs, quality analysis, side-by-side comparison. Scene manipulation gives you full actor CRUD — spawn, move, duplicate, delete, group, set properties. Physics-based spatial queries let you raycast, overlap test, radial sweep, navmesh path, and check line of sight — all in-editor, no play session needed.
+### Mesh & Spatial (242 actions)
+This is the big one. 242 actions (197 core + 45 experimental town gen) across 22 capability tiers, covering everything from basic mesh inspection to full procedural level design. Read any StaticMesh or SkeletalMesh — triangle counts, LODs, collision, UVs, quality analysis, side-by-side comparison. Scene manipulation gives you full actor CRUD — spawn, move, duplicate, delete, group, set properties. Physics-based spatial queries let you raycast, overlap test, radial sweep, navmesh path, and check line of sight — all in-editor, no play session needed.
 
 Level blockout is where it gets interesting. Tag BlockingVolumes, drop in primitives, auto-match them to real assets from your project's mesh catalog by size, then atomically replace the blockout with production meshes. Export/import layouts as JSON for templating. Scan volumes with a "Daredevil mode" raycaster that maps walls, floors, ceilings, and openings.
 
@@ -52,11 +52,14 @@ Full config resolution — resolve any setting to its effective value, get a mul
 ### Project Index (7 actions)
 FTS5 full-text search across every indexed asset in your project, including marketplace plugins. Bidirectional dependency tracing. Filter by type with pagination. Deep asset details — nodes, variables, connections. Covers 9,500+ assets out of the box with automatic indexing on editor startup.
 
+### GAS / Gameplay Ability System (130 actions)
+Complete Gameplay Ability System integration across 10 categories. Create and manage Gameplay Abilities with activation policies, cooldowns, costs, and tags. Full AttributeSet CRUD — both C++ and Blueprint-based (via optional GBA plugin). Gameplay Effect authoring with modifiers, duration policies, stacking, period, and conditional application. ASC management — grant/revoke abilities, apply/remove effects, query active state. Gameplay Tag utilities, Gameplay Cue management, target data generation, input binding for ability activation, runtime inspection and debugging tools, and scaffolding actions that generate complete GAS setups from templates. Hospice-friendly infinite-duration GEs for accessibility.
+
 ---
 
 ## Architecture
 
-Monolith uses a **namespace dispatch pattern**. Instead of registering 630 individual MCP tools (which would overwhelm any AI client's context window), it exposes 14 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
+Monolith uses a **namespace dispatch pattern**. Instead of registering 815 individual MCP tools (which would overwhelm any AI client's context window), it exposes 15 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
 
 The plugin runs as an HTTP server inside the Unreal Editor (default port 9316). No sidecar process, no bridge, no relay. The MCP connection is direct — your AI client talks to the editor.
 
@@ -85,8 +88,8 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Engine Source Index]] — Optional Python indexer for C++ API lookups
 
 ### Reference
-- [[Tool Reference]] — All 11 namespaces and 630 actions
-- [[Mesh Module]] — Deep dive into the 187-action mesh and spatial system
+- [[Tool Reference]] — All 13 modules and 815 actions
+- [[Mesh Module]] — Deep dive into the 242-action mesh and spatial system
 - [[Genre Presets]] — Creating preset packs for any genre (horror ships by default)
 - [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions
 - [[Horror Level Design]] — Horror analysis, encounter design, and hospice considerations

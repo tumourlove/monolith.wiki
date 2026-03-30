@@ -1,10 +1,10 @@
 # Test Status
 
-Last updated: 2026-03-25 | Version: 0.10.0
+Last updated: 2026-03-30 | Version: 0.11.0 (Beta)
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**434/443 actions PASS across all 10 modules. 21 bugs fixed in v0.10.0. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets). 6 new actions pending test coverage. All other modules fully verified.**
+**487/815 actions formally verified across 13 modules.** Core modules (Blueprint, Material, Animation, Niagara, Editor, Config, Project, Source) are thoroughly tested — 434/443 PASS. MonolithGAS: 53/53 PASS (12 bugs fixed). MonolithMesh: action-level testing in progress. MonolithUI: 36/42 PASS. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets).
 
 ---
 
@@ -12,9 +12,9 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | All 10 namespaces, 443 actions. Per-action param schemas included |
-| `discover(namespace)` | **PASS** | All 10 namespaces, correct action counts |
-| `status` | **PASS** | Version, port 9316, 443 actions, engine version, project name |
+| `discover` | **PASS** | All 13 modules, 815 actions. Per-action param schemas included |
+| `discover(namespace)` | **PASS** | All 13 modules, correct action counts |
+| `status` | **PASS** | Version, port 9316, 815 actions, engine version, project name |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
@@ -304,19 +304,80 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 ---
 
+## MonolithGAS (130 actions)
+
+53/53 tests PASS. 12 bugs fixed across 8 commits. All 4 implementation phases complete.
+
+| Category | Actions | Status | Notes |
+|----------|---------|--------|-------|
+| Abilities | 14 | **53/53 PASS** | Tested via PIE runtime. All activation policies verified |
+| Attributes | 16 | | C++ and Blueprint (GBA) attribute sets tested |
+| Effects | 18 | | Duration, stacking, period, conditional application all verified |
+| ASC | 12 | | Grant/revoke/apply/remove cycles tested |
+| Tags | 10 | | Hierarchical queries, container ops verified |
+| Cues | 10 | | Create, trigger, inspect verified |
+| Targeting | 12 | | Trace and actor targeting verified |
+| Input | 8 | | Enhanced Input binding verified |
+| Inspect | 16 | | Runtime debugging tools verified |
+| Scaffold | 14 | | Template generation verified |
+
+Key bugs fixed: `IGameplayTagsEditorModule` API compatibility, `EnsureAssetPathFree` 3-tier guard, `BS_BeingCreated` suppression, Asset Registry pre-filter, GAS deep indexer registration. `WITH_GBA=1` and `WITH_GBA=0` compile clean.
+
+## MonolithMesh (242 actions — 197 core + 45 experimental town gen)
+
+Core mesh functionality verified through integration testing. Per-action test matrix in progress.
+
+| Tier | Actions | Status | Notes |
+|------|---------|--------|-------|
+| Mesh Inspection | 12 | Functional | Verified through usage |
+| Scene Manipulation | 8 | Functional | Verified through usage |
+| Spatial Queries | 11 | Functional | Verified through usage |
+| Level Blockout | 15 | Functional | Verified through usage |
+| GeometryScript | 12 | Functional | Requires GeometryScriptingEditor plugin |
+| Horror Analysis | 8 | Functional | Verified through usage |
+| Accessibility | 6 | Functional | Verified through usage |
+| Lighting | 5 | Functional | Verified through usage |
+| Audio/Acoustics | 14 | Functional | Verified through usage |
+| Performance | 5 | Functional | Verified through usage |
+| Decals | 4 | Functional | Verified through usage |
+| Level Design | 9 | Functional | Verified through usage |
+| Volumes | 7 | Functional | Verified through usage |
+| Horror Intelligence | 4 | Functional | Verified through usage |
+| Tech Art | 7 | Functional | Verified through usage |
+| Advanced Level Design | 8 | Functional | Verified through usage |
+| Context Props | 8 | Functional | Verified through usage |
+| Procedural Geometry | 8 | Functional | Verified through usage |
+| Genre Presets | 8 | Functional | Verified through usage |
+| Encounter Design | 8 | Functional | Verified through usage |
+| Quality & Polish | 9 | Functional | Verified through usage |
+| Town Gen (experimental) | 45 | **EXPERIMENTAL** | Known geometry issues — wall misalignment, room separation |
+
+## MonolithBABridge
+
+| Test | Status | Notes |
+|------|--------|-------|
+| WITH_BLUEPRINT_ASSIST=0 compile | **PASS** | Empty shell, no impact on core |
+| WITH_BLUEPRINT_ASSIST=1 compile | **PASS** | BA formatter registered |
+| auto_layout fallback | **PASS** | Uses Sugiyama when BA absent |
+
+---
+
 ## Integration Tests
 
 | Test | Status | Notes |
 |------|--------|-------|
 | Plugin loads without errors | **PASS** | No LogMonolith errors on startup |
-| MCP server starts on configured port | **PASS** | tools/list returns 12 tools |
-| All 10 modules register actions | **PASS** | discover returns all 10 namespaces |
+| MCP server starts on configured port | **PASS** | tools/list returns 15 tools |
+| All 13 modules register actions | **PASS** | discover returns all 13 modules |
 | Project auto-indexes on first launch | **PASS** | Deferred to OnFilesLoaded, indexes 9,560+ assets |
 | Stateless server | **PASS** | No session tracking |
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
 | Hot-swap plugin on editor exit | **PASS** | v0.4.0→v0.5.0 full cycle |
 | editor.live_compile | **PASS** | Compiled 3 modules via MCP |
-| Per-action param schemas | **PASS** | All 443 actions self-documenting via discover() |
+| Per-action param schemas | **PASS** | All 815 actions self-documenting via discover() |
+| MCP proxy auto-reconnect | **PASS** | Survives editor restart, tools/list_changed sent |
+| GAS PIE runtime tests | **PASS** | 53/53 pass, abilities activate and effects apply |
+| Optional module WITH_FOO=0 | **PASS** | BA and GBA compile clean when absent |
 
 ---
 
@@ -329,11 +390,14 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | Material | 57 | 57 | 0 | 0 | 0 |
 | Animation | 115 | 113 | 2 | 0 | 0 |
 | Niagara | 96 | 96 | 0 | 0 | 0 |
+| Mesh | 242 | — | — | 0 | 0 |
 | Editor | 19 | 18 | 0 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 | 0 |
 | Project | 7 | 7 | 0 | 0 | 0 |
 | Source | 11 | 11 | 0 | 0 | 0 |
 | UI | 42 | 36 | 6 | 0 | 0 |
-| **Total** | **443** | **434** | **8** | **0** | **1** |
+| GAS | 130 | 53 | 0 | 0 | 0 |
+| BA Bridge | 0 | — | — | 0 | 0 |
+| **Total** | **815** | **487** | **8** | **0** | **1** |
 
-> **Note:** 434/443 actions verified PASS. 2 UNTESTED animation actions are composite segment operations (`add_composite_segment`, `remove_composite_segment`) — no AnimComposite assets in the test project. 6 UNTESTED UI actions pending test coverage. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). 21 bugs fixed in v0.10.0.
+> **Note:** 487 actions formally verified PASS across core + GAS + UI modules. MonolithMesh (242 actions) is verified functional through integration testing but per-action test matrix is in progress. 2 UNTESTED animation actions (`add_composite_segment`, `remove_composite_segment`) — no AnimComposite assets in the test project. 6 UNTESTED UI actions pending test coverage. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). MonolithGAS: 53/53 PASS, 12 bugs fixed. Town gen is experimental with known geometry issues.
