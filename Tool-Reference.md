@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes 15 MCP tools instead of 815 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 18 MCP tools instead of 1125 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
 ## Namespace Overview
 
@@ -10,17 +10,20 @@ Monolith exposes 15 MCP tools instead of 815 individual tools. Call `monolith_di
 | `monolith` | `monolith_status` | — | Server health, version, index status |
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
-| `blueprint` | `blueprint_query` | 86 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation |
+| `blueprint` | `blueprint_query` | 88 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation |
 | `material` | `material_query` | 57 | Materials, instances, functions, graph building, HLSL, texture import, previews, batch ops |
 | `animation` | `animation_query` | 115 | Sequences, montages, blend spaces, ABP state machines, PoseSearch, IK Rigs, Control Rig, skeleton management |
 | `niagara` | `niagara_query` | 96 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, NPC support |
+| `mesh` | `mesh_query` | 242 | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, town gen (experimental) |
+| `ai` | `ai_query` | 229 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding |
+| `gas` | `gas_query` | 130 | Gameplay Ability System — abilities, effects, attributes, ASC, tags, cues, targeting, input, inspect, scaffold |
+| `logicdriver` | `logicdriver_query` | 66 | Logic Driver Pro state machines — SM CRUD, graph read/write, JSON spec, scaffolding, components |
+| `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding |
+| `ui` | `ui_query` | 42 | UMG widget CRUD, pre-built templates, styling, animation, game scaffolding, accessibility |
 | `editor` | `editor_query` | 19 | Build/compile triggers, log ring buffer, crash context, scene capture, texture import |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
 | `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
 | `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required |
-| `mesh` | `mesh_query` | 242 | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, town gen (experimental) |
-| `ui` | `ui_query` | 42 | UMG widget CRUD, pre-built templates, styling, animation, game scaffolding, accessibility |
-| `gas` | `gas_query` | 130 | Gameplay Ability System — abilities, effects, attributes, ASC, tags, cues, targeting, input, inspect, scaffold |
 
 ---
 
@@ -34,7 +37,7 @@ Monolith exposes 15 MCP tools instead of 815 individual tools. Call `monolith_di
 | `update(check/install)` | Check for or install updates from GitHub Releases |
 | `reindex` | Trigger full project re-index |
 
-## MonolithBlueprint (86 actions)
+## MonolithBlueprint (88 actions)
 
 Complete Blueprint lifecycle management. Create Blueprints from any parent class, then build them out entirely through MCP — add variables (including replicated with RepNotify), components with hierarchy, functions with full signatures, macros, event dispatchers. Wire up node graphs with typed pins, set defaults, connect execution flow. Bulk operations let you add dozens of nodes and wire them in a single call. Sugiyama auto-layout cleans up messy graphs. Interface scaffolding auto-generates stub event nodes for unimplemented interfaces. CDO property reading gives reflection-level access to any UPROPERTY default. Validation catches unused variables, disconnected nodes, duplicate events, and unimplemented interfaces without triggering a full compile.
 
@@ -1021,3 +1024,121 @@ All 4 implementation phases complete, 53/53 tests PASS. 12 bugs fixed across 8 c
 | `create_resource_system` | Scaffold mana/stamina/energy resource with regen |
 | `export_gas_setup` | Export full GAS configuration as JSON |
 | `import_gas_setup` | Import GAS configuration from JSON |
+
+---
+
+## MonolithAI (229 actions)
+
+The most comprehensive AI tooling available through any MCP server. 229 actions across 15 categories covering every major UE AI subsystem. Crown jewel actions: `build_behavior_tree_from_spec` and `build_state_tree_from_spec` — hand the AI a JSON description and it builds the entire asset. Conditional on State Tree and Smart Objects plugins (both ship with UE). Optional Mass Entity and Zone Graph integration for large-scale AI.
+
+For the full action list with parameter schemas, call `monolith_discover("ai")` or check `Docs/API_REFERENCE.md`.
+
+### Behavior Trees (BT)
+
+Create, inspect, edit, and compile Behavior Trees. Add tasks, decorators, services, and composite nodes. Wire them into tree structures. Configure node properties. `build_behavior_tree_from_spec` creates complete BTs from a JSON specification.
+
+### Blackboards (BB)
+
+Full Blackboard CRUD. Create Blackboard assets, add/remove/edit keys with type configuration (bool, int, float, string, name, vector, rotator, enum, object, class). Set key descriptions and sync modes.
+
+### State Trees (ST)
+
+Create and edit State Trees (UE's newer alternative to BTs). Add states, transitions, conditions, tasks, and evaluators. Configure state parameters and transition rules. `build_state_tree_from_spec` creates complete State Trees from JSON. Requires `#if WITH_STATETREE`.
+
+### Environment Query System (EQS)
+
+Create EQS queries with generators and tests. Configure generator parameters (grid, ring, points around actor, pathfinding grid). Add and configure tests (distance, dot product, trace, overlap, gameplay tags, pathfinding). Full query template management.
+
+### Smart Objects (SO)
+
+Create and manage Smart Object Definitions. Add slots with behavior configurations, activity tags, and claim policies. Configure slot transforms and user conditions. Requires `#if WITH_SMARTOBJECTS`.
+
+### AI Controllers
+
+Create and configure AI Controller Blueprints. Set BT and BB assets. Configure perception components, team assignments, and pathfinding settings.
+
+### AI Perception
+
+Configure Perception components with multiple senses: sight, hearing, damage, touch. Set sense parameters (range, angle, detection by affiliation). Configure stimulus sources on actors.
+
+### Navigation
+
+Navigation mesh queries, path filtering, navigation invokers, query filters, and avoidance configuration. Works with NavMesh at editor time (no PIE required for path queries).
+
+### Runtime / PIE
+
+Start and stop BTs, query active nodes, inspect Blackboard values, debug perception state — all during a Play-in-Editor session. Essential for runtime AI debugging.
+
+### Scaffolding
+
+Generate complete AI setups from templates: patrol AI, combat AI, companion AI, guard AI. Each scaffold creates the BT, BB, Controller, and optionally EQS queries and Smart Object definitions.
+
+### Discovery
+
+List available node classes (tasks, decorators, services), BT assets, BB assets, ST assets, EQS templates, SO definitions, and AI Controllers in the project.
+
+---
+
+## MonolithLogicDriver (66 actions)
+
+Full integration with Logic Driver Pro, a marketplace state machine plugin. Reflection-only integration (no direct C++ API linkage) — works with any Logic Driver Pro version. Conditional on `#if WITH_LOGICDRIVER` with 3-location Build.cs detection.
+
+For the full action list with parameter schemas, call `monolith_discover("logicdriver")` or check `Docs/API_REFERENCE.md`.
+
+### SM CRUD
+
+| Action | Description |
+|--------|-------------|
+| `create_state_machine` | Create a new state machine Blueprint |
+| `get_state_machine_info` | Inspect SM — states, transitions, variables, compile status |
+| `compile_state_machine` | Compile a state machine |
+| `delete_state_machine` | Delete a state machine asset |
+| `list_state_machines` | List all state machine assets in the project |
+| `duplicate_state_machine` | Duplicate a state machine to a new path |
+| `validate_state_machine` | Check for common configuration issues |
+
+### Graph Read/Write
+
+Add states, transitions, configure properties, set transition rules, manage state graph structure.
+
+### Node Configuration
+
+Configure state nodes (entry actions, update logic, exit actions), conduit nodes, and transition events. Set node properties via reflection.
+
+### Runtime / PIE
+
+Start, stop, query active states, trigger transitions, inspect variable values — all during Play-in-Editor.
+
+### JSON Spec
+
+`build_sm_from_spec` creates complete state machines from a JSON specification in one call. `export_sm_spec` and `import_sm_spec` for templating and version control.
+
+### Scaffolding
+
+Generate common patterns from templates: door controller, health system, AI patrol, dialogue system, elevator, puzzle, inventory.
+
+### Components
+
+Add and configure Logic Driver components on actors. Set up component properties and initial state machine assignments.
+
+### Text Graph
+
+Text-based visualization of state machine structure for debugging and documentation.
+
+### Discovery
+
+List available node classes, state types, and templates.
+
+---
+
+## MonolithComboGraph (13 actions)
+
+Integration with the ComboGraph marketplace plugin for visual combo tree editing. Reflection-only integration, conditional on `#if WITH_COMBOGRAPH`. EdGraph sync keeps runtime and editor graphs in sync.
+
+For the full action list with parameter schemas, call `monolith_discover("combograph")` or check `Docs/API_REFERENCE.md`.
+
+| Category | Actions | Description |
+|----------|---------|-------------|
+| Read | 4 | List graphs, inspect structure, read node effects, validate integrity |
+| Create | 5 | Create graphs, add nodes with montages, add edges, set effects, set cues |
+| Scaffold | 4 | Create combo abilities, link abilities to graphs, scaffold from montage lists, auto-layout |

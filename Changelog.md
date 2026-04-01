@@ -2,6 +2,46 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-04-01
+
+Biggest release yet: +310 actions (815 to 1125). Two new domain modules (MonolithAI, MonolithLogicDriver), ComboGraph expansion. Python-to-C++ port of standalone tools. 14 skills (up from 12).
+
+### Added
+
+**MonolithAI (229 actions) — AI Asset Manipulation**
+
+The most comprehensive AI tooling available through any MCP server. 229 actions across 15 categories, 24K lines C++, 30 files. Full lifecycle management for Behavior Trees, Blackboards, State Trees, EQS, Smart Objects, AI Controllers, AI Perception, Navigation, Runtime, Scaffolds, Discovery, and Advanced categories.
+
+Crown jewels: `build_behavior_tree_from_spec` and `build_state_tree_from_spec` — hand the AI a JSON description and it builds the entire asset programmatically. Conditional on `#if WITH_STATETREE` and `#if WITH_SMARTOBJECTS` (required, both ship with UE). Optional: `#if WITH_MASSENTITY` and `#if WITH_ZONEGRAPH` for large-scale AI.
+
+**MonolithLogicDriver (66 actions) — Logic Driver Pro State Machines**
+
+Full integration with Logic Driver Pro. SM CRUD, graph read/write, node configuration, runtime/PIE control, JSON spec import/export, scaffolding (door controller, health system, AI patrol, dialogue system, elevator, puzzle, inventory), component management, text graph visualization, discovery. Reflection-only integration (no direct C++ API linkage) — works with any Logic Driver Pro version. Conditional on `#if WITH_LOGICDRIVER` with 3-location Build.cs detection. 2 new skills: `unreal-logicdriver`, `unreal-combograph`.
+
+**MonolithComboGraph expanded (12 to 13 actions)**
+
+Added `auto_layout` action for combo graph node arrangement.
+
+**Standalone C++ Tools (Python-to-C++ port)**
+
+Two standalone C++ executables replace the Python scripts. Zero Python dependency at runtime.
+
+- **`monolith_proxy.exe`** (473KB) — MCP stdio-to-HTTP proxy. Full feature parity with `monolith_proxy.py`: JSON-RPC, health poll, tool dedup, editor query splitting, action allowlist/denylist. Built with WinHTTP + nlohmann/json, zero UE dependency. Source: `Tools/MonolithProxy/monolith_proxy.cpp` (775 lines).
+- **`monolith_query.exe`** (1.8MB) — Offline DB query tool. Replaces `monolith_offline.py` AND `MonolithQueryCommandlet`. 14 actions: 9 source + 5 project. Built with sqlite3 amalgamation, zero UE dependency, instant startup. Source: `Tools/MonolithQuery/monolith_query.cpp` (1080 lines).
+
+Python scripts remain as deprecated fallbacks. `MonolithQueryCommandlet` deleted (the standalone exe is faster).
+
+### Changed
+
+- Total: 815 -> 1125 actions across 15 modules (was 13), exposed through 18 MCP tools (was 15)
+- Blueprint: 86 -> 88 actions
+- ComboGraph: 12 -> 13 actions
+- Skills: 12 -> 14 bundled with plugin
+- `.mcp.json` proxy config: recommend `monolith_proxy.exe` over Python script
+- Python is no longer required for any core functionality (only for optional project C++ source indexing)
+
+---
+
 ## [0.11.0] - 2026-03-30
 
 Massive expansion: +372 actions (443 to 815). Three new modules (MonolithMesh, MonolithGAS, MonolithBABridge). MCP auto-reconnect proxy for Claude Code. Optional module system for third-party plugin integrations. 12 skills (up from 9).

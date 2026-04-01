@@ -6,9 +6,24 @@ Monolith works with any MCP-compatible client.
 
 Claude Code has a known issue where HTTP MCP sessions die permanently when the Unreal Editor restarts. Monolith ships with a **stdio-to-HTTP proxy** that solves this — it keeps the MCP session alive across editor restarts, no manual reconnection needed.
 
-**Requires:** Python 3.8+ ([python.org](https://python.org))
+The proxy is available as a **standalone C++ executable** (zero dependencies, recommended) or a Python script (fallback).
 
-**Option A: Use the launcher (easiest)**
+**Option A: Native C++ proxy (recommended — no Python required)**
+
+```json
+{
+  "mcpServers": {
+    "monolith": {
+      "command": "Plugins/Monolith/Binaries/monolith_proxy.exe",
+      "args": []
+    }
+  }
+}
+```
+
+**Option B: Use the Python launcher**
+
+Requires Python 3.8+ ([python.org](https://python.org)).
 
 ```json
 {
@@ -21,7 +36,7 @@ Claude Code has a known issue where HTTP MCP sessions die permanently when the U
 }
 ```
 
-**Option B: Call Python directly (if you need a specific Python)**
+**Option C: Call Python directly (if you need a specific Python)**
 
 ```json
 {
@@ -42,9 +57,9 @@ cp Plugins/Monolith/Templates/.mcp.json.proxy.example .mcp.json
 
 > **How it works:** The proxy handles `initialize` locally so Claude Code always sees a live MCP server. It forwards tool calls to Monolith's HTTP endpoint (`localhost:9316`). A background health poll detects when the editor comes up or goes down and sends `notifications/tools/list_changed` — Claude Code auto-refreshes its tool list. When the editor is down, tool calls return graceful errors instead of killing the session.
 
-**Option C: Direct HTTP (no proxy, no auto-reconnect)**
+**Option D: Direct HTTP (no proxy, no auto-reconnect)**
 
-If you don't have Python or prefer a simpler setup, you can connect directly. You'll need to restart Claude Code each time the editor restarts.
+If you prefer a simpler setup, you can connect directly. You'll need to restart Claude Code each time the editor restarts.
 
 ```json
 {
@@ -84,7 +99,7 @@ http://localhost:9316/mcp
 
 ## How It Works
 
-Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available. This keeps the tool list small (15 tools) while exposing 815 actions.
+Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available. This keeps the tool list small (18 tools) while exposing 1125 actions.
 
 ## Testing the Connection
 

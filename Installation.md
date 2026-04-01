@@ -5,7 +5,7 @@
 - **Unreal Engine 5.7+** (Launcher or source build)
 - **Windows** (Mac/Linux coming soon)
 - **Claude Code, Cursor, or another MCP client**
-- **(Optional) Python 3.8+** — Recommended for Claude Code users (enables the auto-reconnect proxy). Also needed to index your own project's C++ source. Engine source indexing is built-in.
+- **(Optional) Python 3.8+** — Only needed to index your own project's C++ source. The MCP proxy and offline query tools are now standalone C++ executables — no Python required for any core functionality. Engine source indexing is built-in.
 
 ## Step 1: Download Monolith
 
@@ -42,26 +42,22 @@ Create `.mcp.json` in your **project root** (same directory as your `.uproject`)
 
 ### Claude Code (with auto-reconnect proxy — recommended)
 
-The proxy keeps your MCP session alive when the Unreal Editor restarts. Requires Python 3.8+.
+The proxy keeps your MCP session alive when the Unreal Editor restarts. The standalone C++ proxy requires no Python.
 
 ```json
 {
   "mcpServers": {
     "monolith": {
-      "command": "Plugins/Monolith/Scripts/monolith_proxy.bat",
+      "command": "Plugins/Monolith/Binaries/monolith_proxy.exe",
       "args": []
     }
   }
 }
 ```
 
-Or copy the template:
+Or use the Python fallback if you prefer: `{"command": "Plugins/Monolith/Scripts/monolith_proxy.bat", "args": []}` (requires Python 3.8+).
 
-```bash
-cp Plugins/Monolith/Templates/.mcp.json.proxy.example .mcp.json
-```
-
-> **No Python?** Use the direct HTTP connection instead — you'll just need to restart Claude Code each time the editor restarts:
+> **No proxy?** Use the direct HTTP connection instead — you'll just need to restart Claude Code each time the editor restarts:
 > ```json
 > {
 >   "mcpServers": {

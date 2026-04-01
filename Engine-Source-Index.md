@@ -37,6 +37,26 @@ Engine source indexing is automatic. If you also want your own project's C++ sou
 
 The project indexer is incremental — only changed files are reprocessed on subsequent runs.
 
+## Offline Queries (Editor Not Running)
+
+When the editor is down, use the standalone `monolith_query.exe` to query the same databases. Zero UE dependency, instant startup.
+
+```bash
+# Search engine source
+Plugins/Monolith/Binaries/monolith_query.exe source search_source FCharacterMovementComponent --limit=5
+
+# Read a class
+Plugins/Monolith/Binaries/monolith_query.exe source read_source ACharacter --max-lines=50
+
+# Class hierarchy
+Plugins/Monolith/Binaries/monolith_query.exe source get_class_hierarchy ACharacter --depth=3 --direction=down
+
+# Project asset search
+Plugins/Monolith/Binaries/monolith_query.exe project search damage --limit=10
+```
+
+This replaces the deprecated `monolith_offline.py` script and the removed `MonolithQueryCommandlet`. The exe auto-detects database paths relative to its own location.
+
 ## Usage Tips
 
 - **Always use `source_query` when debugging** — never guess UE API signatures, include paths, or function names

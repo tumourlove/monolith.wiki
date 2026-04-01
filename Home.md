@@ -1,8 +1,8 @@
 # Monolith Wiki
 
-**One plugin. Every Unreal domain. Zero Python bridges.**
+**One plugin. Every Unreal domain. Zero dependencies.**
 
-Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 815 actions across 13 modules, exposed through 15 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1125 actions across 15 modules, exposed through 18 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 ---
 
@@ -10,7 +10,7 @@ Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full rea
 
 Monolith can read, write, create, and modify assets across every major UE domain. Here's what each namespace covers:
 
-### Blueprints (86 actions)
+### Blueprints (88 actions)
 Full lifecycle management. Create Blueprints, add variables/components/functions/macros, wire up node graphs, set pin defaults, compile, and validate — all programmatically. Bulk operations let you add dozens of nodes and wire them in a single call. Auto-layout (Sugiyama algorithm) cleans up messy graphs. Interface scaffolding auto-generates stub events. CDO property reading gives you access to any UPROPERTY default on any Blueprint or UObject. Compare Blueprints, trace execution flow, search nodes across graphs. Data tables, UDS, UDE, event dispatchers with full CRUD. If you can do it in the Blueprint editor, you can do it through Monolith.
 
 ### Materials (57 actions)
@@ -55,13 +55,24 @@ FTS5 full-text search across every indexed asset in your project, including mark
 ### GAS / Gameplay Ability System (130 actions)
 Complete Gameplay Ability System integration across 10 categories. Create and manage Gameplay Abilities with activation policies, cooldowns, costs, and tags. Full AttributeSet CRUD — both C++ and Blueprint-based (via optional GBA plugin). Gameplay Effect authoring with modifiers, duration policies, stacking, period, and conditional application. ASC management — grant/revoke abilities, apply/remove effects, query active state. Gameplay Tag utilities, Gameplay Cue management, target data generation, input binding for ability activation, runtime inspection and debugging tools, and scaffolding actions that generate complete GAS setups from templates. Accessibility-focused infinite-duration GEs for players with diverse needs.
 
+### AI (229 actions)
+The most comprehensive AI tooling available through any MCP server. 229 actions across 15 categories covering Behavior Trees, Blackboards, State Trees, EQS, Smart Objects, AI Controllers, AI Perception, Navigation, and runtime debugging. Crown jewel actions: `build_behavior_tree_from_spec` and `build_state_tree_from_spec` — hand the AI a JSON description and it builds the entire asset. Create BT nodes (tasks, decorators, services), wire them into trees, configure blackboard keys, set up EQS queries with generators and tests, define Smart Object slots, configure perception senses (sight, hearing, damage, touch), manage navigation filters, inspect and debug AI at runtime. Scaffolding generates complete AI setups from templates. Conditional on State Tree and Smart Objects plugins (both ship with UE). Optional Mass Entity and Zone Graph integration.
+
+### Logic Driver (66 actions)
+Full integration with Logic Driver Pro. State machine CRUD, graph read/write, node configuration, runtime/PIE control, JSON spec import/export. Crown jewel: `build_sm_from_spec` builds complete state machines from JSON. Scaffolding generates common patterns — door controllers, health systems, AI patrols, dialogue systems, elevators, puzzles, inventory. Component management, text graph visualization, discovery actions. Reflection-only integration, conditional on `#if WITH_LOGICDRIVER`.
+
+### ComboGraph (13 actions)
+Integration with the ComboGraph marketplace plugin for combo tree editing. Graph CRUD, node/edge management with montage animations, effect and cue configuration. GAS cross-integration for combo ability scaffolding. Reflection-only, conditional on `#if WITH_COMBOGRAPH`.
+
 ---
 
 ## Architecture
 
-Monolith uses a **namespace dispatch pattern**. Instead of registering 815 individual MCP tools (which would overwhelm any AI client's context window), it exposes 15 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
+Monolith uses a **namespace dispatch pattern**. Instead of registering 1125 individual MCP tools (which would overwhelm any AI client's context window), it exposes 18 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
 
 The plugin runs as an HTTP server inside the Unreal Editor (default port 9316). No sidecar process, no bridge, no relay. The MCP connection is direct — your AI client talks to the editor.
+
+Two standalone C++ executables (`monolith_proxy.exe` and `monolith_query.exe`) complement the editor plugin. The proxy keeps MCP sessions alive across editor restarts with zero Python dependency. The query tool provides instant offline access to the source and project databases without loading the UE runtime.
 
 Every action is self-documenting. Parameter schemas are embedded in `tools/list` at session start, so clients with tool schema support get full documentation automatically.
 
@@ -85,10 +96,10 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Installation]] — Step-by-step setup for any UE 5.7+ project
 - [[Configuration]] — Plugin settings, port, module toggles
 - [[Connecting Your AI]] — Claude Code, Cursor, and other MCP clients
-- [[Engine Source Index]] — Optional Python indexer for C++ API lookups
+- [[Engine Source Index]] — C++ API lookups, optional project source indexing
 
 ### Reference
-- [[Tool Reference]] — All 13 modules and 815 actions
+- [[Tool Reference]] — All 15 modules and 1125 actions
 - [[Mesh Module]] — Deep dive into the 242-action mesh and spatial system
 - [[Genre Presets]] — Creating preset packs for any genre (horror ships by default)
 - [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions

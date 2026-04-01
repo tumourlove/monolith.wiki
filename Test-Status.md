@@ -1,10 +1,10 @@
 # Test Status
 
-Last updated: 2026-03-30 | Version: 0.11.0 (Beta)
+Last updated: 2026-04-01 | Version: 0.12.0 (Beta)
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**487/815 actions formally verified across 13 modules.** Core modules (Blueprint, Material, Animation, Niagara, Editor, Config, Project, Source) are thoroughly tested — 434/443 PASS. MonolithGAS: 53/53 PASS (12 bugs fixed). MonolithMesh: action-level testing in progress. MonolithUI: 36/42 PASS. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets).
+**487/1125 actions formally verified across 15 modules.** Core modules (Blueprint, Material, Animation, Niagara, Editor, Config, Project, Source) are thoroughly tested — 434/443 PASS. MonolithGAS: 53/53 PASS (12 bugs fixed). MonolithMesh: action-level testing in progress. MonolithUI: 36/42 PASS. MonolithAI: functional, per-action test matrix in progress. MonolithLogicDriver: functional, per-action test matrix in progress. MonolithComboGraph: functional, per-action test matrix in progress. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets).
 
 ---
 
@@ -12,9 +12,9 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | All 13 modules, 815 actions. Per-action param schemas included |
-| `discover(namespace)` | **PASS** | All 13 modules, correct action counts |
-| `status` | **PASS** | Version, port 9316, 815 actions, engine version, project name |
+| `discover` | **PASS** | All 15 modules, 1125 actions. Per-action param schemas included |
+| `discover(namespace)` | **PASS** | All 15 modules, correct action counts |
+| `status` | **PASS** | Version, port 9316, 1125 actions, engine version, project name |
 | `update(check)` | **PASS** | Detected v0.5.0 from GitHub, showed update dialog with release notes |
 | `update(install)` | **PASS** | Full end-to-end: download, stage, swap on exit. Retry loop handled Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
@@ -323,6 +323,51 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 Key bugs fixed: `IGameplayTagsEditorModule` API compatibility, `EnsureAssetPathFree` 3-tier guard, `BS_BeingCreated` suppression, Asset Registry pre-filter, GAS deep indexer registration. `WITH_GBA=1` and `WITH_GBA=0` compile clean.
 
+## MonolithAI (229 actions)
+
+Verified functional through integration testing. Per-action test matrix in progress.
+
+| Category | Actions | Status | Notes |
+|----------|---------|--------|-------|
+| Behavior Trees | ~30 | Functional | BT CRUD, node management, build_behavior_tree_from_spec verified |
+| Blackboards | ~15 | Functional | Key CRUD with all types verified |
+| State Trees | ~25 | Functional | ST CRUD, build_state_tree_from_spec verified. Requires WITH_STATETREE |
+| EQS | ~20 | Functional | Query/generator/test CRUD verified |
+| Smart Objects | ~15 | Functional | Definition/slot management verified. Requires WITH_SMARTOBJECTS |
+| AI Controllers | ~15 | Functional | Controller creation, BT/BB assignment verified |
+| Perception | ~20 | Functional | Sense configuration verified |
+| Navigation | ~15 | Functional | Path queries, filter management verified |
+| Runtime/PIE | ~20 | Functional | Start/stop BT, BB inspection verified in PIE |
+| Scaffolding | ~20 | Functional | Template generation verified |
+| Discovery | ~15 | Functional | Asset listing and search verified |
+| Advanced | ~19 | Functional | Verified through usage |
+
+## MonolithLogicDriver (66 actions)
+
+Verified functional through integration testing. Per-action test matrix in progress. Conditional on `#if WITH_LOGICDRIVER`.
+
+| Category | Actions | Status | Notes |
+|----------|---------|--------|-------|
+| SM CRUD | 7 | Functional | Create, inspect, compile, list verified |
+| Graph Read/Write | 12 | Functional | State/transition management verified |
+| Node Config | 8 | Functional | Property editing via reflection verified |
+| Runtime/PIE | 6 | Functional | Start/stop, state queries verified in PIE |
+| JSON Spec | 5 | Functional | build_sm_from_spec verified |
+| Scaffolding | 10 | Functional | Template generation verified |
+| Components | 5 | Functional | Component management verified |
+| Text Graph | 3 | Functional | Visualization verified |
+| Discovery | 10 | Functional | Asset listing verified |
+
+## MonolithComboGraph (13 actions)
+
+Verified functional through integration testing. Per-action test matrix in progress. Conditional on `#if WITH_COMBOGRAPH`.
+
+| Category | Actions | Status | Notes |
+|----------|---------|--------|-------|
+| Read | 4 | Functional | Graph inspection verified |
+| Create | 5 | Functional | Node/edge creation verified |
+| Scaffold | 4 | Functional | Ability scaffolding, auto_layout verified |
+
 ## MonolithMesh (242 actions — 197 core + 45 experimental town gen)
 
 Core mesh functionality verified through integration testing. Per-action test matrix in progress.
@@ -367,17 +412,22 @@ Core mesh functionality verified through integration testing. Per-action test ma
 | Test | Status | Notes |
 |------|--------|-------|
 | Plugin loads without errors | **PASS** | No LogMonolith errors on startup |
-| MCP server starts on configured port | **PASS** | tools/list returns 15 tools |
-| All 13 modules register actions | **PASS** | discover returns all 13 modules |
+| MCP server starts on configured port | **PASS** | tools/list returns 18 tools |
+| All 15 modules register actions | **PASS** | discover returns all 15 modules |
 | Project auto-indexes on first launch | **PASS** | Deferred to OnFilesLoaded, indexes 9,560+ assets |
 | Stateless server | **PASS** | No session tracking |
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
 | Hot-swap plugin on editor exit | **PASS** | v0.4.0→v0.5.0 full cycle |
 | editor.live_compile | **PASS** | Compiled 3 modules via MCP |
-| Per-action param schemas | **PASS** | All 815 actions self-documenting via discover() |
+| Per-action param schemas | **PASS** | All 1125 actions self-documenting via discover() |
 | MCP proxy auto-reconnect | **PASS** | Survives editor restart, tools/list_changed sent |
 | GAS PIE runtime tests | **PASS** | 53/53 pass, abilities activate and effects apply |
-| Optional module WITH_FOO=0 | **PASS** | BA and GBA compile clean when absent |
+| Optional module WITH_FOO=0 | **PASS** | BA, GBA, ComboGraph, LogicDriver compile clean when absent |
+| MonolithAI module loads | **PASS** | 229 actions registered, all categories discoverable |
+| MonolithLogicDriver module loads | **PASS** | 66 actions registered when Logic Driver Pro installed |
+| MonolithComboGraph module loads | **PASS** | 13 actions registered when ComboGraph installed |
+| monolith_proxy.exe | **PASS** | Stdio proxy keeps session alive across editor restart |
+| monolith_query.exe | **PASS** | All 14 offline actions return correct results |
 
 ---
 
@@ -386,18 +436,21 @@ Core mesh functionality verified through integration testing. Per-action test ma
 | Module | Actions | PASS | UNTESTED | BUG | SKIP |
 |--------|---------|------|----------|-----|------|
 | Core | 4 | 4 | 0 | 0 | 0 |
-| Blueprint | 86 | 86 | 0 | 0 | 0 |
+| Blueprint | 88 | 86 | 2 | 0 | 0 |
 | Material | 57 | 57 | 0 | 0 | 0 |
 | Animation | 115 | 113 | 2 | 0 | 0 |
 | Niagara | 96 | 96 | 0 | 0 | 0 |
 | Mesh | 242 | — | — | 0 | 0 |
+| AI | 229 | — | — | 0 | 0 |
 | Editor | 19 | 18 | 0 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 | 0 |
 | Project | 7 | 7 | 0 | 0 | 0 |
 | Source | 11 | 11 | 0 | 0 | 0 |
 | UI | 42 | 36 | 6 | 0 | 0 |
 | GAS | 130 | 53 | 0 | 0 | 0 |
+| LogicDriver | 66 | — | — | 0 | 0 |
+| ComboGraph | 13 | — | — | 0 | 0 |
 | BA Bridge | 0 | — | — | 0 | 0 |
-| **Total** | **815** | **487** | **8** | **0** | **1** |
+| **Total** | **1125** | **487** | **10** | **0** | **1** |
 
-> **Note:** 487 actions formally verified PASS across core + GAS + UI modules. MonolithMesh (242 actions) is verified functional through integration testing but per-action test matrix is in progress. 2 UNTESTED animation actions (`add_composite_segment`, `remove_composite_segment`) — no AnimComposite assets in the test project. 6 UNTESTED UI actions pending test coverage. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). MonolithGAS: 53/53 PASS, 12 bugs fixed. Town gen is experimental with known geometry issues.
+> **Note:** 487 actions formally verified PASS across core + GAS + UI modules. MonolithMesh (242 actions), MonolithAI (229 actions), MonolithLogicDriver (66 actions), and MonolithComboGraph (13 actions) are verified functional through integration testing but per-action test matrices are in progress. 2 UNTESTED Blueprint actions (new in 0.12.0). 2 UNTESTED animation actions (`add_composite_segment`, `remove_composite_segment`) — no AnimComposite assets in the test project. 6 UNTESTED UI actions pending test coverage. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). MonolithGAS: 53/53 PASS, 12 bugs fixed. Town gen is experimental with known geometry issues.

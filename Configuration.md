@@ -13,13 +13,15 @@ Plugin settings are at **Editor Preferences > Plugins > Monolith**.
 | Additional Content Paths | `[]` | Extra content paths to include in the project index |
 | Enable Procedural Town Gen | `Off` | Experimental: 45 additional mesh actions for procedural town generation |
 | Enable GAS | `On` | Gameplay Ability System integration (requires GameplayAbilities plugin) |
+| Enable Logic Driver | `On` | Logic Driver Pro state machine integration (requires Logic Driver Pro marketplace plugin) |
+| Enable ComboGraph | `On` | ComboGraph combo tree integration (requires ComboGraph marketplace plugin) |
 | Enable Blueprint Assist | `On` | Enhanced auto_layout via Blueprint Assist (requires BA marketplace plugin) |
 
 ## Module Toggles
 
-Each of the 13 modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith_discover()`.
+Each of the 15 modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith_discover()`.
 
-Optional modules (GAS, Blueprint Assist bridge) are automatically disabled if their required third-party plugins aren't installed — no manual toggle needed.
+Optional modules (GAS, Logic Driver, ComboGraph, Blueprint Assist bridge) are automatically disabled if their required third-party plugins aren't installed — no manual toggle needed.
 
 ## Port Conflicts
 

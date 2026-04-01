@@ -20,7 +20,7 @@ Extend Monolith with new MCP action namespaces for any third-party plugin — wi
 
 ### The Problem
 
-Monolith is a single `.uplugin` with 815 actions across 13 modules (12 domain modules + 1 integration bridge). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
+Monolith is a single `.uplugin` with 1125 actions across 16 modules (15 domain modules + 1 integration bridge). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
 
 There is no `bOptional` flag on module descriptors. `ConditionallyLoadedModuleNames` was removed in UE 5.7. `SoftDependencies` on `.uplugin` files never existed. You cannot gracefully degrade at the module level within a single plugin.
 
@@ -604,6 +604,96 @@ When building release zips:
 
 ---
 
+## MonolithComboGraph
+
+MonolithComboGraph registers 13 actions under the `combograph` namespace for ComboGraph plugin integration. It uses the **registry pattern** (actions registered into `FMonolithToolRegistry`) with a `#if WITH_COMBOGRAPH` compile-time boundary.
+
+### How ComboGraph Conditionality Works
+
+ComboGraph is a marketplace plugin for visual combo tree editing. It is NOT a standard engine module — it must be purchased and installed separately.
+
+**Source mode:** `MonolithComboGraph.Build.cs` probes for ComboGraph in project `Plugins/` and engine `Plugins/Marketplace/` (using wildcard matching for obfuscated Fab directory names). Defines `WITH_COMBOGRAPH=1` or `=0`.
+
+**Binary release mode:** `MonolithComboGraph.Build.cs.release` unconditionally sets `WITH_COMBOGRAPH=0`. ComboGraph features are not available in binary releases — users who want them must build from source.
+
+### Reflection-Only Integration
+
+Unlike most optional modules that link against the third-party plugin's C++ API, MonolithComboGraph uses **UObject reflection exclusively**:
+
+- `FindPropertyByName` / `FProperty::GetValue_InContainer` for reading/writing properties
+- `UComboGraphFactory` discovered via `UClass::TryFindTypeSlow` at runtime
+- Asset Registry queries to discover ComboGraph assets by native class
+
+This makes the integration version-agnostic — it works with any ComboGraph version as long as the reflected property names are stable. No header includes from ComboGraph are needed inside `#if WITH_COMBOGRAPH`.
+
+### EdGraph Sync
+
+ComboGraph assets contain dual graph representations: a runtime graph (UComboGraph with nodes/edges) and an editor graph (UEdGraph for visual editing). Write actions (add_combo_node, add_combo_edge, etc.) update both graphs so changes are immediately visible in the ComboGraph editor without manual refresh.
+
+### What the 12 Actions Cover
+
+| Category | Actions | Details |
+|----------|---------|---------|
+| Read | 4 | List graphs, inspect structure, read node effects, validate integrity |
+| Create | 5 | Create graphs, add nodes with montages, add edges, set effects, set cues |
+| Scaffold | 3 | Create combo abilities, link abilities to graphs, scaffold from montage lists |
+
+### GAS Cross-Integration
+
+`create_combo_ability` and `link_ability_to_combo_graph` bridge ComboGraph with GAS. They require both plugins to be present. The combo ability scaffolding wires up the appropriate ability task to drive the combo graph at runtime.
+
+### Source Files
+
+- [`MonolithComboGraph.Build.cs`](../Source/MonolithComboGraph/MonolithComboGraph.Build.cs) — conditional ComboGraph detection
+- [`MonolithComboGraphModule.cpp`](../Source/MonolithComboGraph/Private/MonolithComboGraphModule.cpp) — startup with `bEnableComboGraph` settings check
+- [`MonolithComboGraphActions.cpp`](../Source/MonolithComboGraph/Private/MonolithComboGraphActions.cpp) — contains `#if WITH_COMBOGRAPH` guards
+
+---
+
+## MonolithLogicDriver
+
+MonolithLogicDriver registers 66 actions under the `logicdriver` namespace for Logic Driver Pro state machine manipulation. It uses the **registry pattern** with a `#if WITH_LOGICDRIVER` compile-time boundary.
+
+### How LogicDriver Conditionality Works
+
+Logic Driver Pro is a marketplace plugin for visual state machine editing. It is NOT a standard engine module — it must be purchased and installed separately.
+
+**Source mode:** `MonolithLogicDriver.Build.cs` probes for Logic Driver Pro in three locations: project `Plugins/`, engine `Plugins/Marketplace/` (using wildcard matching for obfuscated Fab directory names), and engine `Plugins/` root. Defines `WITH_LOGICDRIVER=1` or `=0`.
+
+**Binary release mode:** `MonolithLogicDriver.Build.cs.release` unconditionally sets `WITH_LOGICDRIVER=0`. LogicDriver features are not available in binary releases — users who want them must build from source.
+
+### Reflection-Only Integration
+
+Like MonolithComboGraph, MonolithLogicDriver uses **UObject reflection exclusively**:
+
+- `FindPropertyByName` / `FProperty` for reading/writing state machine properties
+- Asset factory discovered via `UClass::TryFindTypeSlow` at runtime
+- Asset Registry queries to discover state machine assets by native class
+
+This makes the integration version-agnostic — it works with any Logic Driver Pro version as long as the reflected property names are stable. No header includes from Logic Driver are needed inside `#if WITH_LOGICDRIVER`.
+
+### What the 66 Actions Cover
+
+| Category | Actions | Details |
+|----------|---------|---------|
+| SM CRUD | 7 | Create, inspect, compile, delete, list, duplicate, validate |
+| Graph Read/Write | 12 | Add states, transitions, configure properties, set rules |
+| Node Config | 8 | State nodes, conduits, transition events, property editing |
+| Runtime/PIE | 6 | Start, stop, query active states, trigger, inspect |
+| JSON Spec | 5 | `build_sm_from_spec`, export, import, validate spec, diff |
+| Scaffolding | 10 | Door, health, AI patrol, dialogue, elevator, puzzle, inventory patterns |
+| Components | 5 | Add/configure Logic Driver components on actors |
+| Text Graph | 3 | Text visualization, graph summary, state dump |
+| Discovery | 10 | List node classes, state types, templates, available assets |
+
+### Source Files
+
+- [`MonolithLogicDriver.Build.cs`](../Source/MonolithLogicDriver/MonolithLogicDriver.Build.cs) — conditional Logic Driver detection
+- [`MonolithLogicDriverModule.cpp`](../Source/MonolithLogicDriver/Private/MonolithLogicDriverModule.cpp) — startup with `bEnableLogicDriver` settings check
+- [`MonolithLogicDriverActions.cpp`](../Source/MonolithLogicDriver/Private/MonolithLogicDriverActions.cpp) — contains `#if WITH_LOGICDRIVER` guards
+
+---
+
 ## Tips for LLM Agents
 
 If you're an AI assistant writing an optional module for Monolith, follow these rules:
@@ -617,7 +707,7 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### Writing the Code
 
 4. **Register actions with `CreateStatic`, never `CreateRaw(this, ...)`.** The registry copies the delegate and may execute it after releasing its lock. `CreateRaw` captures a raw pointer that can dangle if the module is destroyed. Static function addresses are valid for the DLL's lifetime.
-5. **Use unique namespace names that won't collide.** Check `monolith_discover()` output. Core namespaces are: `blueprint`, `material`, `animation`, `niagara`, `mesh`, `editor`, `config`, `source`, `project`, `ui`, `monolith`. Don't shadow these.
+5. **Use unique namespace names that won't collide.** Check `monolith_discover()` output. Core namespaces are: `blueprint`, `material`, `animation`, `niagara`, `mesh`, `ai`, `editor`, `config`, `source`, `project`, `ui`, `gas`, `logicdriver`, `combograph`, `monolith`. Don't shadow these.
 6. **Always define `WITH_FOO` to 0 or 1 in Build.cs.** Both branches. Never leave it undefined.
 7. **Put ALL third-party includes inside `#if WITH_FOO`.** No exceptions. A bare `#include "ThirdPartyHeader.h"` outside the guard will break builds for users without the plugin.
 8. **Provide handler stubs in the `#else` branch.** The linker needs symbols even when the plugin is absent. The stubs should return `FMonolithActionResult::Error()` with a descriptive message.
@@ -631,7 +721,7 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### JSON Conventions
 
 12. **Return JSON objects, not arrays, at the top level.** Monolith actions always return `FMonolithActionResult::Success(TSharedPtr<FJsonObject>)`. Wrap arrays in a named field (e.g., `{"foos": [...], "count": 5}`).
-13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 815 actions.
+13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1125 actions.
 14. **Include `count` fields alongside arrays.** Agents use these for quick checks without parsing the full array.
 15. **Return asset paths in `/Game/Path/To/Asset` format** (no `.uasset` extension). This is the UE convention used across all Monolith namespaces.
 
@@ -685,11 +775,12 @@ For full details on satellite packaging, `.uplugin` templates, and the release s
     |    UMonolithSettings                         |
     |    monolith_discover (reports all)            |
     |----------------------------------------------+
-    |  MonolithBlueprint  (86 actions)             |
+    |  MonolithBlueprint  (88 actions)             |
     |  MonolithMaterial   (57 actions)             |
     |  MonolithAnimation  (115 actions)            |
     |  MonolithNiagara    (96 actions)             |
     |  MonolithMesh       (242 actions)            |
+    |  MonolithAI         (229 actions)            |
     |  MonolithEditor     (19 actions)             |
     |  MonolithConfig     (6 actions)              |
     |  MonolithIndex      (7 actions)              |
@@ -704,12 +795,21 @@ For full details on satellite packaging, `.uplugin` templates, and the release s
     +---------------------+         +-------------------------+
     |  MonolithGBA        |         |  MonolithComboGraph     |
     |  Namespace: gba     |         |  Namespace: combograph  |
-    |  N actions          |---+     |  N actions              |
+    |  130 actions        |---+     |  13 actions             |
     +---------------------+   |     +-------------------------+
                               |                |
                               v                v
                     FMonolithToolRegistry::Get()
                     (same singleton, shared across all plugins)
+
+    MonolithLogicDriver.uplugin
+    (loads only if Logic Driver Pro
+     is installed + enabled)
+    +------------------------------+
+    |  MonolithLogicDriver         |
+    |  Namespace: logicdriver       |
+    |  66 actions                  |----> FMonolithToolRegistry::Get()
+    +------------------------------+
 ```
 
 All modules — core and satellite — register into the same `FMonolithToolRegistry` singleton exported by MonolithCore. The HTTP server builds `tools/list` dynamically from whatever is registered. Add a satellite, restart the editor, and AI agents see the new namespace immediately.
