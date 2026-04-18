@@ -20,7 +20,7 @@ Extend Monolith with new MCP action namespaces for any third-party plugin — wi
 
 ### The Problem
 
-Monolith is a single `.uplugin` with 1125 actions across 16 modules (15 domain modules + 1 integration bridge). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
+Monolith is a single `.uplugin` with 1226 actions across 17 modules (16 domain modules + 1 integration bridge). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
 
 There is no `bOptional` flag on module descriptors. `ConditionallyLoadedModuleNames` was removed in UE 5.7. `SoftDependencies` on `.uplugin` files never existed. You cannot gracefully degrade at the module level within a single plugin.
 
@@ -721,7 +721,7 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### JSON Conventions
 
 12. **Return JSON objects, not arrays, at the top level.** Monolith actions always return `FMonolithActionResult::Success(TSharedPtr<FJsonObject>)`. Wrap arrays in a named field (e.g., `{"foos": [...], "count": 5}`).
-13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1125 actions.
+13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1226 actions.
 14. **Include `count` fields alongside arrays.** Agents use these for quick checks without parsing the full array.
 15. **Return asset paths in `/Game/Path/To/Asset` format** (no `.uasset` extension). This is the UE convention used across all Monolith namespaces.
 
@@ -786,6 +786,7 @@ For full details on satellite packaging, `.uplugin` templates, and the release s
     |  MonolithIndex      (7 actions)              |
     |  MonolithSource     (11 actions)             |
     |  MonolithUI         (42 actions)             |
+    |  MonolithAudio      (81 actions)             |
     |  MonolithBABridge   (IModularFeatures)       |
     +----------------------------------------------+
 

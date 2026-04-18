@@ -2,6 +2,43 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-04-18
+
+### Added
+
+- **MonolithAudio module shipped** — 81 actions across Phases 0-2: Sound asset CRUD (15), query/search (10), batch operations (10), Sound Cue graph building (21), MetaSound Builder API integration (25). Power actions: `build_sound_cue_from_spec`, `build_metasound_from_spec`, `apply_audio_template`. MetaSound features gated on `WITH_METASOUND` (graceful degradation when absent). Module had been completed + tested internally on 2026-04-08; v0.13.0 is its public debut.
+- **Indexer RAM tier auto-detect** — `FMonolithMemoryHelper` picks memory budget + batch sizes from installed RAM: 64+ GB → 32768 MB / deep=8 / post=4; 32+ GB → 16384 MB / deep=8 / post=4; 16 GB → 6144 MB / deep=4 / post=2; <16 GB → 3072 MB / deep=2 / post=1. Settings defaults changed to `0` (auto-detect sentinel) for `MemoryBudgetMB`, `DeepIndexBatchSize`, `PostPassBatchSize`. Override via Project Settings > Monolith > Indexing > Performance. Tier logged once per editor session on first index run.
+
+### Fixed
+
+- **Indexer OOM + reentrant texture compiler crash on large projects** ([#16](https://github.com/tumourlove/monolith/issues/16)) — deep-index batches could exhaust physical RAM or re-enter `FTextureCompilingManager::ProcessAsyncTasks`, crashing the editor on large projects (>20 GB content). Fix introduces `FAssetCompilingManager::FinishAllCompilation()` guards before each batch, forced GC between batches, Slate-safe yields, emergency pause when available memory drops below 2 GB, and honors the async notification Cancel button. Shipped as PR [#17](https://github.com/tumourlove/monolith/pull/17) from **@alakangas**. Reported by **@MAYLYBY**.
+
+### Changed
+
+- **`bLogMemoryStats` default flipped to `false`** — opt in when debugging indexer memory behavior. Keeps shipped-project logs quiet.
+
+### Credits
+
+- **@alakangas** — PR [#17](https://github.com/tumourlove/monolith/pull/17) (indexer OOM + reentrant compiler crash fix)
+- **@MAYLYBY** — issue [#16](https://github.com/tumourlove/monolith/issues/16) (detailed crash report that drove the fix and uncovered the low-spec regression addressed by the RAM tier auto-detect)
+
+Full diff: [v0.12.1...v0.13.0](https://github.com/tumourlove/monolith/compare/v0.12.1...v0.13.0)
+
+## [0.12.1] - 2026-04-03
+
+### Fixed
+
+- **UE 5.7 compatibility** — resolved deprecated API usages causing C2220 in non-unity builds ([#12](https://github.com/tumourlove/monolith/issues/12))
+- **Non-unity build** — fixed symbol collisions across 8 files (module-prefixed anonymous helpers)
+- **ComboGraph log category** — proper extern declaration, no duplicate defines
+- **Uninitialized variables** — zero-initialized `FVector` locals
+
+### Improved
+
+- StateTree schema resolution with multiple fallback paths
+- UI animation: binding helpers, transform/color component keyframes, GUID bookkeeping
+- UI param handling: safer required/optional field accessors, duplicate-asset guard
+
 ## [0.12.0] - 2026-04-01
 
 Biggest release yet: +310 actions (815 to 1125). Two new domain modules (MonolithAI, MonolithLogicDriver), ComboGraph expansion. Python-to-C++ port of standalone tools. 14 skills (up from 12).

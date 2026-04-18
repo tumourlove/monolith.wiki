@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes 18 MCP tools instead of 1125 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 18 MCP tools instead of 1226 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
 ## Namespace Overview
 
@@ -10,17 +10,18 @@ Monolith exposes 18 MCP tools instead of 1125 individual tools. Call `monolith_d
 | `monolith` | `monolith_status` | — | Server health, version, index status |
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
-| `blueprint` | `blueprint_query` | 88 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation |
-| `material` | `material_query` | 57 | Materials, instances, functions, graph building, HLSL, texture import, previews, batch ops |
+| `blueprint` | `blueprint_query` | 89 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation |
+| `material` | `material_query` | 63 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops |
 | `animation` | `animation_query` | 115 | Sequences, montages, blend spaces, ABP state machines, PoseSearch, IK Rigs, Control Rig, skeleton management |
-| `niagara` | `niagara_query` | 96 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, NPC support |
+| `niagara` | `niagara_query` | 108 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, NPC, scalability |
 | `mesh` | `mesh_query` | 242 | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, town gen (experimental) |
 | `ai` | `ai_query` | 229 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding |
 | `gas` | `gas_query` | 130 | Gameplay Ability System — abilities, effects, attributes, ASC, tags, cues, targeting, input, inspect, scaffold |
 | `logicdriver` | `logicdriver_query` | 66 | Logic Driver Pro state machines — SM CRUD, graph read/write, JSON spec, scaffolding, components |
 | `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding |
+| `audio` | `audio_query` | 81 | Sound asset CRUD, Sound Cue + MetaSound graph building, batch ops, audio health checks, templates |
 | `ui` | `ui_query` | 42 | UMG widget CRUD, pre-built templates, styling, animation, game scaffolding, accessibility |
-| `editor` | `editor_query` | 19 | Build/compile triggers, log ring buffer, crash context, scene capture, texture import |
+| `editor` | `editor_query` | 20 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
 | `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
 | `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required |
@@ -37,7 +38,7 @@ Monolith exposes 18 MCP tools instead of 1125 individual tools. Call `monolith_d
 | `update(check/install)` | Check for or install updates from GitHub Releases |
 | `reindex` | Trigger full project re-index |
 
-## MonolithBlueprint (88 actions)
+## MonolithBlueprint (89 actions)
 
 Complete Blueprint lifecycle management. Create Blueprints from any parent class, then build them out entirely through MCP — add variables (including replicated with RepNotify), components with hierarchy, functions with full signatures, macros, event dispatchers. Wire up node graphs with typed pins, set defaults, connect execution flow. Bulk operations let you add dozens of nodes and wire them in a single call. Sugiyama auto-layout cleans up messy graphs. Interface scaffolding auto-generates stub event nodes for unimplemented interfaces. CDO property reading gives reflection-level access to any UPROPERTY default. Validation catches unused variables, disconnected nodes, duplicate events, and unimplemented interfaces without triggering a full compile.
 
@@ -142,7 +143,7 @@ Complete Blueprint lifecycle management. Create Blueprints from any parent class
 | `batch_execute` | Dispatch multiple Blueprint operations in a single call |
 | `search_functions` | Search functions and events by name across a Blueprint |
 
-## MonolithMaterial (57 actions)
+## MonolithMaterial (63 actions)
 
 Full material authoring pipeline. Create materials, material instances, and material functions from scratch. Build complete material graphs from a declarative JSON spec — one call to define expressions, wire connections, and set properties. Or work incrementally: add expressions, connect them, set properties, recompile. Custom HLSL expression nodes with typed inputs/outputs. Material instances with full parameter override lifecycle — scalar, vector, texture, static switch. Import textures from disk directly into UE assets. Render material previews to PNG or base64. Validate graphs for islands, broken references, and duplicate parameters. Export/import graphs as JSON for templating, migration, or version control. Batch operations across multiple materials. Compilation stats give you shader instruction counts and sampler usage.
 
@@ -298,7 +299,7 @@ Read and modify Control Rig Blueprints. Inspect the full hierarchy — bones, co
 | `get_control_rig_variables` | Variables on a Control Rig Blueprint |
 | `add_control_rig_element` | Add a bone, control, or null to a Control Rig hierarchy |
 
-## MonolithNiagara (96 actions)
+## MonolithNiagara (108 actions)
 
 Deep Niagara control — from system creation to individual module input configuration. Build complete particle systems from declarative JSON specs, or work incrementally through the module stack. Dynamic inputs get full lifecycle support: search available scripts, attach them to module inputs, configure their sub-inputs, read the tree, remove them. Event handler and simulation stage CRUD for advanced GPU particle workflows. Create custom Niagara modules and functions directly from HLSL source — define typed inputs/outputs, write the shader body, and it produces a proper `.niagaraFunction` asset that appears in the module stack with overridable pins. Renderer management with mesh, ribbon, and SubUV presets. Data interface configuration supports JSON arrays and structs. Export any system as a complete JSON spec for diffing, templating, or version control. System validation catches common issues like GPU+Light renderer conflicts. NPC particle system support with 5 dedicated actions. Override-preserving module reorder.
 
@@ -477,7 +478,7 @@ A few things will burn you if you're not expecting them:
 
 All Niagara actions that take `emitter_name` also accept a numeric string index (e.g. `"0"`, `"1"`) as a fallback when no emitter matches the name exactly. Useful for inspecting emitters with auto-generated or non-obvious names.
 
-## MonolithEditor (19 actions)
+## MonolithEditor (20 actions)
 
 Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures.
 
@@ -1142,3 +1143,124 @@ For the full action list with parameter schemas, call `monolith_discover("combog
 | Read | 4 | List graphs, inspect structure, read node effects, validate integrity |
 | Create | 5 | Create graphs, add nodes with montages, add edges, set effects, set cues |
 | Scaffold | 4 | Create combo abilities, link abilities to graphs, scaffold from montage lists, auto-layout |
+
+---
+
+## MonolithAudio (81 actions)
+
+Editor-time audio asset authoring. Covers the 5 configurable audio asset types (SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix), read-only SoundWave inspection, Sound Cue node graph construction, and MetaSound Builder API integration. MetaSound features conditional on `#if WITH_METASOUND` — when MetaSound is absent, MetaSound actions return `METASOUND_NOT_AVAILABLE` but Sound Cue, CRUD, batch, and query actions all function normally.
+
+For the full action list with parameter schemas, call `monolith_discover("audio")` or check `Docs/API_REFERENCE.md`.
+
+### Asset CRUD (15)
+
+| Action | Description |
+|--------|-------------|
+| `create_sound_attenuation` | Create USoundAttenuation with optional settings |
+| `get_attenuation_settings` | Read all FSoundAttenuationSettings fields |
+| `set_attenuation_settings` | Partial update any attenuation fields |
+| `create_sound_class` | Create USoundClass with optional parent/properties |
+| `get_sound_class_properties` | Read FSoundClassProperties + parent + children |
+| `set_sound_class_properties` | Update class properties |
+| `create_sound_mix` | Create USoundMix with EQ + class adjusters + timing |
+| `get_sound_mix_settings` | Read EQ bands, class adjusters, timing |
+| `set_sound_mix_settings` | Update mix settings |
+| `create_sound_concurrency` | Create USoundConcurrency |
+| `get_concurrency_settings` | Read MaxCount, ResolutionRule, ducking |
+| `set_concurrency_settings` | Update concurrency |
+| `create_sound_submix` | Create USoundSubmix with optional parent/effect chain |
+| `get_submix_properties` | Read effect chain, volume, hierarchy |
+| `set_submix_properties` | Update submix |
+
+### Query & Search (10)
+
+| Action | Description |
+|--------|-------------|
+| `list_audio_assets` | List by type (SoundWave/SoundCue/MetaSoundSource/All/...) |
+| `search_audio_assets` | FTS name search across audio assets |
+| `get_sound_wave_info` | Duration, channels, sample rate, compression, class, attenuation |
+| `get_sound_class_hierarchy` | Recursive tree traversal |
+| `get_submix_hierarchy` | Routing tree with effect chains |
+| `find_audio_references` | Bidirectional reference scan |
+| `find_unused_audio` | Zero-reference audio assets |
+| `find_sounds_without_class` | SoundBases missing a sound class |
+| `find_unattenuated_sounds` | Missing attenuation |
+| `get_audio_stats` | Counts by type, sizes, compression breakdown |
+
+### Batch Operations (10)
+
+| Action | Description |
+|--------|-------------|
+| `batch_assign_sound_class` | Set class on N assets |
+| `batch_assign_attenuation` | Set attenuation on N assets |
+| `batch_set_compression` | Set compression on N SoundWaves |
+| `batch_set_submix` | Set submix on N assets |
+| `batch_set_concurrency` | Set concurrency on N assets |
+| `batch_set_looping` | Set looping flag |
+| `batch_set_virtualization` | Restart / PlayWhenSilent / Disabled |
+| `batch_rename_audio` | Rename with prefix/suffix/find/replace |
+| `batch_set_sound_wave_properties` | Multi-property reflection set |
+| `apply_audio_template` | Apply class + attenuation + compression + submix + concurrency in one pass |
+
+### Sound Cue Graph (21)
+
+| Action | Description |
+|--------|-------------|
+| `create_sound_cue` | Create cue, auto-Random if multiple waves |
+| `get_sound_cue_graph` | Full graph: nodes, connections, first_node |
+| `add_sound_cue_node` | Add any of 22 node types with properties |
+| `remove_sound_cue_node` | Remove node |
+| `connect_sound_cue_nodes` | Wire nodes via `ChildNodes[]` |
+| `set_sound_cue_first_node` | Set root output |
+| `set_sound_cue_node_property` | Set any node property via reflection |
+| `list_sound_cue_node_types` | All 22 types with max_children |
+| `find_sound_waves_in_cue` | All WavePlayer references |
+| `validate_sound_cue` | Check for issues |
+| `build_sound_cue_from_spec` | **Crown jewel** — declarative JSON-to-graph in one call |
+| `create_random_sound_cue` | Template: Random node with weights |
+| `create_layered_sound_cue` | Template: Mixer node |
+| `create_looping_ambient_cue` | Template: Loop + Random + Delay |
+| `create_distance_crossfade_cue` | Template: Distance crossfade bands |
+| `create_switch_sound_cue` | Template: Switch node |
+| `duplicate_sound_cue` | Clone cue |
+| `delete_audio_asset` | Delete any audio asset |
+| `preview_sound` | Editor playback |
+| `stop_preview` | Stop preview |
+| `get_sound_cue_duration` | Cached duration |
+
+### MetaSound Graph (25, requires `WITH_METASOUND`)
+
+| Action | Description |
+|--------|-------------|
+| `create_metasound_source` | Create via Builder API (format, one_shot) |
+| `create_metasound_patch` | Create reusable subgraph |
+| `add_metasound_node` | Add from registered node classes (NS, Name, Variant) |
+| `remove_metasound_node` | Remove node |
+| `connect_metasound_nodes` | Wire by input/output name |
+| `disconnect_metasound_nodes` | Disconnect by input/output name |
+| `add_metasound_input` | Graph-level input with data type + default |
+| `add_metasound_output` | Graph-level output |
+| `set_metasound_input_default` | Set graph input default |
+| `add_metasound_interface` | UE.Source, UE.OutputFormat.Mono, etc. |
+| `get_metasound_graph` | Full graph: nodes, edges, inputs, outputs |
+| `list_metasound_connections` | All edges |
+| `list_available_metasound_nodes` | Enumerate registered node classes |
+| `get_metasound_node_info` | Inputs/outputs/types for a class |
+| `find_metasound_node_inputs` | Node inputs |
+| `find_metasound_node_outputs` | Node outputs |
+| `get_metasound_input_names` | Graph inputs with types/defaults |
+| `build_metasound_from_spec` | **Crown jewel** — declarative JSON-to-graph in one call |
+| `create_metasound_preset` | Preset from existing MetaSound |
+| `create_oneshot_sfx` | Template: WavePlayer → Out |
+| `create_looping_ambient_metasound` | Template: LFO modulated |
+| `create_synthesized_tone` | Template: Osc → Filter → ADSR |
+| `create_interactive_metasound` | Template: Crossfade / Switch |
+| `add_metasound_variable` | Graph variable |
+| `set_metasound_node_location` | Editor layout position |
+
+### Notes
+
+- **Sound Cue connection semantics.** `from` is the child (data source), `to` is the parent (consumer). This matches the `ChildNodes[]` model where the parent holds references to its inputs.
+- **MetaSound Builder lifecycle.** For multi-step operations, the builder is cached via `FindOrBeginBuilding()`. If the editor restarts, the builder is lost and individual mutation actions return `METASOUND_BUILDER_LOST`. Use `build_metasound_from_spec` for full graph creation in one call.
+- **SoundWave is read-only.** MonolithAudio does not create SoundWaves (they are imported assets). `get_sound_wave_info` reads properties; `batch_set_sound_wave_properties` modifies UPROPERTY fields via reflection.
+- **No overlap with Resonance.** Resonance owns runtime footstep/surface/movement audio playback. MonolithAudio owns editor-time asset creation, management, and inspection.

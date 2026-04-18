@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero dependencies.**
 
-Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1125 actions across 15 modules, exposed through 18 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1226 actions across 16 modules, exposed through 18 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 ---
 
@@ -64,11 +64,14 @@ Full integration with Logic Driver Pro. State machine CRUD, graph read/write, no
 ### ComboGraph (13 actions)
 Integration with the ComboGraph marketplace plugin for combo tree editing. Graph CRUD, node/edge management with montage animations, effect and cue configuration. GAS cross-integration for combo ability scaffolding. Reflection-only, conditional on `#if WITH_COMBOGRAPH`.
 
+### Audio (81 actions)
+Editor-time audio asset authoring. Full CRUD on the 5 configurable audio asset types — SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix. Query and search across all audio assets, with hierarchy inspection and audio health checks (missing class, no attenuation, unused sounds). Batch operations for assigning sound class/attenuation/submix/concurrency/compression/looping/virtualization across dozens of assets in one call. Sound Cue graph construction — add nodes (22 types), wire them via `ChildNodes[]`, set properties via reflection. MetaSound Builder API integration for programmatic MetaSound authoring — add nodes, connect pins by name, manage graph inputs/outputs, interfaces, variables. Crown jewels: `build_sound_cue_from_spec` and `build_metasound_from_spec` — declarative JSON-to-graph in a single call. Five template Sound Cues (random, layered, looping ambient, distance crossfade, switch) and four template MetaSounds (oneshot SFX, looping ambient, synth tone, interactive). SoundWave is read-only — `get_sound_wave_info` for inspection, `batch_set_sound_wave_properties` for reflection-based property edits. MetaSound features gated on `WITH_METASOUND` — graceful degradation when the plugin isn't present.
+
 ---
 
 ## Architecture
 
-Monolith uses a **namespace dispatch pattern**. Instead of registering 1125 individual MCP tools (which would overwhelm any AI client's context window), it exposes 18 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
+Monolith uses a **namespace dispatch pattern**. Instead of registering 1226 individual MCP tools (which would overwhelm any AI client's context window), it exposes 18 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
 
 The plugin runs as an HTTP server inside the Unreal Editor (default port 9316). No sidecar process, no bridge, no relay. The MCP connection is direct — your AI client talks to the editor.
 
@@ -99,7 +102,7 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Engine Source Index]] — C++ API lookups, optional project source indexing
 
 ### Reference
-- [[Tool Reference]] — All 15 modules and 1125 actions
+- [[Tool Reference]] — All 16 modules and 1226 actions
 - [[Mesh Module]] — Deep dive into the 242-action mesh and spatial system
 - [[Genre Presets]] — Creating preset packs for any genre (horror ships by default)
 - [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions
