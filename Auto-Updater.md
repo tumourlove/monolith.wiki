@@ -1,12 +1,12 @@
 # Auto-Updater
 
-Monolith includes a built-in auto-updater that checks GitHub Releases for new versions.
+Monolith includes a built-in auto-updater that checks GitHub Releases for new versions. **Off by default as of v0.14.6** — opt in via Editor Preferences > Plugins > Monolith > Auto Update Enabled.
 
 ## How It Works
 
-1. **On editor startup** (5-second delay) — queries the GitHub API for the latest release
+1. **On editor startup** (5-second delay, only if opted in) — queries the GitHub API for the latest release
 2. **Shows update dialog** — if a newer version is found, shows release notes and an Install button
-3. **Downloads and stages** — downloads the zip to `Saved/Monolith/Staging/`
+3. **Downloads and verifies** — downloads the zip to `Saved/Monolith/Staging/` and verifies the SHA256 hash against the `Monolith-SHA256:` marker in the release notes. Mismatch aborts the install. Releases without a SHA256 marker log a warning and proceed without integrity check (legacy release fallback)
 4. **Swaps on editor exit** — a detached batch script runs after the editor closes:
    - Polls `tasklist` until `UnrealEditor.exe` is gone
    - Asks for confirmation (Y/N)

@@ -1,8 +1,8 @@
 # Mesh Module
 
-**242 actions (197 core + 45 work-in-progress town gen). 22 capability tiers. The biggest module in Monolith by a wide margin.**
+**240 actions (195 core + 45 work-in-progress town gen). 22 capability tiers. The biggest module in Monolith by a wide margin.**
 
-MonolithMesh started as basic mesh inspection and scene actor manipulation, then kept growing. It now covers the entire spatial side of Unreal level design — from reading triangle counts to procedurally generating entire building shells with furniture inside them. Plus 45 procedural town generation actions for full city-block-scale generation (**work-in-progress** -- disabled by default — enable via `bEnableProceduralTownGen` in Editor Preferences). Unless you're willing to dig in and help improve it, it's best left alone for now. If it involves 3D space, placed actors, or level geometry, there's probably a mesh action for it.
+MonolithMesh started as basic mesh inspection and scene actor manipulation, then kept growing. It now covers the entire spatial side of Unreal level design — from reading triangle counts to procedurally generating entire building shells with furniture inside them. Plus 45 procedural town generation actions for full city-block-scale generation (**work-in-progress** — disabled by default, enable via `bEnableProceduralTownGen` in Editor Preferences). Unless you're willing to dig in and help improve it, it's best left alone for now. If it involves 3D space, placed actors, or level geometry, there's probably a mesh action for it.
 
 ---
 

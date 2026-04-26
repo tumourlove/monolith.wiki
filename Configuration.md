@@ -5,13 +5,13 @@ Plugin settings are at **Editor Preferences > Plugins > Monolith**.
 | Setting | Default | Description |
 |---------|---------|-------------|
 | MCP Server Port | `9316` | Port for the embedded HTTP server |
-| Auto-Update | `On` | Check GitHub Releases on editor startup |
+| Auto-Update | `Off` (as of v0.14.6) | Check GitHub Releases on editor startup. Opt-in. |
 | Module Toggles | All enabled | Enable/disable individual domain modules |
 | Database Path | Project-local | Override SQLite database storage location |
 | Index Marketplace Plugins | `On` | Index content from installed marketplace/Fab plugins |
-| Index Data Assets | `On` | Deep-index DataAsset subclasses (15 indexers) |
+| Index Data Assets | `On` | Deep-index DataAsset subclasses (14 indexers) |
 | Additional Content Paths | `[]` | Extra content paths to include in the project index |
-| Enable Procedural Town Gen | `Off` | Experimental: 45 additional mesh actions for procedural town generation |
+| Enable Procedural Town Gen | `Off` | Experimental: 45 additional mesh actions for procedural town generation. Known geometry issues — disabled by default |
 | Enable GAS | `On` | Gameplay Ability System integration (requires GameplayAbilities plugin) |
 | Enable Logic Driver | `On` | Logic Driver Pro state machine integration (requires Logic Driver Pro marketplace plugin) |
 | Enable ComboGraph | `On` | ComboGraph combo tree integration (requires ComboGraph marketplace plugin) |
@@ -19,9 +19,9 @@ Plugin settings are at **Editor Preferences > Plugins > Monolith**.
 
 ## Module Toggles
 
-Each of the 15 modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith_discover()`.
+Each of the 16 domain modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith_discover()`.
 
-Optional modules (GAS, Logic Driver, ComboGraph, Blueprint Assist bridge) are automatically disabled if their required third-party plugins aren't installed — no manual toggle needed.
+Optional modules (GAS, Logic Driver, ComboGraph, Blueprint Assist bridge, CommonUI features in MonolithUI, MetaSound features in MonolithAudio) are automatically disabled if their required third-party plugins aren't installed — no manual toggle needed. Detection happens at build time via `Build.cs` 3-location probes; the corresponding `WITH_*` macro gates the action registration.
 
 ## Port Conflicts
 

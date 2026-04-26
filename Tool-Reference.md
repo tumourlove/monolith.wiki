@@ -1,6 +1,8 @@
 # Tool Reference
 
-Monolith exposes 18 MCP tools instead of 1226 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 19 MCP tools instead of 1286 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+
+> **In-tree action count: 1286 across 16 namespaces (1241 active by default; 45 town-gen experimental disabled).** Distinct handlers: 1282 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins (MonolithISX, MonolithSteamBridge, MonolithSubstance, MonolithClaudeDesignBridge) are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
 
 ## Namespace Overview
 
@@ -12,19 +14,19 @@ Monolith exposes 18 MCP tools instead of 1226 individual tools. Call `monolith_d
 | `monolith` | `monolith_update` | — | Check or install updates |
 | `blueprint` | `blueprint_query` | 89 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation |
 | `material` | `material_query` | 63 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops |
-| `animation` | `animation_query` | 115 | Sequences, montages, blend spaces, ABP state machines, PoseSearch, IK Rigs, Control Rig, skeleton management |
-| `niagara` | `niagara_query` | 108 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, NPC, scalability |
-| `mesh` | `mesh_query` | 242 | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, town gen (experimental) |
-| `ai` | `ai_query` | 229 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding |
-| `gas` | `gas_query` | 130 | Gameplay Ability System — abilities, effects, attributes, ASC, tags, cues, targeting, input, inspect, scaffold |
-| `logicdriver` | `logicdriver_query` | 66 | Logic Driver Pro state machines — SM CRUD, graph read/write, JSON spec, scaffolding, components |
-| `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding |
-| `audio` | `audio_query` | 81 | Sound asset CRUD, Sound Cue + MetaSound graph building, batch ops, audio health checks, templates |
-| `ui` | `ui_query` | 42 | UMG widget CRUD, pre-built templates, styling, animation, game scaffolding, accessibility |
-| `editor` | `editor_query` | 20 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import |
+| `animation` | `animation_query` | 118 | Sequences, montages, blend spaces, ABP state machines + structural writes, PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout |
+| `niagara` | `niagara_query` | 109 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, NPC, scalability, auto_layout |
+| `mesh` | `mesh_query` | 240 (195 + 45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design. Town gen 45 actions registered only when `bEnableProceduralTownGen=true` |
+| `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
+| `gas` | `gas_query` | 135 | Gameplay Ability System — abilities, effects, attributes (incl. `ULeviathanVitalsSet`), ASC, tags, cues, targeting, input, inspect, scaffold. Conditional on `WITH_GBA` for Blueprint AttributeSets |
+| `logicdriver` | `logicdriver_query` | 66 | Logic Driver Pro state machines — SM CRUD, graph read/write, JSON spec, scaffolding, components. Conditional on `WITH_LOGICDRIVER` |
+| `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding. Conditional on `WITH_COMBOGRAPH` |
+| `audio` | `audio_query` | 86 | Sound asset CRUD, Sound Cue + MetaSound graph building, batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
+| `ui` | `ui_query` | 96 (42 + 50 + 4) | UMG widget CRUD (42 baseline) + CommonUI activatable widgets/styles/input (50, conditional on `WITH_COMMONUI`) + 4 GAS attribute-binding aliases |
+| `editor` | `editor_query` | 22 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import, blank-map factory + module status (Phase J F8) |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
 | `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
-| `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required |
+| `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17) |
 
 ---
 
@@ -228,9 +230,9 @@ Full material authoring pipeline. Create materials, material instances, and mate
 | `batch_set_material_property` | Set a property on multiple materials in one call |
 | `batch_recompile` | Recompile multiple materials in one call |
 
-## MonolithAnimation (115 actions)
+## MonolithAnimation (118 actions)
 
-The most comprehensive animation tooling available through any MCP server. Covers the entire UE animation pipeline — from raw sequences and bone-level key editing through montages, blend spaces, and composites, all the way up to Animation Blueprint state machines with structural writes. PoseSearch integration for motion matching workflows. IK Rig and Retargeter configuration. Control Rig hierarchy manipulation. Skeleton management with socket CRUD, virtual bones, and curve editing. Notify systems with track management and duration control. This isn't read-only inspection — you can add states to ABP state machines, wire transitions, and set transition rule expressions programmatically.
+The most comprehensive animation tooling available through any MCP server. Covers the entire UE animation pipeline — from raw sequences and bone-level key editing through montages, blend spaces, and composites, all the way up to Animation Blueprint state machines with structural writes. PoseSearch integration for motion matching workflows. IK Rig and Retargeter configuration. Control Rig hierarchy manipulation with structural writes. Skeleton management with socket CRUD, virtual bones, and curve editing. Notify systems with track management and duration control. This isn't read-only inspection — you can add states to ABP state machines, wire transitions, set transition rule expressions, add and connect anim graph nodes, and set state animations programmatically. 5 ABP write actions + 3 ControlRig write actions + 1 layout action ride alongside the 96 baseline + 13 PoseSearch entries.
 
 | Action | Description |
 |--------|-------------|
@@ -299,7 +301,7 @@ Read and modify Control Rig Blueprints. Inspect the full hierarchy — bones, co
 | `get_control_rig_variables` | Variables on a Control Rig Blueprint |
 | `add_control_rig_element` | Add a bone, control, or null to a Control Rig hierarchy |
 
-## MonolithNiagara (108 actions)
+## MonolithNiagara (109 actions)
 
 Deep Niagara control — from system creation to individual module input configuration. Build complete particle systems from declarative JSON specs, or work incrementally through the module stack. Dynamic inputs get full lifecycle support: search available scripts, attach them to module inputs, configure their sub-inputs, read the tree, remove them. Event handler and simulation stage CRUD for advanced GPU particle workflows. Create custom Niagara modules and functions directly from HLSL source — define typed inputs/outputs, write the shader body, and it produces a proper `.niagaraFunction` asset that appears in the module stack with overridable pins. Renderer management with mesh, ribbon, and SubUV presets. Data interface configuration supports JSON arrays and structs. Export any system as a complete JSON spec for diffing, templating, or version control. System validation catches common issues like GPU+Light renderer conflicts. NPC particle system support with 5 dedicated actions. Override-preserving module reorder.
 
@@ -478,9 +480,9 @@ A few things will burn you if you're not expecting them:
 
 All Niagara actions that take `emitter_name` also accept a numeric string index (e.g. `"0"`, `"1"`) as a fallback when no emitter matches the name exactly. Useful for inspecting emitters with auto-generated or non-obvious names.
 
-## MonolithEditor (20 actions)
+## MonolithEditor (22 actions)
 
-Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures.
+Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side.
 
 | Action | Description |
 |--------|-------------|
@@ -492,6 +494,8 @@ Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly 
 | `get_log_categories` / `get_log_stats` | Log metadata |
 | `get_compile_output` | Structured compile report |
 | `get_crash_context` | Recent errors and crash info |
+| `create_empty_map` | Create a blank UWorld at a path (Phase J F8) |
+| `get_module_status` | Query loaded/loading/unloaded state of any UE module (Phase J F8) |
 
 ## MonolithConfig (6 actions)
 
@@ -535,15 +539,19 @@ Deep project search powered by SQLite FTS5. The plugin automatically indexes eve
 | `trigger_reindex` | Re-run the engine source indexer |
 | `trigger_project_reindex` | Incremental re-index of project C++ source (runs `index_project.py` pipeline) |
 
-## MonolithUI (42 actions)
+## MonolithUI (96 actions: 42 UMG + 50 CommonUI + 4 GAS aliases)
 
-Full UMG widget lifecycle — from creation to runtime configuration, with a template system that generates complete, functional UI from a single call. Widget Blueprint CRUD with hierarchy management. The template system is the headline feature: call one action and get a fully wired-up HUD, main menu, settings screen, dialog box, loading screen, inventory grid, save/load menu, or toast notification system. These aren't empty shells — they come with proper widget hierarchy, data bindings, event handling, and navigation. Styling system for consistent theming across your UI. Widget animation support. Game-level scaffolding actions generate settings systems, save games, audio managers, input rebinding, and accessibility configurations. Built-in accessibility audit checks your UI against common accessibility standards.
+42 UMG baseline actions cover the full widget Blueprint lifecycle — from creation to runtime configuration, with a template system that generates complete, functional UI from a single call. Widget Blueprint CRUD with hierarchy management. Templates are the headline feature: call one action and get a fully wired-up HUD, main menu, settings screen, dialog box, loading screen, inventory grid, save/load menu, or toast notification system. These aren't empty shells — they come with proper widget hierarchy, data bindings, event handling, and navigation. Styling system for consistent theming across your UI. Widget animation support. Game-level scaffolding actions generate settings systems, save games, audio managers, input rebinding, and accessibility configurations. Built-in accessibility audit checks your UI against common accessibility standards.
+
+50 CommonUI actions (conditional on `WITH_COMMONUI`, shipped v0.14.0 across 9 categories) cover activatable widgets, button styles, input routing, hardware visibility, and the class-as-data pattern for style creators. The default button class is auto-created at `/Game/Monolith/CommonUI/MonolithDefaultCommonButton`.
+
+4 GAS attribute-binding actions (`bind_widget_to_attribute`, `unbind_widget_attribute`, `list_attribute_bindings`, `clear_widget_attribute_bindings`) are aliased into the `ui` namespace so widget work doesn't need to namespace-hop into `gas`. They dispatch to the same handlers as their canonical `gas::` versions.
 
 For the full action list with parameter schemas, call `monolith_discover("ui")` or check `Docs/API_REFERENCE.md`.
 
-## MonolithMesh (242 actions — 197 core + 45 experimental town gen)
+## MonolithMesh (240 actions — 195 core + 45 experimental town gen)
 
-The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline, advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. Plus 45 procedural town generation actions (work-in-progress, disabled by default via `bEnableProceduralTownGen` -- unless you're willing to dig in and help improve it, best left alone for now). For a narrative walkthrough, see [[Mesh Module]].
+The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline, advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. Plus 45 procedural town generation actions (work-in-progress, disabled by default via `bEnableProceduralTownGen` — unless you're willing to dig in and help improve it, best left alone for now). For a narrative walkthrough, see [[Mesh Module]].
 
 ### Mesh Inspection (12)
 
@@ -840,9 +848,9 @@ Floor plan generation, building facades, roofs, city blocks, spatial registry, a
 
 ---
 
-## MonolithGAS (130 actions)
+## MonolithGAS (135 actions)
 
-Complete Gameplay Ability System integration. Works with the engine's built-in GameplayAbilities plugin — no marketplace dependencies required for core functionality. Blueprint-based AttributeSets require the optional GBA (Blueprint Attributes) plugin from Fab.
+Complete Gameplay Ability System integration. 131 GAS-namespace actions plus 4 widget attribute-binding actions also aliased into the `ui` namespace for ergonomic UI work. Works with the engine's built-in GameplayAbilities plugin — no marketplace dependencies required for core functionality. Blueprint-based AttributeSets require the optional GBA (Blueprint Attributes) plugin from Fab. Phase J shipped `ULeviathanVitalsSet` as a baseline AttributeSet template (F4) so projects without GBA still get a working starter set.
 
 All 4 implementation phases complete, 53/53 tests PASS. 12 bugs fixed across 8 commits.
 
@@ -1028,9 +1036,9 @@ All 4 implementation phases complete, 53/53 tests PASS. 12 bugs fixed across 8 c
 
 ---
 
-## MonolithAI (229 actions)
+## MonolithAI (221 actions)
 
-The most comprehensive AI tooling available through any MCP server. 229 actions across 15 categories covering every major UE AI subsystem. Crown jewel actions: `build_behavior_tree_from_spec` and `build_state_tree_from_spec` — hand the AI a JSON description and it builds the entire asset. Conditional on State Tree and Smart Objects plugins (both ship with UE). Optional Mass Entity and Zone Graph integration for large-scale AI.
+The most comprehensive AI tooling available through any MCP server. 221 actions across 15 categories covering every major UE AI subsystem. Crown jewel actions: `build_behavior_tree_from_spec` and `build_state_tree_from_spec` — hand the AI a JSON description and it builds the entire asset. Conditional on State Tree and Smart Objects plugins (gated via `WITH_STATETREE` + `WITH_SMARTOBJECTS` after Phase J F22 — both ship with UE). Optional Mass Entity (`WITH_MASSENTITY`) and Zone Graph (`WITH_ZONEGRAPH`) integration for large-scale AI. Phase J F1 hardened BT crash-handling; F8 added `add_perception_to_actor` and `get_bt_graph` helpers.
 
 For the full action list with parameter schemas, call `monolith_discover("ai")` or check `Docs/API_REFERENCE.md`.
 
@@ -1146,9 +1154,9 @@ For the full action list with parameter schemas, call `monolith_discover("combog
 
 ---
 
-## MonolithAudio (81 actions)
+## MonolithAudio (86 actions)
 
-Editor-time audio asset authoring. Covers the 5 configurable audio asset types (SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix), read-only SoundWave inspection, Sound Cue node graph construction, and MetaSound Builder API integration. MetaSound features conditional on `#if WITH_METASOUND` — when MetaSound is absent, MetaSound actions return `METASOUND_NOT_AVAILABLE` but Sound Cue, CRUD, batch, and query actions all function normally.
+Editor-time audio asset authoring. 82 audio-namespace actions plus 4 perception-binding actions (`bind_sound_to_perception`, `unbind_sound_from_perception`, `get_sound_perception_binding`, `list_perception_bound_sounds`) that bridge audio assets into AI perception sound stimuli. Covers the 5 configurable audio asset types (SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix), read-only SoundWave inspection, Sound Cue node graph construction, and MetaSound Builder API integration. Phase J F11 hardened the audio asset validator. Phase J F18 added `create_test_wave` for generating sine-wave SoundWaves on demand. MetaSound features conditional on `#if WITH_METASOUND` — when MetaSound is absent, MetaSound actions return `METASOUND_NOT_AVAILABLE` but Sound Cue, CRUD, batch, perception-binding, and query actions all function normally.
 
 For the full action list with parameter schemas, call `monolith_discover("audio")` or check `Docs/API_REFERENCE.md`.
 

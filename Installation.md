@@ -3,9 +3,9 @@
 ## Prerequisites
 
 - **Unreal Engine 5.7+** (Launcher or source build)
-- **Windows** (Mac/Linux coming soon)
+- **Windows, macOS, or Linux** (the prebuilt `monolith_proxy.exe` is Windows-only — macOS/Linux use the Python proxy fallback, same protocol and features)
 - **Claude Code, Cursor, or another MCP client**
-- **(Optional) Python 3.8+** — Only needed to index your own project's C++ source. The MCP proxy and offline query tools are now standalone C++ executables — no Python required for any core functionality. Engine source indexing is built-in.
+- **(Optional) Python 3.8+** — Only needed for the Python proxy fallback (Mac/Linux) or to index your own project's C++ source. Engine source indexing is built-in.
 
 ## Step 1: Download Monolith
 

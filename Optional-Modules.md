@@ -20,7 +20,7 @@ Extend Monolith with new MCP action namespaces for any third-party plugin — wi
 
 ### The Problem
 
-Monolith is a single `.uplugin` with 1226 actions across 17 modules (16 domain modules + 1 integration bridge). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
+Monolith is a single `.uplugin` with 1286 actions across 18 modules (16 domain modules + 1 runtime sub-module + 1 integration bridge). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
 
 There is no `bOptional` flag on module descriptors. `ConditionallyLoadedModuleNames` was removed in UE 5.7. `SoftDependencies` on `.uplugin` files never existed. You cannot gracefully degrade at the module level within a single plugin.
 
@@ -568,7 +568,7 @@ For the full IModularFeatures bridge pattern documentation, see [`Docs/OPTIONAL_
 
 ## MonolithGAS (GBA Conditional)
 
-MonolithGAS registers 130 actions under the `gas` namespace for Gameplay Ability System manipulation. It uses the **registry pattern** (actions registered into `FMonolithToolRegistry`) with a conditional `#if WITH_GBA` boundary for GBA (Gameplay Blueprint Attributes) features.
+MonolithGAS registers 135 actions (131 in `gas` + 4 aliased into `ui`) under the `gas` namespace for Gameplay Ability System manipulation. It uses the **registry pattern** (actions registered into `FMonolithToolRegistry`) with a conditional `#if WITH_GBA` boundary for GBA (Gameplay Blueprint Attributes) features. Phase J F4 added `ULeviathanVitalsSet` as a baseline AttributeSet template that works without GBA.
 
 ### How GBA Conditionality Works
 
@@ -585,20 +585,17 @@ GAS engine modules (`GameplayAbilities`, `GameplayTags`, `GameplayTasks`) are al
 - K2_PreGameplayEffectExecute auto-wiring
 - DataTable `_C` suffix stripping
 
-Everything else (130 actions for abilities, effects, C++ attribute sets, ASC management, tags, cues, targeting, input, debugging) works without GBA.
+Everything else (130+ actions for abilities, effects, C++ attribute sets, ASC management, tags, cues, targeting, input, debugging) works without GBA.
 
 ### Binary Release Checklist
 
-When building release zips:
-1. Force `bHasGBA = false` in `MonolithGAS.Build.cs` (or copy `MonolithGAS.Build.cs.release` over it)
-2. Full UBT build
-3. Run `make_release.ps1`
-4. Revert Build.cs
+The current release pipeline uses the unified `MONOLITH_RELEASE_BUILD=1` kill switch — when set, `MonolithGAS.Build.cs` forces `bHasGBA = false` automatically. No file swaps needed:
+1. Run `Scripts/make_release.ps1 -Version "<X.Y.Z>"` (sets the env var, runs UBT with `-DisableUnity`, packages the zip)
+2. Dev rebuild without `MONOLITH_RELEASE_BUILD` to restore your local dev binaries with `WITH_GBA=1`
 
 ### Source Files
 
-- [`MonolithGAS.Build.cs`](../Source/MonolithGAS/MonolithGAS.Build.cs) — conditional GBA detection
-- [`MonolithGAS.Build.cs.release`](../Source/MonolithGAS/MonolithGAS.Build.cs.release) — binary release version (WITH_GBA=0)
+- [`MonolithGAS.Build.cs`](../Source/MonolithGAS/MonolithGAS.Build.cs) — conditional GBA detection with `MONOLITH_RELEASE_BUILD=1` bypass
 - [`MonolithGASModule.cpp`](../Source/MonolithGAS/Private/MonolithGASModule.cpp) — startup with `bEnableGAS` settings check
 - [`MonolithGASAttributeActions.cpp`](../Source/MonolithGAS/Private/MonolithGASAttributeActions.cpp) — contains `#if WITH_GBA` guards
 
@@ -614,7 +611,7 @@ ComboGraph is a marketplace plugin for visual combo tree editing. It is NOT a st
 
 **Source mode:** `MonolithComboGraph.Build.cs` probes for ComboGraph in project `Plugins/` and engine `Plugins/Marketplace/` (using wildcard matching for obfuscated Fab directory names). Defines `WITH_COMBOGRAPH=1` or `=0`.
 
-**Binary release mode:** `MonolithComboGraph.Build.cs.release` unconditionally sets `WITH_COMBOGRAPH=0`. ComboGraph features are not available in binary releases — users who want them must build from source.
+**Binary release mode:** `MONOLITH_RELEASE_BUILD=1` forces `WITH_COMBOGRAPH=0`. ComboGraph features are not available in binary releases — users who want them must build from source after installing ComboGraph.
 
 ### Reflection-Only Integration
 
@@ -660,7 +657,7 @@ Logic Driver Pro is a marketplace plugin for visual state machine editing. It is
 
 **Source mode:** `MonolithLogicDriver.Build.cs` probes for Logic Driver Pro in three locations: project `Plugins/`, engine `Plugins/Marketplace/` (using wildcard matching for obfuscated Fab directory names), and engine `Plugins/` root. Defines `WITH_LOGICDRIVER=1` or `=0`.
 
-**Binary release mode:** `MonolithLogicDriver.Build.cs.release` unconditionally sets `WITH_LOGICDRIVER=0`. LogicDriver features are not available in binary releases — users who want them must build from source.
+**Binary release mode:** `MONOLITH_RELEASE_BUILD=1` forces `WITH_LOGICDRIVER=0`. LogicDriver features are not available in binary releases — users who want them must build from source after installing Logic Driver Pro.
 
 ### Reflection-Only Integration
 
@@ -707,7 +704,7 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### Writing the Code
 
 4. **Register actions with `CreateStatic`, never `CreateRaw(this, ...)`.** The registry copies the delegate and may execute it after releasing its lock. `CreateRaw` captures a raw pointer that can dangle if the module is destroyed. Static function addresses are valid for the DLL's lifetime.
-5. **Use unique namespace names that won't collide.** Check `monolith_discover()` output. Core namespaces are: `blueprint`, `material`, `animation`, `niagara`, `mesh`, `ai`, `editor`, `config`, `source`, `project`, `ui`, `gas`, `logicdriver`, `combograph`, `monolith`. Don't shadow these.
+5. **Use unique namespace names that won't collide.** Check `monolith_discover()` output. Core namespaces are: `blueprint`, `material`, `animation`, `niagara`, `mesh`, `ai`, `editor`, `config`, `source`, `project`, `ui`, `gas`, `logicdriver`, `combograph`, `audio`, `monolith`. Don't shadow these. (Sibling plugins also commonly take: `inventory`, `steam`, `substance`, `claudedesign`.)
 6. **Always define `WITH_FOO` to 0 or 1 in Build.cs.** Both branches. Never leave it undefined.
 7. **Put ALL third-party includes inside `#if WITH_FOO`.** No exceptions. A bare `#include "ThirdPartyHeader.h"` outside the guard will break builds for users without the plugin.
 8. **Provide handler stubs in the `#else` branch.** The linker needs symbols even when the plugin is absent. The stubs should return `FMonolithActionResult::Error()` with a descriptive message.
@@ -721,45 +718,27 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### JSON Conventions
 
 12. **Return JSON objects, not arrays, at the top level.** Monolith actions always return `FMonolithActionResult::Success(TSharedPtr<FJsonObject>)`. Wrap arrays in a named field (e.g., `{"foos": [...], "count": 5}`).
-13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1226 actions.
+13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1286 in-tree actions.
 14. **Include `count` fields alongside arrays.** Agents use these for quick checks without parsing the full array.
 15. **Return asset paths in `/Game/Path/To/Asset` format** (no `.uasset` extension). This is the UE convention used across all Monolith namespaces.
 
 ---
 
-## Binary Distribution
+## Binary Distribution & Sibling Plugins
 
-For source users (GitHub clone), optional modules live inside `Monolith.uplugin` with conditional `Build.cs` files — everything described above.
+For both source users and binary release users, the in-tree optional modules (GAS, ComboGraph, LogicDriver, MetaSound features in Audio, CommonUI features in UI) live inside `Monolith.uplugin` with conditional `Build.cs` 3-location detection plus the `MONOLITH_RELEASE_BUILD=1` kill switch. The release script (`Scripts/make_release.ps1`) sets `MONOLITH_RELEASE_BUILD=1`, which forces all optional `WITH_*` macros to 0 and produces a release zip that loads cleanly on any UE 5.7+ project regardless of which marketplace plugins the end user owns.
 
-For binary distribution (precompiled release zips), each optional integration ships as a **separate satellite `.uplugin`**:
+For **new** integrations against third-party or paid marketplace plugins, prefer the **sibling plugin pattern** — a separate `.uplugin` that lives beside Monolith at the project's `Plugins/` level and registers actions into Monolith's shared `FMonolithToolRegistry` from outside the core repo. This keeps the main Monolith release zip lean and lets the sibling have its own release lifecycle.
 
-```
-Monolith/                              # Main plugin (always ships)
-    Monolith.uplugin
-    Binaries/Win64/...
+Sibling plugins shipping today (each in their own repo, not part of the Monolith release zip):
+- **MonolithSteamBridge** — Steam Integration Kit (`steam` namespace, 28 actions)
+- **MonolithISX** — InventorySystemX (`inventory` namespace, 158 actions)
+- **MonolithSubstance** — Adobe Substance (`substance` namespace, 26 actions, best-in-class 4-location Build.cs probe)
+- **MonolithClaudeDesignBridge** — Claude Design → UMG transpiler (`claudedesign` namespace, 11 actions)
 
-MonolithGBA/                           # Satellite (ships alongside)
-    MonolithGBA.uplugin
-    Binaries/Win64/
-        UnrealEditor-MonolithGBA.dll
-```
+When sibling plugins are loaded the live `monolith_status` reports the union of in-tree + sibling actions (e.g. all 4 siblings loaded: 1462 actions across 20 namespaces). The in-tree spec total of 1286 across 16 namespaces is the ground truth for the Monolith release zip itself.
 
-The satellite `.uplugin` hard-depends on both Monolith and the target plugin:
-
-```json
-{
-    "Plugins": [
-        { "Name": "Monolith", "Enabled": true },
-        { "Name": "GBAPlugin", "Enabled": true }
-    ]
-}
-```
-
-If GBAPlugin isn't installed, UE silently skips the satellite. No error dialog, no crash. The DLL sits on disk unused.
-
-The module C++ source is **identical** in both modes. The only difference is packaging — the release script (`make_release.ps1`) restructures the source tree and swaps `Build.cs` files (removing the `Directory.Exists()` logic in favor of hard deps with `WITH_FOO=1` unconditional).
-
-For full details on satellite packaging, `.uplugin` templates, and the release script changes, see [OPTIONAL_MODULE_ARCHITECTURE.md sections 4-5](../Docs/OPTIONAL_MODULE_ARCHITECTURE.md).
+For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry, and registration code, see [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
 
 ---
 
@@ -767,53 +746,49 @@ For full details on satellite packaging, `.uplugin` templates, and the release s
 
 ```
                     Monolith.uplugin
-                    (always loads)
-    +----------------------------------------------+
+                    (always loads — single .uplugin, conditional modules inside)
+    +-----------------------------------------------+
     |  MonolithCore                                 |
-    |    FMonolithToolRegistry (singleton)  <-------+---- Satellite plugins
+    |    FMonolithToolRegistry (singleton)  <-------+---- Sibling plugins
     |    FMonolithHttpServer                        |     register here too
-    |    UMonolithSettings                         |
+    |    UMonolithSettings                          |
     |    monolith_discover (reports all)            |
-    |----------------------------------------------+
-    |  MonolithBlueprint  (88 actions)             |
-    |  MonolithMaterial   (57 actions)             |
-    |  MonolithAnimation  (115 actions)            |
-    |  MonolithNiagara    (96 actions)             |
-    |  MonolithMesh       (242 actions)            |
-    |  MonolithAI         (229 actions)            |
-    |  MonolithEditor     (19 actions)             |
-    |  MonolithConfig     (6 actions)              |
-    |  MonolithIndex      (7 actions)              |
-    |  MonolithSource     (11 actions)             |
-    |  MonolithUI         (42 actions)             |
-    |  MonolithAudio      (81 actions)             |
-    |  MonolithBABridge   (IModularFeatures)       |
-    +----------------------------------------------+
-
-    MonolithGBA.uplugin              MonolithComboGraph.uplugin
-    (loads only if GBAPlugin         (loads only if ComboGraph
-     is installed + enabled)          is installed + enabled)
-    +---------------------+         +-------------------------+
-    |  MonolithGBA        |         |  MonolithComboGraph     |
-    |  Namespace: gba     |         |  Namespace: combograph  |
-    |  130 actions        |---+     |  13 actions             |
-    +---------------------+   |     +-------------------------+
-                              |                |
-                              v                v
+    |-----------------------------------------------+
+    |  MonolithBlueprint  (89 actions)              |
+    |  MonolithMaterial   (63 actions)              |
+    |  MonolithAnimation  (118 actions)             |
+    |  MonolithNiagara    (109 actions)             |
+    |  MonolithMesh       (240 actions: 195+45)     |
+    |  MonolithAI         (221 actions, WITH_*)     |
+    |  MonolithEditor     (22 actions)              |
+    |  MonolithConfig     (6 actions)               |
+    |  MonolithIndex      (7 actions)               |
+    |  MonolithSource     (11 actions)              |
+    |  MonolithUI         (96 actions: 42+50+4)     |
+    |  MonolithGAS        (135 actions, WITH_GBA)   |
+    |  MonolithComboGraph (13 actions, WITH_*)      |
+    |  MonolithLogicDriver(66 actions, WITH_*)      |
+    |  MonolithAudio      (86 actions, WITH_META*)  |
+    |  MonolithAudioRuntime (runtime classes only)  |
+    |  MonolithBABridge   (IModularFeatures)        |
+    +-----------------------------------------------+
+                              ^
+                              |
+    +------------------------+----------------+
+    |                        |                |
+    | Sibling plugins (separate .uplugins, separate repos):
+    |   MonolithSteamBridge       — steam       (28 actions)
+    |   MonolithISX               — inventory   (158 actions)
+    |   MonolithSubstance         — substance   (26 actions)
+    |   MonolithClaudeDesignBridge — claudedesign (11 actions)
+    +-------------------------------------------------+
+                              |
+                              v
                     FMonolithToolRegistry::Get()
-                    (same singleton, shared across all plugins)
-
-    MonolithLogicDriver.uplugin
-    (loads only if Logic Driver Pro
-     is installed + enabled)
-    +------------------------------+
-    |  MonolithLogicDriver         |
-    |  Namespace: logicdriver       |
-    |  66 actions                  |----> FMonolithToolRegistry::Get()
-    +------------------------------+
+                    (same singleton, shared across all plugins in the project)
 ```
 
-All modules — core and satellite — register into the same `FMonolithToolRegistry` singleton exported by MonolithCore. The HTTP server builds `tools/list` dynamically from whatever is registered. Add a satellite, restart the editor, and AI agents see the new namespace immediately.
+All modules — core in-tree and external sibling — register into the same `FMonolithToolRegistry` singleton exported by MonolithCore. The HTTP server builds `tools/list` dynamically from whatever is registered. Add a sibling plugin, restart the editor, and AI agents see the new namespace immediately.
 
 ---
 
@@ -833,8 +808,9 @@ All modules — core and satellite — register into the same `FMonolithToolRegi
 - [ ] `bool bEnableFoo` added to `UMonolithSettings` under `Category="Modules|Optional"`
 - [ ] Tested with `WITH_FOO=1` (plugin installed, actions register)
 - [ ] Tested with `WITH_FOO=0` (plugin absent, stub compiles, core works)
-- [ ] `MonolithFoo.Build.cs.release` created for binary satellite mode
+- [ ] `MONOLITH_RELEASE_BUILD=1` bypass added to your `Build.cs` if your module ships in the public release zip
+- [ ] OR — for new third-party integrations, build it as a sibling plugin instead. See [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
 
 ---
 
-*See also: [OPTIONAL_MODULE_ARCHITECTURE.md](../Docs/OPTIONAL_MODULE_ARCHITECTURE.md) (full architecture spec) | [OPTIONAL_MODULES.md](../Docs/OPTIONAL_MODULES.md) (IModularFeatures bridge pattern)*
+*See also: [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md) (canonical pattern for new third-party integrations) | [`Docs/OPTIONAL_MODULES.md`](../Docs/OPTIONAL_MODULES.md) (IModularFeatures bridge pattern)*

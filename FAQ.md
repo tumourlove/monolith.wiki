@@ -11,7 +11,8 @@
 | **Claude can't find any tools** | If using the proxy: check `monolith_proxy.bat` path is correct in `.mcp.json`. If using direct HTTP: check it has `"type": "http"` (Claude Code) or `"type": "streamableHttp"` (Cline/VS Code). Restart your AI tool after creating the file. |
 | **Tools fail on first try** | If using direct HTTP, restart Claude Code to refresh the MCP connection. If using the proxy, the tools should auto-recover — wait a few seconds and try again. |
 | **Port 9316 already in use** | Change the port in Editor Preferences > Plugins > Monolith, then update `.mcp.json` to match. If using the proxy, set `MONOLITH_URL=http://localhost:YOURPORT/mcp` as an environment variable. |
-| **Mac/Linux not working** | Windows only for now. Mac and Linux support is planned. The proxy script itself is cross-platform — only the `.bat` launcher is Windows-specific. |
+| **Mac/Linux: native C++ proxy missing** | The prebuilt `monolith_proxy.exe` is Windows-only. Use the Python proxy via `Plugins/Monolith/Scripts/monolith_proxy.sh` — same protocol, same features, just needs Python 3.8+. |
+| **Mac/Linux: .sh script permission denied** | Make sure the script is executable: `chmod +x Plugins/Monolith/Scripts/monolith_proxy.sh`. |
 | **"The following modules are missing or built with a different engine version"** | The precompiled DLLs don't match your engine version. C++ projects: rebuild. Blueprint-only projects: make sure you downloaded the release matching your exact UE version. |
 | **Auto-updater says "Access is denied"** | Something is locking files in the plugin folder. Close VS Code/IDEs, or add the folder to Windows Defender exclusions. See [[Auto-Updater]]. |
 | **Auto-updater shows "Editor still running"** | The editor process hasn't fully exited yet. The updater polls automatically — just wait. If it persists past 120 seconds, force-close `UnrealEditor.exe` in Task Manager. |
