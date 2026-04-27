@@ -2,7 +2,7 @@
 
 Monolith exposes 19 MCP tools instead of 1286 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
-> **In-tree action count: 1286 across 16 namespaces (1241 active by default; 45 town-gen experimental disabled).** Distinct handlers: 1282 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins (MonolithISX, MonolithSteamBridge, MonolithSubstance, MonolithClaudeDesignBridge) are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
+> **In-tree action count: 1286 across 16 namespaces (1241 active by default; 45 town-gen experimental disabled).** Distinct handlers: 1282 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
 
 ## Namespace Overview
 

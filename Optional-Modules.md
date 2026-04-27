@@ -734,7 +734,7 @@ Sibling plugins shipping today (each in their own repo, not part of the Monolith
 - **MonolithSteamBridge** — Steam Integration Kit (`steam` namespace, 28 actions)
 - **MonolithISX** — InventorySystemX (`inventory` namespace, 158 actions)
 - **MonolithSubstance** — Adobe Substance (`substance` namespace, 26 actions, best-in-class 4-location Build.cs probe)
-- **MonolithClaudeDesignBridge** — Claude Design → UMG transpiler (`claudedesign` namespace, 11 actions)
+- Additional private sibling bridges may exist in downstream projects, but their namespaces and action rosters are documented in their own repos.
 
 When sibling plugins are loaded the live `monolith_status` reports the union of in-tree + sibling actions (e.g. all 4 siblings loaded: 1462 actions across 20 namespaces). The in-tree spec total of 1286 across 16 namespaces is the ground truth for the Monolith release zip itself.
 
@@ -780,7 +780,7 @@ For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry,
     |   MonolithSteamBridge       — steam       (28 actions)
     |   MonolithISX               — inventory   (158 actions)
     |   MonolithSubstance         — substance   (26 actions)
-    |   MonolithClaudeDesignBridge — claudedesign (11 actions)
+    |   Additional private bridges — custom namespaces
     +-------------------------------------------------+
                               |
                               v

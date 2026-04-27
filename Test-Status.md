@@ -429,7 +429,7 @@ Core mesh functionality verified through integration testing. Per-action test ma
 | MonolithLogicDriver module loads | **PASS** | 66 actions registered when Logic Driver Pro installed |
 | MonolithComboGraph module loads | **PASS** | 13 actions registered when ComboGraph installed |
 | MonolithUI CommonUI actions register | **PASS** | 50 CommonUI actions (M0.5.1, 2026-04-25) when WITH_COMMONUI=1 |
-| Sibling plugin registry sharing | **PASS** | MonolithSteamBridge / MonolithISX / MonolithSubstance / MonolithClaudeDesignBridge all register into shared FMonolithToolRegistry |
+| Sibling plugin registry sharing | **PASS** | External sibling plugins register into shared FMonolithToolRegistry |
 | monolith_proxy.exe | **PASS** | Stdio proxy keeps session alive across editor restart |
 | monolith_query.exe | **PASS** | All 14 offline actions return correct results |
 
