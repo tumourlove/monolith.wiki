@@ -704,7 +704,7 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### Writing the Code
 
 4. **Register actions with `CreateStatic`, never `CreateRaw(this, ...)`.** The registry copies the delegate and may execute it after releasing its lock. `CreateRaw` captures a raw pointer that can dangle if the module is destroyed. Static function addresses are valid for the DLL's lifetime.
-5. **Use unique namespace names that won't collide.** Check `monolith_discover()` output. Core namespaces are: `blueprint`, `material`, `animation`, `niagara`, `mesh`, `ai`, `editor`, `config`, `source`, `project`, `ui`, `gas`, `logicdriver`, `combograph`, `audio`, `monolith`. Don't shadow these. (Sibling plugins also commonly take: `inventory`, `steam`, `substance`, `claudedesign`.)
+5. **Use unique namespace names that won't collide.** Check `monolith_discover()` output. Core namespaces are: `blueprint`, `material`, `animation`, `niagara`, `mesh`, `ai`, `editor`, `config`, `source`, `project`, `ui`, `gas`, `logicdriver`, `combograph`, `audio`, `monolith`. Don't shadow these. Sibling plugins should choose their own stable namespaces and document them in their own repositories.
 6. **Always define `WITH_FOO` to 0 or 1 in Build.cs.** Both branches. Never leave it undefined.
 7. **Put ALL third-party includes inside `#if WITH_FOO`.** No exceptions. A bare `#include "ThirdPartyHeader.h"` outside the guard will break builds for users without the plugin.
 8. **Provide handler stubs in the `#else` branch.** The linker needs symbols even when the plugin is absent. The stubs should return `FMonolithActionResult::Error()` with a descriptive message.
