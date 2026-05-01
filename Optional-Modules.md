@@ -731,12 +731,11 @@ For both source users and binary release users, the in-tree optional modules (GA
 For **new** integrations against third-party or paid marketplace plugins, prefer the **sibling plugin pattern** — a separate `.uplugin` that lives beside Monolith at the project's `Plugins/` level and registers actions into Monolith's shared `FMonolithToolRegistry` from outside the core repo. This keeps the main Monolith release zip lean and lets the sibling have its own release lifecycle.
 
 Sibling plugins shipping today (each in their own repo, not part of the Monolith release zip):
-- **MonolithSteamBridge** — Steam Integration Kit (`steam` namespace, 28 actions)
-- **MonolithISX** — InventorySystemX (`inventory` namespace, 158 actions)
-- **MonolithSubstance** — Adobe Substance (`substance` namespace, 26 actions, best-in-class 4-location Build.cs probe)
+- Private sibling bridges may register custom namespaces from separate repos.
+- Marketplace/runtime provider bridges should document their action rosters in their own repos, not in the public Monolith wiki.
 - Additional private sibling bridges may exist in downstream projects, but their namespaces and action rosters are documented in their own repos.
 
-When sibling plugins are loaded the live `monolith_status` reports the union of in-tree + sibling actions (e.g. all 4 host-project siblings loaded — `inventory` 158, `steam` 28, `substance` 26, `claudedesign` 11 — bring the live total to 1498 actions across 20 namespaces). The in-tree spec total of 1271 across 16 namespaces is the ground truth for the Monolith release zip itself.
+When sibling plugins are loaded the live `monolith_status` reports the union of in-tree + sibling actions. The in-tree spec total of 1271 across 16 namespaces is the ground truth for the Monolith release zip itself.
 
 For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry, and registration code, see [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
 
@@ -777,9 +776,8 @@ For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry,
     +------------------------+----------------+
     |                        |                |
     | Sibling plugins (separate .uplugins, separate repos):
-    |   MonolithSteamBridge       — steam       (28 actions)
-    |   MonolithISX               — inventory   (158 actions)
-    |   MonolithSubstance         — substance   (26 actions)
+    |   ExternalSiblingA          — custom-a    (project-specific)
+    |   ExternalSiblingB          — custom-b    (project-specific)
     |   Additional private bridges — custom namespaces
     +-------------------------------------------------+
                               |
