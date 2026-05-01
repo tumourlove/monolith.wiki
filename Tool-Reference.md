@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 19 MCP tools instead of 1286 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 20 MCP tools instead of 1271 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
-> **In-tree action count: 1286 across 16 namespaces (1241 active by default; 45 town-gen experimental disabled).** Distinct handlers: 1282 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
+> **In-tree action count: 1271 across 16 namespaces (all active by default; +45 town-gen experimental → 1316 when `bEnableProceduralTownGen=true`).** Distinct handlers: 1267 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
 
 ## Namespace Overview
 
@@ -16,14 +16,14 @@ Monolith exposes 19 MCP tools instead of 1286 individual tools. Call `monolith_d
 | `material` | `material_query` | 63 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops |
 | `animation` | `animation_query` | 118 | Sequences, montages, blend spaces, ABP state machines + structural writes, PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout |
 | `niagara` | `niagara_query` | 109 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, NPC, scalability, auto_layout |
-| `mesh` | `mesh_query` | 240 (195 + 45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design. Town gen 45 actions registered only when `bEnableProceduralTownGen=true` |
+| `mesh` | `mesh_query` | 239 (194 + 45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design. Town gen 45 actions registered only when `bEnableProceduralTownGen=true` |
 | `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
 | `gas` | `gas_query` | 135 | Gameplay Ability System — abilities, effects, attributes (incl. `ULeviathanVitalsSet`), ASC, tags, cues, targeting, input, inspect, scaffold. Conditional on `WITH_GBA` for Blueprint AttributeSets |
 | `logicdriver` | `logicdriver_query` | 66 | Logic Driver Pro state machines — SM CRUD, graph read/write, JSON spec, scaffolding, components. Conditional on `WITH_LOGICDRIVER` |
 | `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding. Conditional on `WITH_COMBOGRAPH` |
 | `audio` | `audio_query` | 86 | Sound asset CRUD, Sound Cue + MetaSound graph building, batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
-| `ui` | `ui_query` | 96 (42 + 50 + 4) | UMG widget CRUD (42 baseline) + CommonUI activatable widgets/styles/input (50, conditional on `WITH_COMMONUI`) + 4 GAS attribute-binding aliases |
-| `editor` | `editor_query` | 22 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import, blank-map factory + module status (Phase J F8) |
+| `ui` | `ui_query` | 121 (66 + 51 + 4) | UMG widget CRUD + Animation v1+v2 + EffectSurface + Spec Builder + Type Registry + hoisted Design Import (66 baseline) + CommonUI activatable widgets/styles/input + Style Service diagnostic (51, conditional on `WITH_COMMONUI`) + 4 GAS attribute-binding aliases |
+| `editor` | `editor_query` | 24 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run ([Unreleased] PR by @MaxenceEpitech) |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
 | `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
 | `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17) |
@@ -480,9 +480,9 @@ A few things will burn you if you're not expecting them:
 
 All Niagara actions that take `emitter_name` also accept a numeric string index (e.g. `"0"`, `"1"`) as a fallback when no emitter matches the name exactly. Useful for inspecting emitters with auto-generated or non-obvious names.
 
-## MonolithEditor (22 actions)
+## MonolithEditor (24 actions)
 
-Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side.
+Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side. [Unreleased] adds `list_automation_tests` + `run_automation_tests` for in-editor automation regression runs (PR by @MaxenceEpitech).
 
 | Action | Description |
 |--------|-------------|
@@ -496,6 +496,8 @@ Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly 
 | `get_crash_context` | Recent errors and crash info |
 | `create_empty_map` | Create a blank UWorld at a path (Phase J F8) |
 | `get_module_status` | Query loaded/loading/unloaded state of any UE module (Phase J F8) |
+| `list_automation_tests` | Enumerate UE automation tests by full-path prefix ([Unreleased]) |
+| `run_automation_tests` | Run UE automation tests by full-path prefix; returns pass/fail summary + per-test results ([Unreleased]) |
 
 ## MonolithConfig (6 actions)
 
@@ -539,17 +541,17 @@ Deep project search powered by SQLite FTS5. The plugin automatically indexes eve
 | `trigger_reindex` | Re-run the engine source indexer |
 | `trigger_project_reindex` | Incremental re-index of project C++ source (runs `index_project.py` pipeline) |
 
-## MonolithUI (96 actions: 42 UMG + 50 CommonUI + 4 GAS aliases)
+## MonolithUI (121 actions: 66 always-on + 51 CommonUI + 4 GAS aliases)
 
-42 UMG baseline actions cover the full widget Blueprint lifecycle — from creation to runtime configuration, with a template system that generates complete, functional UI from a single call. Widget Blueprint CRUD with hierarchy management. Templates are the headline feature: call one action and get a fully wired-up HUD, main menu, settings screen, dialog box, loading screen, inventory grid, save/load menu, or toast notification system. These aren't empty shells — they come with proper widget hierarchy, data bindings, event handling, and navigation. Styling system for consistent theming across your UI. Widget animation support. Game-level scaffolding actions generate settings systems, save games, audio managers, input rebinding, and accessibility configurations. Built-in accessibility audit checks your UI against common accessibility standards.
+66 always-on actions cover the full widget Blueprint lifecycle plus the Phase A–L architecture expansion (2026-04-26): widget tree CRUD, templates, styling, Animation v1 (deprecated) + v2 (hoisted Bezier/spring/event tracks), settings/save scaffolding, accessibility, EffectSurface widget + 10 sub-bag setters, Spec Builder + Schema + Serializer (`build_ui_from_spec`/`dump_ui_spec_schema`/`dump_ui_spec`), Type Registry diagnostic, and hoisted Design Import verbs (5). Templates are the headline feature: call one action and get a fully wired-up HUD, main menu, settings screen, dialog box, loading screen, inventory grid, save/load menu, or toast notification system. EffectSurface action handlers return `-32010 ErrOptionalDepUnavailable` when the optional EffectSurface provider is absent (decoupled 2026-04-27). Built-in accessibility audit checks your UI against common accessibility standards.
 
-50 CommonUI actions (conditional on `WITH_COMMONUI`, shipped v0.14.0 across 9 categories) cover activatable widgets, button styles, input routing, hardware visibility, and the class-as-data pattern for style creators. The default button class is auto-created at `/Game/Monolith/CommonUI/MonolithDefaultCommonButton`.
+51 CommonUI actions (conditional on `WITH_COMMONUI`, shipped v0.14.0 across 9 categories + 1 Style Service diagnostic `dump_style_cache_stats`) cover activatable widgets, button styles, input routing, hardware visibility, and the class-as-data pattern for style creators. The default button class is auto-created at `/Game/Monolith/CommonUI/MonolithDefaultCommonButton`.
 
 4 GAS attribute-binding actions (`bind_widget_to_attribute`, `unbind_widget_attribute`, `list_attribute_bindings`, `clear_widget_attribute_bindings`) are aliased into the `ui` namespace so widget work doesn't need to namespace-hop into `gas`. They dispatch to the same handlers as their canonical `gas::` versions.
 
 For the full action list with parameter schemas, call `monolith_discover("ui")` or check `Docs/API_REFERENCE.md`.
 
-## MonolithMesh (240 actions — 195 core + 45 experimental town gen)
+## MonolithMesh (239 actions — 194 core + 45 experimental town gen)
 
 The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline, advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. Plus 45 procedural town generation actions (work-in-progress, disabled by default via `bEnableProceduralTownGen` — unless you're willing to dig in and help improve it, best left alone for now). For a narrative walkthrough, see [[Mesh Module]].
 

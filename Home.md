@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero dependencies.**
 
-Monolith is an Unreal Engine 5.7+ editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1286 actions across 16 modules, exposed through 19 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7+ editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1271 actions across 16 in-tree namespaces, exposed through 20 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 ---
 
@@ -71,7 +71,7 @@ Editor-time audio asset authoring. 82 audio-namespace actions plus 4 perception-
 
 ## Architecture
 
-Monolith uses a **namespace dispatch pattern**. Instead of registering 1286 individual MCP tools (which would overwhelm any AI client's context window), it exposes 19 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
+Monolith uses a **namespace dispatch pattern**. Instead of registering 1271 individual MCP tools (which would overwhelm any AI client's context window), it exposes 20 tools (16 namespace dispatchers + 4 `monolith_*` meta-tools). Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing.
 
 The plugin runs as an HTTP server inside the Unreal Editor (default port 9316). No sidecar process, no bridge, no relay. The MCP connection is direct — your AI client talks to the editor.
 
@@ -102,8 +102,8 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Engine Source Index]] — C++ API lookups, optional project source indexing
 
 ### Reference
-- [[Tool Reference]] — All 16 modules and 1286 actions
-- [[Mesh Module]] — Deep dive into the 240-action mesh and spatial system
+- [[Tool Reference]] — All 16 in-tree namespaces and 1271 actions
+- [[Mesh Module]] — Deep dive into the 239-action mesh and spatial system (194 core + 45 experimental town gen)
 - [[Genre Presets]] — Creating preset packs for any genre (horror ships by default)
 - [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions
 - [[Horror Level Design]] — Horror analysis, encounter design, and accessibility considerations
