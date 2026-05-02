@@ -360,8 +360,8 @@ Two distribution scenarios:
 
 | Plugin | Status | Bridges | Namespace | Notes |
 |---|---|---|---|---|
-| **MonolithISX** | private repo | InventorySystemX (paid Fab plugin) | `inventory` | 158 actions. Lives at `Plugins/MonolithISX/`. Source + per-module specs private; existence acknowledged in `SPEC_CORE.md`. |
-| **MonolithSteamBridge** | private repo | Steam Integration Kit (paid Fab plugin) | `steam` | 28 actions across 7 subsystems (Achievement, Cloud, Infra, Leaderboard, Overlay, Stat, UserAuth). Composed with `MonolithSteamBridgeLeaderboard` sibling for full-fidelity leaderboard upload/download (UHT + SIK USTRUCT workaround). Source + per-module specs private; existence acknowledged in `SPEC_CORE.md`. |
+| **`inventory` bridge** | private repo | Paid Fab inventory plugin | `inventory` | ~158 actions. Lives outside the Monolith repo at sibling-plugin level. Source + per-module specs private. |
+| **`steam` bridge** | private repo | Steam Integration Kit (paid Fab plugin) | `steam` | ~28 actions across 7 subsystems (Achievement, Cloud, Infra, Leaderboard, Overlay, Stat, UserAuth). Composed with a leaderboard-extension sibling for full-fidelity upload/download (UHT + SIK USTRUCT workaround). Source + per-module specs private. |
 
 The in-tree optional modules (`MonolithBABridge`, `MonolithComboGraph`, `MonolithLogicDriver`, `MonolithGAS`, `MonolithAudio`, `MonolithAI`, `MonolithUI`, `MonolithMesh`) all use the same conditional-compilation pattern described in the Build.cs section above — those are the canonical reference implementations. Crack any of them open for variants of the detection probe and `RegisterActions` shape.
 
