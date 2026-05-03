@@ -4,9 +4,9 @@ Last updated: 2026-04-26 (formal test-pass dates inline) | Version: 0.14.7 (Beta
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**Current baseline: 1271 in-tree actions across 16 namespaces (all active by default; +45 town-gen experimental → 1316 when registered).** Live editors with sibling plugins loaded report higher because `monolith_status` includes in-tree and sibling actions. The per-namespace tables below capture the formal test results from the 2026-04-01 audit pass — most have not been re-tested since, but the underlying action counts are now updated to v0.14.7 reality. CommonUI (50 actions) shipped v0.14.0 (2026-04-19) and was tested M0.5.1 (2026-04-25) with 8 bugs fixed. MonolithGAS: 53/53 PASS (12 bugs fixed). MonolithMesh: action-level testing in progress. MonolithUI: 36/42 PASS for the UMG baseline; CommonUI tested M0.5.1. MonolithAI / LogicDriver / ComboGraph: functional through integration testing, per-action matrices in progress. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets in the test project).
+**Current baseline: 1274 in-tree actions across 16 namespaces (all active by default; +45 town-gen experimental → 1319 when registered).** Live editors with sibling plugins loaded report higher because `monolith_status` includes in-tree and sibling actions. The per-namespace tables below capture the formal test results from the 2026-04-01 audit pass — most have not been re-tested since, but the underlying action counts are now updated to v0.14.9 reality. CommonUI (50 actions) shipped v0.14.0 (2026-04-19) and was tested M0.5.1 (2026-04-25) with 8 bugs fixed. MonolithGAS: 53/53 PASS (12 bugs fixed). MonolithMesh: action-level testing in progress. MonolithUI: 36/42 PASS for the UMG baseline; CommonUI tested M0.5.1. MonolithAI / LogicDriver / ComboGraph: functional through integration testing, per-action matrices in progress. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets in the test project). v0.14.9 added 4 new actions PIE-smoke-tested at release: `editor.run_python`, `editor.load_level`, `animation.copy_bone_pose_between_sequences`, `blueprint.set_pin_default` (PC_Class/PC_Object regression fix).
 
-> **Note on counts in the per-module tables below.** The action counts in the table headers reflect the v0.14.7 ground truth. The PASS/UNTESTED/SKIP rows are from the 2026-04-01 test pass and may have been superseded by actions added in subsequent versions (Phase J F1/F4/F8/F11/F17/F18/F22 in particular added 5+ actions across `editor`, `gas`, `ai`, and `audio`).
+> **Note on counts in the per-module tables below.** The action counts in the table headers reflect the v0.14.9 ground truth. The PASS/UNTESTED/SKIP rows are from the 2026-04-01 test pass and may have been superseded by actions added in subsequent versions (Phase J F1/F4/F8/F11/F17/F18/F22 in particular added 5+ actions across `editor`, `gas`, `ai`, and `audio`; v0.14.8 added Editor +2 + LevelSequence module; v0.14.9 added Editor +2 + Animation +1).
 
 ---
 
@@ -14,7 +14,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | 16 namespaces, 1271 in-tree actions. Per-action param schemas included |
+| `discover` | **PASS** | 16 namespaces, 1274 in-tree actions. Per-action param schemas included |
 | `discover(namespace)` | **PASS** | All 16 namespaces, correct action counts |
 | `status` | **PASS** | Version, port 9316, action count, engine version, project name. Reports sibling-plugin union when loaded |
 | `update(check)` | **PASS** | GitHub Releases query with SHA256 marker verification |
@@ -103,7 +103,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `batch_recompile` | **PASS** | Recompile multiple materials in one call |
 | `import_texture` | **PASS** | Import image file as UTexture2D asset |
 
-## MonolithAnimation (118 actions: 96 baseline + 13 PoseSearch + 5 ABP write + 3 ControlRig write + 1 layout)
+## MonolithAnimation (119 actions: 96 baseline + 13 PoseSearch + 5 ABP write + 3 ControlRig write + 1 layout + 1 v0.14.9 `copy_bone_pose_between_sequences`)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -249,7 +249,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `validate_system` | **PASS** | GPU+Light conflicts, missing materials, bounds warnings |
 | `add_simulation_stage` | **PASS** | Add simulation stage to GPU emitter |
 
-## MonolithEditor (22 actions)
+## MonolithEditor (26 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -370,7 +370,7 @@ Verified functional through integration testing. Per-action test matrix in progr
 | Create | 5 | Functional | Node/edge creation verified |
 | Scaffold | 4 | Functional | Ability scaffolding, auto_layout verified |
 
-## MonolithMesh (240 actions — 195 core + 45 experimental town gen)
+## MonolithMesh (239 actions — 194 core + 45 experimental town gen)
 
 Core mesh functionality verified through integration testing. Per-action test matrix in progress.
 
@@ -437,16 +437,16 @@ Core mesh functionality verified through integration testing. Per-action test ma
 
 ## Summary
 
-| Module | Actions (v0.14.7) | PASS (2026-04-01 audit) | UNTESTED | BUG | SKIP |
+| Module | Actions (v0.14.9) | PASS (2026-04-01 audit) | UNTESTED | BUG | SKIP |
 |--------|-------------------|--------------------------|----------|-----|------|
 | Core | 4 | 4 | 0 | 0 | 0 |
 | Blueprint | 89 | 86 | 3 | 0 | 0 |
 | Material | 63 | 57 | 6 | 0 | 0 |
-| Animation | 118 | 113 | 5 | 0 | 0 |
+| Animation | 119 | 113 | 6 | 0 | 0 |
 | Niagara | 109 | 96 | 13 | 0 | 0 |
 | Mesh | 239 (194 core + 45 town gen experimental) | — | — | 0 | 0 |
 | AI | 221 | — | — | 0 | 0 |
-| Editor | 24 | 18 | 5 | 0 | 1 |
+| Editor | 26 | 18 | 7 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 | 0 |
 | Project | 7 | 7 | 0 | 0 | 0 |
 | Source | 11 | 11 | 0 | 0 | 0 |
@@ -455,7 +455,8 @@ Core mesh functionality verified through integration testing. Per-action test ma
 | LogicDriver | 66 | — | — | 0 | 0 |
 | ComboGraph | 13 | — | — | 0 | 0 |
 | Audio | 86 | — | — | 0 | 0 |
+| LevelSequence | 8 | — | — | 0 | 0 |
 | BA Bridge | 0 (integration) | — | — | 0 | 0 |
-| **Total** | **1271 in-tree** | **537+ verified** | **40+ pending** | **0** | **1** |
+| **Total** | **1274 in-tree** | **541+ verified** | **40+ pending** | **0** | **1** |
 
-> **Note:** The 537+ formally verified PASS count is the union of the 2026-04-01 test audit (487) plus the M0.5.1 CommonUI test pass (50) on 2026-04-25 plus the C++ tests landed for the bridge plugins. UNTESTED counts grew because action counts grew between 0.12.0 (the audit baseline) and 0.14.7 — the new actions haven't gone through formal test passes yet. MonolithMesh (240 actions), MonolithAI (221 actions), MonolithLogicDriver (66 actions), MonolithComboGraph (13 actions), and MonolithAudio (86 actions) are verified functional through integration testing but per-action test matrices remain in progress. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). MonolithGAS: 53/53 PASS for the original suite; Phase J F4 `ULeviathanVitalsSet` template untested. Town gen (45 actions) is experimental with known geometry issues — disabled by default.
+> **Note:** The 541+ formally verified PASS count is the union of the 2026-04-01 test audit (487) plus the M0.5.1 CommonUI test pass (50) on 2026-04-25 plus the C++ tests landed for the bridge plugins plus the v0.14.9 PIE smoke tests for the 4 new actions. UNTESTED counts grew because action counts grew between 0.12.0 (the audit baseline) and 0.14.9 — the new actions haven't gone through formal test passes yet. MonolithMesh (239 actions), MonolithAI (221 actions), MonolithLogicDriver (66 actions), MonolithComboGraph (13 actions), MonolithAudio (86 actions), and MonolithLevelSequence (8 actions) are verified functional through integration testing but per-action test matrices remain in progress. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). MonolithGAS: 53/53 PASS for the original suite; Phase J F4 `ULeviathanVitalsSet` template untested. Town gen (45 actions) is experimental with known geometry issues — disabled by default.

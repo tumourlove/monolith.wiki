@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero dependencies.**
 
-Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1226 actions across 16 modules, exposed through 18 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1274 actions across 16 in-tree namespaces, exposed through 20 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 ---
 
@@ -10,23 +10,23 @@ Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full rea
 
 Monolith can read, write, create, and modify assets across every major UE domain. Here's what each namespace covers:
 
-### Blueprints (88 actions)
+### Blueprints (89 actions)
 Full lifecycle management. Create Blueprints, add variables/components/functions/macros, wire up node graphs, set pin defaults, compile, and validate — all programmatically. Bulk operations let you add dozens of nodes and wire them in a single call. Auto-layout (Sugiyama algorithm) cleans up messy graphs. Interface scaffolding auto-generates stub events. CDO property reading gives you access to any UPROPERTY default on any Blueprint or UObject. Compare Blueprints, trace execution flow, search nodes across graphs. Data tables, UDS, UDE, event dispatchers with full CRUD. If you can do it in the Blueprint editor, you can do it through Monolith.
 
-### Materials (57 actions)
+### Materials (63 actions)
 Create materials, material instances, and material functions from scratch. Build entire material graphs programmatically from a JSON spec — expressions, connections, properties, all in one call. Write custom HLSL nodes. Import textures from disk directly into UE assets. Full material instance lifecycle — create, set parameters (scalar/vector/texture/static switch), reparent, clear overrides, find all instances of a parent. Render previews to PNG. Validate graphs for islands, broken references, and duplicate parameters. Batch operations across multiple materials. Export/import material graphs as JSON for templating or migration.
 
-### Animation (115 actions)
+### Animation (119 actions)
 Covers the full UE animation pipeline. Sequences, montages, blend spaces, aim offsets, composites — full CRUD on all of them. Montage section management, slot configuration, blend settings. Blend space sample manipulation with skeleton validation. Animation Blueprint inspection and structural writes — read state machines, transitions, blend nodes, graphs, variables, then add states, add transitions, and set transition rules. PoseSearch integration — read schemas, manage databases, add/remove sequences, get stats. IK Rig and Retargeter inspection and configuration. Control Rig hierarchy manipulation — add bones, controls, nulls. Skeleton management with socket CRUD, virtual bones, curve editing. Notify CRUD with track management. Bone track key manipulation for procedural animation. This covers the entire UE animation pipeline from raw sequences to runtime ABP logic.
 
-### Niagara VFX (96 actions)
+### Niagara VFX (109 actions)
 Comprehensive particle system control. Create systems and emitters from scratch, or build complete systems from a declarative JSON spec. Full module stack management — add, remove, move, enable/disable modules with override-preserving reorder. Set any module input by value, parameter binding, or dynamic input. Dynamic input full lifecycle — search available DI scripts, attach them, configure their sub-inputs, read the tree, remove them. Event handler and simulation stage CRUD for advanced GPU workflows. Create custom Niagara modules and functions directly from HLSL source — no editor graph wiring needed. Renderer management with mesh, ribbon, and SubUV presets. Data interface configuration with JSON array/struct support. Parameter discovery and binding trace. System validation catches GPU+Light conflicts, missing materials, and bounds issues. Export any system as a full JSON spec for diffing, templating, or version control. Batch operations with read optimization. NPC particle system support (5 dedicated actions). Effect type management.
 
-### UI / UMG (42 actions)
-Widget Blueprint CRUD with a template system that scaffolds complete, functional UI from a single call. Pre-built templates for HUDs, main menus, settings screens, dialog boxes, loading screens, inventory grids, save/load menus, and toast notifications. Styling system for consistent theming. Widget animation support. Game-level scaffolding actions that generate settings, save systems, audio managers, input rebinding, and accessibility configurations. Built-in accessibility audit. The templates produce wired-up UI with proper hierarchy, bindings, and event handling.
+### UI / UMG (121 actions)
+Widget Blueprint CRUD with a template system that scaffolds complete, functional UI from a single call. Pre-built templates for HUDs, main menus, settings screens, dialog boxes, loading screens, inventory grids, save/load menus, and toast notifications. Styling system for consistent theming. Widget animation support (v1 + v2 hoisted core/events). Game-level scaffolding actions that generate settings, save systems, audio managers, input rebinding, and accessibility configurations. Built-in accessibility audit. The templates produce wired-up UI with proper hierarchy, bindings, and event handling. The Phase A–L architecture expansion (v0.14.0) added a schema-driven Spec system (`build_ui_from_spec` / `dump_ui_spec_schema` / `dump_ui_spec`), Type Registry with per-type property allowlist, EffectSurface widget + sub-bag setters, dedup-driven Style Service, and 51 CommonUI actions (gated on `WITH_COMMONUI`) for activatable stack management, focus, button conversion, dialogs, lists, navigation, and accessibility. The 4 GAS UI binding actions (`bind_widget_to_attribute` etc.) are aliased into the `ui::` namespace from `MonolithGAS` when `WITH_GBA` is on.
 
-### Mesh & Spatial (242 actions)
-This is the big one. 242 actions (197 core + 45 work-in-progress town gen) across 22 capability tiers, covering everything from basic mesh inspection to full procedural level design. Read any StaticMesh or SkeletalMesh — triangle counts, LODs, collision, UVs, quality analysis, side-by-side comparison. Scene manipulation gives you full actor CRUD — spawn, move, duplicate, delete, group, set properties. Physics-based spatial queries let you raycast, overlap test, radial sweep, navmesh path, and check line of sight — all in-editor, no play session needed.
+### Mesh & Spatial (239 actions)
+This is the big one. 239 actions (194 core + 45 work-in-progress town gen) across 22 capability tiers, covering everything from basic mesh inspection to full procedural level design. Read any StaticMesh or SkeletalMesh — triangle counts, LODs, collision, UVs, quality analysis, side-by-side comparison. Scene manipulation gives you full actor CRUD — spawn, move, duplicate, delete, group, set properties. Physics-based spatial queries let you raycast, overlap test, radial sweep, navmesh path, and check line of sight — all in-editor, no play session needed.
 
 Level blockout is where it gets interesting. Tag BlockingVolumes, drop in primitives, auto-match them to real assets from your project's mesh catalog by size, then atomically replace the blockout with production meshes. Export/import layouts as JSON for templating. Scan volumes with a "Daredevil mode" raycaster that maps walls, floors, ceilings, and openings.
 
@@ -40,8 +40,8 @@ Procedural geometry generates parametric furniture (15 types from chairs to bath
 
 For the full breakdown, see [[Mesh Module]] and [[Tool Reference]].
 
-### Editor Tools (19 actions)
-Trigger UBT builds and Live Coding compiles. Read build errors, compile output, and crash context. 10,000-entry log ring buffer with full-text search, category filtering, and verbosity control. Scene capture to disk. Texture import. Flipbook stitching from sprite sheets. Viewport info queries.
+### Editor Tools (26 actions)
+Trigger UBT builds and Live Coding compiles. Read build errors, compile output, and crash context. 10,000-entry log ring buffer with full-text search, category filtering, and verbosity control. Scene capture to disk. Texture import. Flipbook stitching from sprite sheets. Viewport info queries. Blank-map factory and module status queries (Phase J F8). Automation framework integration — list and run UE automation tests in-process (`list_automation_tests`, `run_automation_tests` — v0.14.8). Python escape-hatch (`run_python` — three execution modes via `IPythonScriptPlugin::ExecPythonCommandEx`) and persistent-level swap (`load_level` — single-arg map swap via `ULevelEditorSubsystem::LoadLevel`) for integration tests / automation flows (v0.14.9).
 
 ### Config / INI (6 actions)
 Full config resolution — resolve any setting to its effective value, get a multi-layer breakdown showing which INI file wins, diff against engine defaults, search across all config files. Useful for debugging why a setting isn't taking effect when you've got 5 layers of INI overrides fighting each other.
@@ -52,11 +52,11 @@ Full config resolution — resolve any setting to its effective value, get a mul
 ### Project Index (7 actions)
 FTS5 full-text search across every indexed asset in your project, including marketplace plugins. Bidirectional dependency tracing. Filter by type with pagination. Deep asset details — nodes, variables, connections. Covers 9,500+ assets out of the box with automatic indexing on editor startup.
 
-### GAS / Gameplay Ability System (130 actions)
+### GAS / Gameplay Ability System (135 actions)
 Complete Gameplay Ability System integration across 10 categories. Create and manage Gameplay Abilities with activation policies, cooldowns, costs, and tags. Full AttributeSet CRUD — both C++ and Blueprint-based (via optional GBA plugin). Gameplay Effect authoring with modifiers, duration policies, stacking, period, and conditional application. ASC management — grant/revoke abilities, apply/remove effects, query active state. Gameplay Tag utilities, Gameplay Cue management, target data generation, input binding for ability activation, runtime inspection and debugging tools, and scaffolding actions that generate complete GAS setups from templates. Accessibility-focused infinite-duration GEs for players with diverse needs.
 
-### AI (229 actions)
-The most comprehensive AI tooling available through any MCP server. 229 actions across 15 categories covering Behavior Trees, Blackboards, State Trees, EQS, Smart Objects, AI Controllers, AI Perception, Navigation, and runtime debugging. Crown jewel actions: `build_behavior_tree_from_spec` and `build_state_tree_from_spec` — hand the AI a JSON description and it builds the entire asset. Create BT nodes (tasks, decorators, services), wire them into trees, configure blackboard keys, set up EQS queries with generators and tests, define Smart Object slots, configure perception senses (sight, hearing, damage, touch), manage navigation filters, inspect and debug AI at runtime. Scaffolding generates complete AI setups from templates. Conditional on State Tree and Smart Objects plugins (both ship with UE). Optional Mass Entity and Zone Graph integration.
+### AI (221 actions)
+The most comprehensive AI tooling available through any MCP server. 221 actions across 15 categories covering Behavior Trees, Blackboards, State Trees, EQS, Smart Objects, AI Controllers, AI Perception, Navigation, and runtime debugging. Crown jewel actions: `build_behavior_tree_from_spec` and `build_state_tree_from_spec` — hand the AI a JSON description and it builds the entire asset. Create BT nodes (tasks, decorators, services), wire them into trees, configure blackboard keys, set up EQS queries with generators and tests, define Smart Object slots, configure perception senses (sight, hearing, damage, touch), manage navigation filters, inspect and debug AI at runtime. Scaffolding generates complete AI setups from templates. Conditional on State Tree and Smart Objects plugins (both ship with UE). Optional Mass Entity and Zone Graph integration.
 
 ### Logic Driver (66 actions)
 Full integration with Logic Driver Pro. State machine CRUD, graph read/write, node configuration, runtime/PIE control, JSON spec import/export. Crown jewel: `build_sm_from_spec` builds complete state machines from JSON. Scaffolding generates common patterns — door controllers, health systems, AI patrols, dialogue systems, elevators, puzzles, inventory. Component management, text graph visualization, discovery actions. Reflection-only integration, conditional on `#if WITH_LOGICDRIVER`.
@@ -64,8 +64,11 @@ Full integration with Logic Driver Pro. State machine CRUD, graph read/write, no
 ### ComboGraph (13 actions)
 Integration with the ComboGraph marketplace plugin for combo tree editing. Graph CRUD, node/edge management with montage animations, effect and cue configuration. GAS cross-integration for combo ability scaffolding. Reflection-only, conditional on `#if WITH_COMBOGRAPH`.
 
-### Audio (81 actions)
+### Audio (86 actions)
 Editor-time audio asset authoring. Full CRUD on the 5 configurable audio asset types — SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix. Query and search across all audio assets, with hierarchy inspection and audio health checks (missing class, no attenuation, unused sounds). Batch operations for assigning sound class/attenuation/submix/concurrency/compression/looping/virtualization across dozens of assets in one call. Sound Cue graph construction — add nodes (22 types), wire them via `ChildNodes[]`, set properties via reflection. MetaSound Builder API integration for programmatic MetaSound authoring — add nodes, connect pins by name, manage graph inputs/outputs, interfaces, variables. Crown jewels: `build_sound_cue_from_spec` and `build_metasound_from_spec` — declarative JSON-to-graph in a single call. Five template Sound Cues (random, layered, looping ambient, distance crossfade, switch) and four template MetaSounds (oneshot SFX, looping ambient, synth tone, interactive). SoundWave is read-only — `get_sound_wave_info` for inspection, `batch_set_sound_wave_properties` for reflection-based property edits. MetaSound features gated on `WITH_METASOUND` — graceful degradation when the plugin isn't present.
+
+### Level Sequence (8 actions)
+Cinematic / sequencer asset authoring. Create level sequences, add tracks, manage shots and bindings — including UE 5.7's custom-binding awareness for the new sequencer architecture. Dedicated SQLite indexer for cross-sequence query. Shipped v0.14.8 as PR #45 by community contributor @yashabogdanoff.
 
 ---
 

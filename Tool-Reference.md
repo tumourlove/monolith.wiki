@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 20 MCP tools instead of 1271 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 20 MCP tools instead of 1274 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
-> **In-tree action count: 1271 across 16 namespaces (all active by default; +45 town-gen experimental → 1316 when `bEnableProceduralTownGen=true`).** Distinct handlers: 1267 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
+> **In-tree action count: 1274 across 16 namespaces (all active by default; +45 town-gen experimental → 1319 when `bEnableProceduralTownGen=true`).** Distinct handlers: 1270 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
 
 ## Namespace Overview
 
@@ -14,7 +14,7 @@ Monolith exposes 20 MCP tools instead of 1271 individual tools. Call `monolith_d
 | `monolith` | `monolith_update` | — | Check or install updates |
 | `blueprint` | `blueprint_query` | 89 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation |
 | `material` | `material_query` | 63 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops |
-| `animation` | `animation_query` | 118 | Sequences, montages, blend spaces, ABP state machines + structural writes, PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout |
+| `animation` | `animation_query` | 119 | Sequences, montages, blend spaces, ABP state machines + structural writes, PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout, `copy_bone_pose_between_sequences` (v0.14.9) |
 | `niagara` | `niagara_query` | 109 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, NPC, scalability, auto_layout |
 | `mesh` | `mesh_query` | 239 (194 + 45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design. Town gen 45 actions registered only when `bEnableProceduralTownGen=true` |
 | `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
@@ -23,10 +23,11 @@ Monolith exposes 20 MCP tools instead of 1271 individual tools. Call `monolith_d
 | `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding. Conditional on `WITH_COMBOGRAPH` |
 | `audio` | `audio_query` | 86 | Sound asset CRUD, Sound Cue + MetaSound graph building, batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
 | `ui` | `ui_query` | 121 (66 + 51 + 4) | UMG widget CRUD + Animation v1+v2 + EffectSurface + Spec Builder + Type Registry + hoisted Design Import (66 baseline) + CommonUI activatable widgets/styles/input + Style Service diagnostic (51, conditional on `WITH_COMMONUI`) + 4 GAS attribute-binding aliases |
-| `editor` | `editor_query` | 24 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run ([Unreleased] PR by @MaxenceEpitech) |
+| `editor` | `editor_query` | 26 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork) |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
 | `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
 | `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17) |
+| `level_sequence` | `level_sequence_query` | 8 | Cinematic / sequencer asset authoring — create sequences, manage tracks/shots/bindings (incl. UE 5.7 custom-binding awareness), dedicated SQLite indexer (v0.14.8 PR #45 by @yashabogdanoff) |
 
 ---
 
