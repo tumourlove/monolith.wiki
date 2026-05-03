@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 20 MCP tools instead of 1274 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 20 MCP tools instead of 1286 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
 
-> **In-tree action count: 1274 across 16 namespaces (all active by default; +45 town-gen experimental → 1319 when `bEnableProceduralTownGen=true`).** Distinct handlers: 1270 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
+> **In-tree action count: 1286 across 16 namespaces (all active by default; +45 town-gen experimental → 1331 when `bEnableProceduralTownGen=true`).** Distinct handlers: 1282 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
 
 ## Namespace Overview
 
@@ -21,7 +21,7 @@ Monolith exposes 20 MCP tools instead of 1274 individual tools. Call `monolith_d
 | `gas` | `gas_query` | 135 | Gameplay Ability System — abilities, effects, attributes (incl. `ULeviathanVitalsSet`), ASC, tags, cues, targeting, input, inspect, scaffold. Conditional on `WITH_GBA` for Blueprint AttributeSets |
 | `logicdriver` | `logicdriver_query` | 66 | Logic Driver Pro state machines — SM CRUD, graph read/write, JSON spec, scaffolding, components. Conditional on `WITH_LOGICDRIVER` |
 | `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding. Conditional on `WITH_COMBOGRAPH` |
-| `audio` | `audio_query` | 86 | Sound asset CRUD, Sound Cue + MetaSound graph building, batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
+| `audio` | `audio_query` | 98 | Sound asset CRUD, Sound Cue + MetaSound graph building (Builder API write-side), MetaSound document introspection (read-side, v0.14.10 [Unreleased] +12 from PR #18 by @alakangas), batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
 | `ui` | `ui_query` | 121 (66 + 51 + 4) | UMG widget CRUD + Animation v1+v2 + EffectSurface + Spec Builder + Type Registry + hoisted Design Import (66 baseline) + CommonUI activatable widgets/styles/input + Style Service diagnostic (51, conditional on `WITH_COMMONUI`) + 4 GAS attribute-binding aliases |
 | `editor` | `editor_query` | 26 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork) |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
@@ -1157,9 +1157,9 @@ For the full action list with parameter schemas, call `monolith_discover("combog
 
 ---
 
-## MonolithAudio (86 actions)
+## MonolithAudio (98 actions)
 
-Editor-time audio asset authoring. 82 audio-namespace actions plus 4 perception-binding actions (`bind_sound_to_perception`, `unbind_sound_from_perception`, `get_sound_perception_binding`, `list_perception_bound_sounds`) that bridge audio assets into AI perception sound stimuli. Covers the 5 configurable audio asset types (SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix), read-only SoundWave inspection, Sound Cue node graph construction, and MetaSound Builder API integration. Phase J F11 hardened the audio asset validator. Phase J F18 added `create_test_wave` for generating sine-wave SoundWaves on demand. MetaSound features conditional on `#if WITH_METASOUND` — when MetaSound is absent, MetaSound actions return `METASOUND_NOT_AVAILABLE` but Sound Cue, CRUD, batch, perception-binding, and query actions all function normally.
+Editor-time audio asset authoring. 82 baseline audio-namespace actions plus 4 perception-binding actions (`bind_sound_to_perception`, `unbind_sound_from_perception`, `get_sound_perception_binding`, `list_perception_bound_sounds`) that bridge audio assets into AI perception sound stimuli plus 12 v0.14.10 [Unreleased] MetaSound document introspection actions (PR #18 by @alakangas — read-side complement to the existing 25 Builder API write-side actions). Covers the 5 configurable audio asset types (SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix), read-only SoundWave inspection, Sound Cue node graph construction, and MetaSound Builder API integration plus document-walk inspection. Phase J F11 hardened the audio asset validator. Phase J F18 added `create_test_wave` for generating sine-wave SoundWaves on demand. MetaSound features conditional on `#if WITH_METASOUND` — when MetaSound is absent, MetaSound actions are inert but Sound Cue, CRUD, batch, perception-binding, and query actions all function normally. Companion `FMetaSoundIndexer` deep indexer in MonolithIndex (also v0.14.10 [Unreleased] from PR #18) walks all project MetaSounds at reindex time.
 
 For the full action list with parameter schemas, call `monolith_discover("audio")` or check `Docs/API_REFERENCE.md`.
 
