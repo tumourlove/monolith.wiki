@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero dependencies.**
 
-Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1286 actions across 16 in-tree namespaces, exposed through 20 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1290 actions across 16 in-tree namespaces, exposed through 20 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 ---
 
@@ -105,7 +105,7 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Engine Source Index]] — C++ API lookups, optional project source indexing
 
 ### Reference
-- [[Tool Reference]] — All 16 modules and 1226 actions
+- [[Tool Reference]] — All 16 modules and 1290 actions
 - [[Mesh Module]] — Deep dive into the 242-action mesh and spatial system
 - [[Genre Presets]] — Creating preset packs for any genre (horror ships by default)
 - [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions

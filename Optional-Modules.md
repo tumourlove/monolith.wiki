@@ -20,7 +20,7 @@ Extend Monolith with new MCP action namespaces for any third-party plugin — wi
 
 ### The Problem
 
-Monolith is a single `.uplugin` with 1286 actions across 19 modules (16 domain modules exposing namespaces + 1 runtime sub-module + 1 integration bridge + 1 source indexer). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
+Monolith is a single `.uplugin` with 1290 actions across 19 modules (16 domain modules exposing namespaces + 1 runtime sub-module + 1 integration bridge + 1 source indexer). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
 
 There is no `bOptional` flag on module descriptors. `ConditionallyLoadedModuleNames` was removed in UE 5.7. `SoftDependencies` on `.uplugin` files never existed. You cannot gracefully degrade at the module level within a single plugin.
 
