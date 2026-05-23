@@ -20,7 +20,7 @@ Extend Monolith with new MCP action namespaces for any third-party plugin — wi
 
 ### The Problem
 
-Monolith is a single `.uplugin` with 1290 actions across 19 modules (16 domain modules exposing namespaces + 1 runtime sub-module + 1 integration bridge + 1 source indexer). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
+Monolith is a single `.uplugin` with 1344 actions across 19 in-tree namespaces (MonolithCore alone exposes the `monolith` meta-namespace plus the `bulk_fill` + `describe` ergonomics framework). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
 
 There is no `bOptional` flag on module descriptors. `ConditionallyLoadedModuleNames` was removed in UE 5.7. `SoftDependencies` on `.uplugin` files never existed. You cannot gracefully degrade at the module level within a single plugin.
 
@@ -718,7 +718,7 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### JSON Conventions
 
 12. **Return JSON objects, not arrays, at the top level.** Monolith actions always return `FMonolithActionResult::Success(TSharedPtr<FJsonObject>)`. Wrap arrays in a named field (e.g., `{"foos": [...], "count": 5}`).
-13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1286 in-tree actions.
+13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1344 in-tree actions.
 14. **Include `count` fields alongside arrays.** Agents use these for quick checks without parsing the full array.
 15. **Return asset paths in `/Game/Path/To/Asset` format** (no `.uasset` extension). This is the UE convention used across all Monolith namespaces.
 
@@ -735,7 +735,7 @@ Sibling plugins shipping today (each in their own repo, not part of the Monolith
 - Marketplace/runtime provider bridges should document their action rosters in their own repos, not in the public Monolith wiki.
 - Additional private sibling bridges may exist in downstream projects, but their namespaces and action rosters are documented in their own repos.
 
-When sibling plugins are loaded the live `monolith_status` reports the union of in-tree + sibling actions. The in-tree spec total of 1286 across 16 namespaces is the ground truth for the Monolith release zip itself.
+When sibling plugins are loaded the live `monolith_status` reports the union of in-tree + sibling actions. The in-tree spec total of 1344 across 19 namespaces is the ground truth for the Monolith release zip itself.
 
 For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry, and registration code, see [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
 
@@ -751,23 +751,25 @@ For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry,
     |    FMonolithToolRegistry (singleton)  <-------+---- Sibling plugins
     |    FMonolithHttpServer                        |     register here too
     |    UMonolithSettings                          |
-    |    monolith_discover (reports all)            |
+    |    monolith_discover / monolith_guide         |
+    |    bulk_fill (2) + describe (3) framework     |
     |-----------------------------------------------+
-    |  MonolithBlueprint  (89 actions)              |
+    |  MonolithBlueprint  (111 actions)             |
     |  MonolithMaterial   (63 actions)              |
-    |  MonolithAnimation  (118 actions)             |
+    |  MonolithAnimation  (125 actions)             |
     |  MonolithNiagara    (109 actions)             |
-    |  MonolithMesh       (240 actions: 195+45)     |
+    |  MonolithMesh       (194 actions, +45 town)   |
     |  MonolithAI         (221 actions, WITH_*)     |
-    |  MonolithEditor     (22 actions)              |
+    |  MonolithEditor     (29 actions)              |
     |  MonolithConfig     (6 actions)               |
     |  MonolithIndex      (7 actions)               |
     |  MonolithSource     (11 actions)              |
-    |  MonolithUI         (96 actions: 42+50+4)     |
+    |  MonolithUI         (138 actions)             |
     |  MonolithGAS        (135 actions, WITH_GBA)   |
     |  MonolithComboGraph (13 actions, WITH_*)      |
     |  MonolithLogicDriver(66 actions, WITH_*)      |
-    |  MonolithAudio      (86 actions, WITH_META*)  |
+    |  MonolithAudio      (98 actions, WITH_META*)  |
+    |  MonolithLevelSequence (8 actions)            |
     |  MonolithAudioRuntime (runtime classes only)  |
     |  MonolithBABridge   (IModularFeatures)        |
     +-----------------------------------------------+

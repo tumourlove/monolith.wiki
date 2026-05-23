@@ -1,12 +1,12 @@
 # Test Status
 
-Last updated: 2026-04-26 (formal test-pass dates inline) | Version: 0.14.7 (Beta)
+Last updated: 2026-05-23 (formal test-pass dates inline) | Version: 0.15.0 (Beta)
 
 Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP** = Stub/unimplemented
 
-**Current baseline: 1286 in-tree actions across 16 namespaces (all active by default; +45 town-gen experimental → 1331 when registered).** Live editors with sibling plugins loaded report higher because `monolith_status` includes in-tree and sibling actions. The per-namespace tables below capture the formal test results from the 2026-04-01 audit pass — most have not been re-tested since, but the underlying action counts are now updated to v0.14.10 reality. CommonUI (50 actions) shipped v0.14.0 (2026-04-19) and was tested M0.5.1 (2026-04-25) with 8 bugs fixed. MonolithGAS: 53/53 PASS (12 bugs fixed). MonolithMesh: action-level testing in progress. MonolithUI: 36/42 PASS for the UMG baseline; CommonUI tested M0.5.1. MonolithAI / LogicDriver / ComboGraph: functional through integration testing, per-action matrices in progress. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets in the test project). v0.14.9 added 4 new actions PIE-smoke-tested at release. v0.14.10 [Unreleased] adds 12 new MetaSound document introspection actions in `audio_query` (PIE-smoke-tested at port time, all 12 happy-path + 11 negative-path tests PASS) plus `FMetaSoundIndexer` deep indexer in MonolithIndex — PR #18 by @alakangas.
+**Current baseline: 1344 in-tree actions across 19 namespaces (all active by default; +45 town-gen experimental → 1389 when registered).** Live editors with sibling plugins loaded report higher because `monolith_status` includes in-tree and sibling actions. The per-namespace tables below capture the formal test results from the 2026-04-01 audit pass — most have not been re-tested since, but the underlying action counts are now updated to v0.15.0 reality. CommonUI (51 actions) shipped v0.14.0 (2026-04-19) and was tested M0.5.1 (2026-04-25) with 8 bugs fixed. MonolithGAS: 53/53 PASS (12 bugs fixed). MonolithMesh: action-level testing in progress. MonolithUI: 36/42 PASS for the UMG baseline; CommonUI tested M0.5.1; 0.15.0 gap-closure actions PIE-smoke-tested at release. MonolithAI / LogicDriver / ComboGraph: functional through integration testing, per-action matrices in progress. 1 Editor action SKIP (`trigger_build`). 2 Animation actions UNTESTED (no AnimComposite assets in the test project). v0.14.9 added 4 new actions PIE-smoke-tested at release. v0.14.10 added 12 MetaSound document introspection actions in `audio_query` (all 12 happy-path + 11 negative-path tests PASS) plus `FMetaSoundIndexer`. v0.15.0 added the `bulk_fill` + `describe` ergonomics framework, the blueprint dataset read/edit pack, UI/Blueprint gap-closure actions, and `monolith_guide` — smoke-tested at release.
 
-> **Note on counts in the per-module tables below.** The action counts in the table headers reflect the v0.14.10 ground truth. The PASS/UNTESTED/SKIP rows are from the 2026-04-01 test pass and may have been superseded by actions added in subsequent versions (Phase J F1/F4/F8/F11/F17/F18/F22 in particular added 5+ actions across `editor`, `gas`, `ai`, and `audio`; v0.14.8 added Editor +2 + LevelSequence module; v0.14.9 added Editor +2 + Animation +1; v0.14.10 [Unreleased] adds Audio +12 MetaSound document introspection).
+> **Note on counts in the per-module tables below.** The action counts in the table headers reflect the v0.15.0 ground truth. The PASS/UNTESTED/SKIP rows are from the 2026-04-01 test pass and may have been superseded by actions added in subsequent versions (Phase J F1/F4/F8/F11/F17/F18/F22 in particular added 5+ actions across `editor`, `gas`, `ai`, and `audio`; v0.14.8 added Editor +2 + LevelSequence module; v0.14.9 added Editor +2 + Animation +1; v0.14.10 added Audio +12 MetaSound document introspection; v0.15.0 added the bulk_fill/describe framework, blueprint dataset pack +20, UI gap-closure +5, describe `action_schema` +1, and `monolith_guide`).
 
 ---
 
@@ -14,14 +14,14 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | 16 namespaces, 1286 in-tree actions. Per-action param schemas included |
-| `discover(namespace)` | **PASS** | All 16 namespaces, correct action counts |
+| `discover` | **PASS** | 19 namespaces, 1344 in-tree actions. Per-action param schemas included |
+| `discover(namespace)` | **PASS** | All 19 namespaces, correct action counts |
 | `status` | **PASS** | Version, port 9316, action count, engine version, project name. Reports sibling-plugin union when loaded |
 | `update(check)` | **PASS** | GitHub Releases query with SHA256 marker verification |
 | `update(install)` | **PASS** | Full end-to-end: download, verify SHA256, stage, swap on exit. Retry loop handles Defender file locks. |
 | `reindex` | **PASS** | Triggers successfully |
 
-## MonolithBlueprint (89 actions)
+## MonolithBlueprint (111 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -249,7 +249,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 | `validate_system` | **PASS** | GPU+Light conflicts, missing materials, bounds warnings |
 | `add_simulation_stage` | **PASS** | Add simulation stage to GPU emitter |
 
-## MonolithEditor (26 actions)
+## MonolithEditor (29 actions)
 
 | Action | Status | Notes |
 |--------|--------|-------|
@@ -370,7 +370,7 @@ Verified functional through integration testing. Per-action test matrix in progr
 | Create | 5 | Functional | Node/edge creation verified |
 | Scaffold | 4 | Functional | Ability scaffolding, auto_layout verified |
 
-## MonolithMesh (239 actions — 194 core + 45 experimental town gen)
+## MonolithMesh (194 core actions, +45 experimental town gen off by default)
 
 Core mesh functionality verified through integration testing. Per-action test matrix in progress.
 
@@ -414,8 +414,8 @@ Core mesh functionality verified through integration testing. Per-action test ma
 | Test | Status | Notes |
 |------|--------|-------|
 | Plugin loads without errors | **PASS** | No LogMonolith errors on startup |
-| MCP server starts on configured port | **PASS** | tools/list returns 20 tools |
-| All 16 namespaces register actions | **PASS** | discover returns all 16 in-tree namespaces |
+| MCP server starts on configured port | **PASS** | tools/list returns 23 tools |
+| All 19 namespaces register actions | **PASS** | discover returns all 19 in-tree namespaces |
 | Project auto-indexes on first launch | **PASS** | Deferred to OnFilesLoaded, indexes 9,560+ assets |
 | Stateless server | **PASS** | No session tracking |
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
@@ -428,7 +428,7 @@ Core mesh functionality verified through integration testing. Per-action test ma
 | MonolithAI module loads | **PASS** | 221 actions registered when WITH_STATETREE + WITH_SMARTOBJECTS |
 | MonolithLogicDriver module loads | **PASS** | 66 actions registered when Logic Driver Pro installed |
 | MonolithComboGraph module loads | **PASS** | 13 actions registered when ComboGraph installed |
-| MonolithUI CommonUI actions register | **PASS** | 50 CommonUI actions (M0.5.1, 2026-04-25) when WITH_COMMONUI=1 |
+| MonolithUI CommonUI actions register | **PASS** | 51 CommonUI actions (M0.5.1, 2026-04-25) when WITH_COMMONUI=1 |
 | Sibling plugin registry sharing | **PASS** | External sibling plugins register into shared FMonolithToolRegistry |
 | monolith_proxy.exe | **PASS** | Stdio proxy keeps session alive across editor restart |
 | monolith_query.exe | **PASS** | All 14 offline actions return correct results |
@@ -437,26 +437,28 @@ Core mesh functionality verified through integration testing. Per-action test ma
 
 ## Summary
 
-| Module | Actions (v0.14.9) | PASS (2026-04-01 audit) | UNTESTED | BUG | SKIP |
+| Module | Actions (v0.15.0) | PASS (2026-04-01 audit) | UNTESTED | BUG | SKIP |
 |--------|-------------------|--------------------------|----------|-----|------|
-| Core | 4 | 4 | 0 | 0 | 0 |
-| Blueprint | 89 | 86 | 3 | 0 | 0 |
+| Core (`monolith` meta) | 5 | 4 | 1 (`guide`) | 0 | 0 |
+| `bulk_fill` framework | 2 | — | — | 0 | 0 |
+| `describe` framework | 3 | — | — | 0 | 0 |
+| Blueprint | 111 | 86 | 25 | 0 | 0 |
 | Material | 63 | 57 | 6 | 0 | 0 |
-| Animation | 119 | 113 | 6 | 0 | 0 |
+| Animation | 125 | 113 | 12 | 0 | 0 |
 | Niagara | 109 | 96 | 13 | 0 | 0 |
-| Mesh | 239 (194 core + 45 town gen experimental) | — | — | 0 | 0 |
+| Mesh | 194 core (+45 town gen experimental) | — | — | 0 | 0 |
 | AI | 221 | — | — | 0 | 0 |
-| Editor | 26 | 18 | 7 | 0 | 1 |
+| Editor | 29 | 18 | 10 | 0 | 1 |
 | Config | 6 | 6 | 0 | 0 | 0 |
 | Project | 7 | 7 | 0 | 0 | 0 |
 | Source | 11 | 11 | 0 | 0 | 0 |
-| UI | 121 | 36 (UMG) + 50 (CommonUI M0.5.1) | 35 | 0 | 0 |
+| UI | 138 | 36 (UMG) + 51 (CommonUI M0.5.1) | 51 | 0 | 0 |
 | GAS | 135 | 53 | — | 0 | 0 |
 | LogicDriver | 66 | — | — | 0 | 0 |
 | ComboGraph | 13 | — | — | 0 | 0 |
 | Audio | 98 | — | — | 0 | 0 |
 | LevelSequence | 8 | — | — | 0 | 0 |
 | BA Bridge | 0 (integration) | — | — | 0 | 0 |
-| **Total** | **1286 in-tree** | **553+ verified** | **40+ pending** | **0** | **1** |
+| **Total** | **1344 in-tree** | **553+ verified** | growing | **0** | **1** |
 
-> **Note:** The 553+ formally verified PASS count is the union of the 2026-04-01 test audit (487) plus the M0.5.1 CommonUI test pass (50) on 2026-04-25 plus the C++ tests landed for the bridge plugins plus the v0.14.9 PIE smoke tests for the 4 new actions plus the v0.14.10 [Unreleased] PIE smoke matrix for the 12 new MetaSound document introspection actions (12 happy-path + 11 negative-path). UNTESTED counts grew because action counts grew between 0.12.0 (the audit baseline) and 0.14.10 — the new actions haven't gone through formal test passes yet. MonolithMesh (239 actions), MonolithAI (221 actions), MonolithLogicDriver (66 actions), MonolithComboGraph (13 actions), MonolithAudio (98 actions — 86 baseline + 12 v0.14.10 [Unreleased] MetaSound document introspection), and MonolithLevelSequence (8 actions) are verified functional through integration testing but per-action test matrices remain in progress. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). MonolithGAS: 53/53 PASS for the original suite; Phase J F4 `ULeviathanVitalsSet` template untested. Town gen (45 actions) is experimental with known geometry issues — disabled by default.
+> **Note:** The 553+ formally verified PASS count is the union of the 2026-04-01 test audit (487) plus the M0.5.1 CommonUI test pass (50) on 2026-04-25 plus the C++ tests landed for the bridge plugins plus the v0.14.9 PIE smoke tests for the 4 new actions plus the v0.14.10 PIE smoke matrix for the 12 MetaSound document introspection actions (12 happy-path + 11 negative-path). UNTESTED counts grew because action counts grew between 0.12.0 (the audit baseline) and 0.15.0 — the new actions haven't gone through formal test passes yet. MonolithMesh (194 core actions), MonolithAI (221 actions), MonolithLogicDriver (66 actions), MonolithComboGraph (13 actions), MonolithAudio (98 actions), and MonolithLevelSequence (8 actions) are verified functional through integration testing but per-action test matrices remain in progress. The v0.15.0 additions — the `bulk_fill`/`describe` ergonomics framework, the blueprint dataset read/edit pack, the UI/Blueprint gap-closure actions, and `monolith_guide` — were smoke-tested at release; full per-action matrices remain in progress. 1 Editor SKIP (`trigger_build` — not tested to avoid build disruption). MonolithGAS: 53/53 PASS for the original suite; Phase J F4 `ULeviathanVitalsSet` template untested. Town gen (45 actions) is experimental with known geometry issues — disabled by default.

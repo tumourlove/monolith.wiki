@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 20 MCP tools instead of 1286 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately.
+Monolith exposes 23 MCP tools instead of 1344 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count: 1286 across 16 namespaces (all active by default; +45 town-gen experimental → 1331 when `bEnableProceduralTownGen=true`).** Distinct handlers: 1282 — the `ui` namespace double-counts 4 GAS attribute-binding aliases. When sibling plugins are loaded, the live `monolith_status` reports a higher total; sibling plugins are documented in their own repos.
+> **In-tree action count: 1344 across 19 namespaces (all active by default; +45 town-gen experimental → 1389 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure. This count EXCLUDES sibling-plugin actions (`MonolithISX`, `MonolithSteamBridge`, `MonolithSubstance`, `MonolithClaudeDesignBridge`) — they ship in their own repos and are not in the public release zip. When sibling plugins are loaded, the live `monolith_status` reports a higher total.
 
 ## Namespace Overview
 
@@ -12,26 +12,29 @@ Monolith exposes 20 MCP tools instead of 1286 individual tools. Call `monolith_d
 | `monolith` | `monolith_status` | — | Server health, version, index status |
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
-| `blueprint` | `blueprint_query` | 89 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation |
+| `monolith` | `monolith_guide` | — | Section-keyed onboarding guide for your AI (onboarding / recipes / decisions / errors / skills_map / gotchas) with a live registry overlay |
+| `blueprint` | `blueprint_query` | 111 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides |
 | `material` | `material_query` | 63 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops |
-| `animation` | `animation_query` | 119 | Sequences, montages, blend spaces, ABP state machines + structural writes, PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout, `copy_bone_pose_between_sequences` (v0.14.9) |
-| `niagara` | `niagara_query` | 109 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, NPC, scalability, auto_layout |
-| `mesh` | `mesh_query` | 239 (194 + 45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design. Town gen 45 actions registered only when `bEnableProceduralTownGen=true` |
+| `animation` | `animation_query` | 125 | Sequences, montages, blend spaces, ABP state machines + structural writes (incl. custom anim-graph nodes), PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout |
+| `niagara` | `niagara_query` | 109 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning |
+| `mesh` | `mesh_query` | 194 (+45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, mesh import (incl. skeletal + animation). Town gen 45 actions registered only when `bEnableProceduralTownGen=true` (not in the public count) |
 | `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
 | `gas` | `gas_query` | 135 | Gameplay Ability System — abilities, effects, attributes (incl. `ULeviathanVitalsSet`), ASC, tags, cues, targeting, input, inspect, scaffold. Conditional on `WITH_GBA` for Blueprint AttributeSets |
 | `logicdriver` | `logicdriver_query` | 66 | Logic Driver Pro state machines — SM CRUD, graph read/write, JSON spec, scaffolding, components. Conditional on `WITH_LOGICDRIVER` |
 | `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding. Conditional on `WITH_COMBOGRAPH` |
-| `audio` | `audio_query` | 98 | Sound asset CRUD, Sound Cue + MetaSound graph building (Builder API write-side), MetaSound document introspection (read-side, v0.14.10 [Unreleased] +12 from PR #18 by @alakangas), batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
-| `ui` | `ui_query` | 121 (66 + 51 + 4) | UMG widget CRUD + Animation v1+v2 + EffectSurface + Spec Builder + Type Registry + hoisted Design Import (66 baseline) + CommonUI activatable widgets/styles/input + Style Service diagnostic (51, conditional on `WITH_COMMONUI`) + 4 GAS attribute-binding aliases |
-| `editor` | `editor_query` | 26 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork) |
+| `audio` | `audio_query` | 98 | Sound asset CRUD, Sound Cue + MetaSound graph building (Builder API write-side), MetaSound document introspection (read-side, v0.14.10 +12 from PR #18 by @alakangas), batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
+| `ui` | `ui_query` | 138 | UMG widget CRUD + Animation v1+v2 + EffectSurface + Spec Builder + Type Registry + hoisted Design Import + CommonUI activatable widgets/styles/input (51, conditional on `WITH_COMMONUI`) + headline scaffolders + navigation/conversion gap-closure + 4 GAS attribute-binding aliases |
+| `editor` | `editor_query` | 29 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork) |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
 | `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
 | `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17) |
 | `level_sequence` | `level_sequence_query` | 8 | Cinematic / sequencer asset authoring — create sequences, manage tracks/shots/bindings (incl. UE 5.7 custom-binding awareness), dedicated SQLite indexer (v0.14.8 PR #45 by @yashabogdanoff) |
+| `bulk_fill` | `bulk_fill_query` | 2 | Reflection-walker bulk property fill across 12 per-namespace adapters — `apply` (dry-run-able tree write), `list_namespaces` |
+| `describe` | `describe_query` | 3 | Read-only schema introspection for the same 12 adapters — `schema`, `list_targets`, `action_schema` (any registered action's full param schema) |
 
 ---
 
-## MonolithCore (4 actions)
+## MonolithCore (monolith meta 5 + bulk_fill 2 + describe 3 actions)
 
 | Action | Description |
 |--------|-------------|
@@ -40,8 +43,21 @@ Monolith exposes 20 MCP tools instead of 1286 individual tools. Call `monolith_d
 | `status` | Server health, version, action count, engine info |
 | `update(check/install)` | Check for or install updates from GitHub Releases |
 | `reindex` | Trigger full project re-index |
+| `guide` | Section-keyed onboarding guide for your AI — `guide(section=...)` to pull one of `onboarding` / `recipes` / `decisions` / `errors` / `skills_map` / `gotchas`. Hand-authored markdown + a live registry overlay so counts match the running build (new in 0.15.0) |
 
-## MonolithBlueprint (89 actions)
+### Bulk-fill + describe ergonomics framework (new in 0.15.0)
+
+Two framework namespaces also live in MonolithCore. They route through a reflection walker to 12 per-namespace adapters (blueprint, gas, ui, ai, niagara, material, audio, mesh, animation, logicdriver, combograph, and the ISX sibling), so your AI can populate or inspect deeply-nested property trees with one mental model.
+
+| Action | Description |
+|--------|-------------|
+| `bulk_fill_query("apply")` | Write a nested property tree to a target. `dry_run:true` returns a per-field report (field writes, silent drops, clamps, errors) before persisting; `strict` controls drop-vs-error behaviour |
+| `bulk_fill_query("list_namespaces")` | List the registered bulk-fill adapter namespaces |
+| `describe_query("schema")` | Return the recursive schema descriptor for a target (type names, ImportText sample forms, ranges, enum values, conditional discriminators) |
+| `describe_query("list_targets")` | List the describe-able targets for a namespace |
+| `describe_query("action_schema")` | Return any registered action's full param schema by `target_namespace` + `action` — names, types, required, defaults, aliases, descriptions |
+
+## MonolithBlueprint (111 actions)
 
 Complete Blueprint lifecycle management. Create Blueprints from any parent class, then build them out entirely through MCP — add variables (including replicated with RepNotify), components with hierarchy, functions with full signatures, macros, event dispatchers. Wire up node graphs with typed pins, set defaults, connect execution flow. Bulk operations let you add dozens of nodes and wire them in a single call. Sugiyama auto-layout cleans up messy graphs. Interface scaffolding auto-generates stub event nodes for unimplemented interfaces. CDO property reading gives reflection-level access to any UPROPERTY default. Validation catches unused variables, disconnected nodes, duplicate events, and unimplemented interfaces without triggering a full compile.
 
@@ -231,7 +247,7 @@ Full material authoring pipeline. Create materials, material instances, and mate
 | `batch_set_material_property` | Set a property on multiple materials in one call |
 | `batch_recompile` | Recompile multiple materials in one call |
 
-## MonolithAnimation (118 actions)
+## MonolithAnimation (125 actions)
 
 The most comprehensive animation tooling available through any MCP server. Covers the entire UE animation pipeline — from raw sequences and bone-level key editing through montages, blend spaces, and composites, all the way up to Animation Blueprint state machines with structural writes. PoseSearch integration for motion matching workflows. IK Rig and Retargeter configuration. Control Rig hierarchy manipulation with structural writes. Skeleton management with socket CRUD, virtual bones, and curve editing. Notify systems with track management and duration control. This isn't read-only inspection — you can add states to ABP state machines, wire transitions, set transition rule expressions, add and connect anim graph nodes, and set state animations programmatically. 5 ABP write actions + 3 ControlRig write actions + 1 layout action ride alongside the 96 baseline + 13 PoseSearch entries.
 
@@ -481,7 +497,7 @@ A few things will burn you if you're not expecting them:
 
 All Niagara actions that take `emitter_name` also accept a numeric string index (e.g. `"0"`, `"1"`) as a fallback when no emitter matches the name exactly. Useful for inspecting emitters with auto-generated or non-obvious names.
 
-## MonolithEditor (24 actions)
+## MonolithEditor (29 actions)
 
 Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side. [Unreleased] adds `list_automation_tests` + `run_automation_tests` for in-editor automation regression runs (PR by @MaxenceEpitech).
 
@@ -542,19 +558,21 @@ Deep project search powered by SQLite FTS5. The plugin automatically indexes eve
 | `trigger_reindex` | Re-run the engine source indexer |
 | `trigger_project_reindex` | Incremental re-index of project C++ source (runs `index_project.py` pipeline) |
 
-## MonolithUI (121 actions: 66 always-on + 51 CommonUI + 4 GAS aliases)
+## MonolithUI (138 actions)
 
-66 always-on actions cover the full widget Blueprint lifecycle plus the Phase A–L architecture expansion (2026-04-26): widget tree CRUD, templates, styling, Animation v1 (deprecated) + v2 (hoisted Bezier/spring/event tracks), settings/save scaffolding, accessibility, EffectSurface widget + 10 sub-bag setters, Spec Builder + Schema + Serializer (`build_ui_from_spec`/`dump_ui_spec_schema`/`dump_ui_spec`), Type Registry diagnostic, and hoisted Design Import verbs (5). Templates are the headline feature: call one action and get a fully wired-up HUD, main menu, settings screen, dialog box, loading screen, inventory grid, save/load menu, or toast notification system. EffectSurface action handlers return `-32010 ErrOptionalDepUnavailable` when the optional EffectSurface provider is absent (decoupled 2026-04-27). Built-in accessibility audit checks your UI against common accessibility standards.
+The always-on actions cover the full widget Blueprint lifecycle plus the Phase A–L architecture expansion (2026-04-26): widget tree CRUD, templates, styling, Animation v1 (deprecated) + v2 (hoisted Bezier/spring/event tracks), settings/save scaffolding, accessibility, EffectSurface widget + 10 sub-bag setters, Spec Builder + Schema + Serializer (`build_ui_from_spec`/`dump_ui_spec_schema`/`dump_ui_spec`), Type Registry diagnostic, and hoisted Design Import verbs (5). Templates are the headline feature: call one action and get a fully wired-up HUD, main menu, settings screen, dialog box, loading screen, inventory grid, save/load menu, or toast notification system. EffectSurface action handlers return `-32010 ErrOptionalDepUnavailable` when the optional EffectSurface provider is absent (decoupled 2026-04-27). Built-in accessibility audit checks your UI against common accessibility standards.
 
 51 CommonUI actions (conditional on `WITH_COMMONUI`, shipped v0.14.0 across 9 categories + 1 Style Service diagnostic `dump_style_cache_stats`) cover activatable widgets, button styles, input routing, hardware visibility, and the class-as-data pattern for style creators. The default button class is auto-created at `/Game/Monolith/CommonUI/MonolithDefaultCommonButton`.
+
+0.15.0 closed a big chunk of the MCP gap here. Close-the-loop primitives: `rename_widget`, `add_widget_variable`, `audit_focus_chain`, `apply_token_binding`, `list_widget_property_enums`, `convert_textblock_to_common`, `set_action_bar_button_class`, `dump_blueprint_compile_log`. Headline scaffolders: `scaffold_main_menu`, `scaffold_settings_panel_with_tabs`, `scaffold_pause_menu`, `build_menu_from_spec`. Navigation + conversion gap-closure: `set_widget_navigation_bulk`, `dump_widget_navigation`, `convert_border_to_common`, `reparent_widget_root`, `set_widget_is_variable`. The CommonUI-surface conversions are `#if WITH_COMMONUI`-gated. `compile_widget` now surfaces `errors[]` / `warnings[]` arrays instead of a bare boolean, and `set_widget_property` accepts `value` as an alias for `property_value`.
 
 4 GAS attribute-binding actions (`bind_widget_to_attribute`, `unbind_widget_attribute`, `list_attribute_bindings`, `clear_widget_attribute_bindings`) are aliased into the `ui` namespace so widget work doesn't need to namespace-hop into `gas`. They dispatch to the same handlers as their canonical `gas::` versions.
 
 For the full action list with parameter schemas, call `monolith_discover("ui")` or check `Docs/API_REFERENCE.md`.
 
-## MonolithMesh (239 actions — 194 core + 45 experimental town gen)
+## MonolithMesh (194 core actions, +45 experimental town gen off by default)
 
-The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline, advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. Plus 45 procedural town generation actions (work-in-progress, disabled by default via `bEnableProceduralTownGen` — unless you're willing to dig in and help improve it, best left alone for now). For a narrative walkthrough, see [[Mesh Module]].
+The largest module in Monolith. 22 capability tiers covering mesh inspection, scene manipulation, spatial queries, level blockout, GeometryScript mesh editing, horror spatial analysis, accessibility validation, lighting analysis, audio/acoustics, performance budgeting, decal/detail placement, level design, tech art pipeline (mesh import now supports optional skeletal-mesh + animation import via `import_mesh` — PR #58 by @4698to), advanced level design, context-aware prop placement, procedural geometry, genre presets, encounter design, and quality/polish. Plus 45 procedural town generation actions (work-in-progress, disabled by default via `bEnableProceduralTownGen`, not in the public count — unless you're willing to dig in and help improve it, best left alone for now). For a narrative walkthrough, see [[Mesh Module]].
 
 ### Mesh Inspection (12)
 
@@ -1159,7 +1177,7 @@ For the full action list with parameter schemas, call `monolith_discover("combog
 
 ## MonolithAudio (98 actions)
 
-Editor-time audio asset authoring. 82 baseline audio-namespace actions plus 4 perception-binding actions (`bind_sound_to_perception`, `unbind_sound_from_perception`, `get_sound_perception_binding`, `list_perception_bound_sounds`) that bridge audio assets into AI perception sound stimuli plus 12 v0.14.10 [Unreleased] MetaSound document introspection actions (PR #18 by @alakangas — read-side complement to the existing 25 Builder API write-side actions). Covers the 5 configurable audio asset types (SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix), read-only SoundWave inspection, Sound Cue node graph construction, and MetaSound Builder API integration plus document-walk inspection. Phase J F11 hardened the audio asset validator. Phase J F18 added `create_test_wave` for generating sine-wave SoundWaves on demand. MetaSound features conditional on `#if WITH_METASOUND` — when MetaSound is absent, MetaSound actions are inert but Sound Cue, CRUD, batch, perception-binding, and query actions all function normally. Companion `FMetaSoundIndexer` deep indexer in MonolithIndex (also v0.14.10 [Unreleased] from PR #18) walks all project MetaSounds at reindex time.
+Editor-time audio asset authoring. 82 baseline audio-namespace actions plus 4 perception-binding actions (`bind_sound_to_perception`, `unbind_sound_from_perception`, `get_sound_perception_binding`, `list_perception_bound_sounds`) that bridge audio assets into AI perception sound stimuli plus 12 v0.14.10 MetaSound document introspection actions (PR #18 by @alakangas — read-side complement to the existing 25 Builder API write-side actions). Covers the 5 configurable audio asset types (SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix), read-only SoundWave inspection, Sound Cue node graph construction, and MetaSound Builder API integration plus document-walk inspection. Phase J F11 hardened the audio asset validator. Phase J F18 added `create_test_wave` for generating sine-wave SoundWaves on demand. MetaSound features conditional on `#if WITH_METASOUND` — when MetaSound is absent, MetaSound actions are inert but Sound Cue, CRUD, batch, perception-binding, and query actions all function normally. Companion `FMetaSoundIndexer` deep indexer in MonolithIndex (also v0.14.10 from PR #18) walks all project MetaSounds at reindex time.
 
 For the full action list with parameter schemas, call `monolith_discover("audio")` or check `Docs/API_REFERENCE.md`.
 
