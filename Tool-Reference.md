@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 23 MCP tools instead of 1344 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes 23 MCP tools instead of 1348 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count: 1344 across 19 namespaces (all active by default; +45 town-gen experimental → 1389 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure. This count EXCLUDES sibling-plugin actions (`MonolithISX`, `MonolithSteamBridge`, `MonolithSubstance`, `MonolithClaudeDesignBridge`) — they ship in their own repos and are not in the public release zip. When sibling plugins are loaded, the live `monolith_status` reports a higher total.
+> **In-tree action count: 1348 across 19 namespaces (all active by default; +45 town-gen experimental → 1393 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure. This count EXCLUDES sibling-plugin actions (`MonolithISX`, `MonolithSteamBridge`, `MonolithSubstance`, `MonolithClaudeDesignBridge`) — they ship in their own repos and are not in the public release zip. When sibling plugins are loaded, the live `monolith_status` reports a higher total.
 
 ## Namespace Overview
 
@@ -24,7 +24,7 @@ Monolith exposes 23 MCP tools instead of 1344 individual tools. Call `monolith_d
 | `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding. Conditional on `WITH_COMBOGRAPH` |
 | `audio` | `audio_query` | 98 | Sound asset CRUD, Sound Cue + MetaSound graph building (Builder API write-side), MetaSound document introspection (read-side, v0.14.10 +12 from PR #18 by @alakangas), batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
 | `ui` | `ui_query` | 138 | UMG widget CRUD + Animation v1+v2 + EffectSurface + Spec Builder + Type Registry + hoisted Design Import + CommonUI activatable widgets/styles/input (51, conditional on `WITH_COMMONUI`) + headline scaffolders + navigation/conversion gap-closure + 4 GAS attribute-binding aliases |
-| `editor` | `editor_query` | 29 | Build/compile triggers, log ring buffer, crash context, scene capture, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork) |
+| `editor` | `editor_query` | 33 | Build/compile triggers, log ring buffer, crash context, scene capture (incl. v0.16.0 `static_mesh` / `skeletal_mesh` / `widget` asset types), material-grid + debug-overlay capture, PBR + texture-channel inspection, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork) |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
 | `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
 | `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17) |
@@ -497,9 +497,9 @@ A few things will burn you if you're not expecting them:
 
 All Niagara actions that take `emitter_name` also accept a numeric string index (e.g. `"0"`, `"1"`) as a fallback when no emitter matches the name exactly. Useful for inspecting emitters with auto-generated or non-obvious names.
 
-## MonolithEditor (29 actions)
+## MonolithEditor (33 actions)
 
-Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side. [Unreleased] adds `list_automation_tests` + `run_automation_tests` for in-editor automation regression runs (PR by @MaxenceEpitech).
+Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side. v0.14.8 added `list_automation_tests` + `run_automation_tests` for in-editor automation regression runs (PR #48 by @MaxenceEpitech). v0.14.9 added `run_python` + `load_level` (Issue #50, ported from @JCSopko's fork). v0.14.10 added PIE control (PR #54 by @MaxenceEpitech). **v0.16.0 added 4 new preview/inspection actions** plus 3 new `capture_scene_preview` asset types.
 
 | Action | Description |
 |--------|-------------|
@@ -511,10 +511,21 @@ Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly 
 | `get_log_categories` / `get_log_stats` | Log metadata |
 | `get_compile_output` | Structured compile report |
 | `get_crash_context` | Recent errors and crash info |
+| `capture_scene_preview` | Render an asset offscreen via `FAdvancedPreviewScene` + `USceneCaptureComponent2D`. **v0.16.0 widening:** `asset_type` enum now accepts `material` (existing), `niagara` (existing), `static_mesh`, `skeletal_mesh` (with optional `animation_path` + `seek_time` for posed-frame capture), and `widget` (UMG via `FWidgetRenderer` with `scale` DPI multiplier) |
+| `capture_sequence_frames` | Multi-frame temporal capture at specified timestamps |
+| `capture_system_gif` | Capture a Niagara system as a sequence of PNG frames with optional GIF encoding |
+| `capture_material_grid` (**v0.16.0**) | Render N material instances side-by-side under shared lighting; auto-grid via `ceil(sqrt(N))` with optional `columns` override |
+| `capture_with_overlay` (**v0.16.0**) | Capture a static mesh under one of 5 engine debug show-flag modes: `wireframe`, `normals`, `uv_density`, `lightmap_density`, `shader_complexity` |
+| `inspect_material_pbr` (**v0.16.0**) | Classify a material's texture parameters by PBR slot (basecolor/normal/roughness/metallic) and detect ORM / ARM / MRA channel-packing conventions. Pure reflection, no rendering |
+| `inspect_texture_channels` (**v0.16.0**) | Per-channel R/G/B/A min/max/mean statistics on `UTexture2D` source mip 0. Optional `emit_splits=true` writes 4 grayscale-replicated PNGs |
+| `import_texture` / `stitch_flipbook` / `delete_assets` | Texture pipeline |
+| `get_viewport_info` | Active viewport camera location, rotation, FOV, resolution |
 | `create_empty_map` | Create a blank UWorld at a path (Phase J F8) |
 | `get_module_status` | Query loaded/loading/unloaded state of any UE module (Phase J F8) |
-| `list_automation_tests` | Enumerate UE automation tests by full-path prefix ([Unreleased]) |
-| `run_automation_tests` | Run UE automation tests by full-path prefix; returns pass/fail summary + per-test results ([Unreleased]) |
+| `list_automation_tests` / `run_automation_tests` | Enumerate + run UE automation tests by full-path prefix (v0.14.8 PR #48 by @MaxenceEpitech) |
+| `run_python` | Execute Python via `IPythonScriptPlugin::ExecPythonCommandEx` (v0.14.9 Issue #50) |
+| `load_level` | Wraps `ULevelEditorSubsystem::LoadLevel(AssetPath)` (v0.14.9 Issue #50) |
+| `start_pie` / `stop_pie` / `run_console_command` | PIE session control (v0.14.10 PR #54 by @MaxenceEpitech) |
 
 ## MonolithConfig (6 actions)
 

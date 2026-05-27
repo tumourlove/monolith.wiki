@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero dependencies.**
 
-Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1344 actions across 19 in-tree namespaces, exposed through 23 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1348 actions across 19 in-tree namespaces, exposed through 23 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 ---
 
@@ -40,8 +40,8 @@ Procedural geometry generates parametric furniture (15 types from chairs to bath
 
 For the full breakdown, see [[Mesh Module]] and [[Tool Reference]].
 
-### Editor Tools (29 actions)
-Trigger UBT builds and Live Coding compiles. Read build errors, compile output, and crash context. 10,000-entry log ring buffer with full-text search, category filtering, and verbosity control. Scene capture to disk. Texture import. Flipbook stitching from sprite sheets. Viewport info queries. Blank-map factory and module status queries (Phase J F8). Automation framework integration — list and run UE automation tests in-process (`list_automation_tests`, `run_automation_tests` — v0.14.8). Python escape-hatch (`run_python` — three execution modes via `IPythonScriptPlugin::ExecPythonCommandEx`) and persistent-level swap (`load_level` — single-arg map swap via `ULevelEditorSubsystem::LoadLevel`) for integration tests / automation flows (v0.14.9).
+### Editor Tools (33 actions)
+Trigger UBT builds and Live Coding compiles. Read build errors, compile output, and crash context. 10,000-entry log ring buffer with full-text search, category filtering, and verbosity control. Scene capture to disk. Texture import. Flipbook stitching from sprite sheets. Viewport info queries. Blank-map factory and module status queries (Phase J F8). Automation framework integration — list and run UE automation tests in-process (`list_automation_tests`, `run_automation_tests` — v0.14.8). Python escape-hatch (`run_python` — three execution modes via `IPythonScriptPlugin::ExecPythonCommandEx`) and persistent-level swap (`load_level` — single-arg map swap via `ULevelEditorSubsystem::LoadLevel`) for integration tests / automation flows (v0.14.9). **New in 0.16.0**: `capture_material_grid` (N material instances side-by-side), `capture_with_overlay` (5 engine debug-view modes — wireframe, normals, UV density, lightmap density, shader complexity), `inspect_material_pbr` (PBR parameter classification + ORM/ARM/MRA channel-packing detection — pure reflection, no rendering), `inspect_texture_channels` (per-channel R/G/B/A min/max/mean statistics + optional per-channel split PNGs). Plus `capture_scene_preview` is extended with new `asset_type` values: `static_mesh`, `skeletal_mesh` (with optional posed-frame capture via `animation_path` + `seek_time`), and `widget` (UMG via `FWidgetRenderer`).
 
 ### Config / INI (6 actions)
 Full config resolution — resolve any setting to its effective value, get a multi-layer breakdown showing which INI file wins, diff against engine defaults, search across all config files. Useful for debugging why a setting isn't taking effect when you've got 5 layers of INI overrides fighting each other.
@@ -80,7 +80,7 @@ Also new in 0.15.0. `monolith_guide()` serves a section-keyed editorial guide *f
 
 ## Architecture
 
-Monolith uses a **namespace dispatch pattern**. Instead of registering 1344 individual MCP tools (which would overwhelm any AI client's context window), it exposes 23 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith uses a **namespace dispatch pattern**. Instead of registering 1348 individual MCP tools (which would overwhelm any AI client's context window), it exposes 23 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing. New AI clients can also call `monolith_guide()` to self-onboard.
 
 The plugin runs as an HTTP server inside the Unreal Editor (default port 9316). No sidecar process, no bridge, no relay. The MCP connection is direct — your AI client talks to the editor.
 
@@ -111,7 +111,7 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Engine Source Index]] — C++ API lookups, optional project source indexing
 
 ### Reference
-- [[Tool Reference]] — All 19 in-tree namespaces and 1344 actions
+- [[Tool Reference]] — All 19 in-tree namespaces and 1348 actions
 - [[Mesh Module]] — Deep dive into the 194-action mesh and spatial system
 - [[Genre Presets]] — Creating preset packs for any genre (horror ships by default)
 - [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions
