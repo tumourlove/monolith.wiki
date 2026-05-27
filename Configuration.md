@@ -19,7 +19,7 @@ Plugin settings are at **Editor Preferences > Plugins > Monolith**.
 
 ## Module Toggles
 
-Each of the 16 domain modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith_discover()`.
+Each of the 19 domain modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith_discover()`.
 
 Optional modules (GAS, Logic Driver, ComboGraph, Blueprint Assist bridge, CommonUI features in MonolithUI, MetaSound features in MonolithAudio) are automatically disabled if their required third-party plugins aren't installed — no manual toggle needed. Detection happens at build time via `Build.cs` 3-location probes; the corresponding `WITH_*` macro gates the action registration.
 
