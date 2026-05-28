@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 23 MCP tools instead of 1348 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes 23 MCP tools instead of 1358 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count: 1348 across 19 namespaces (all active by default; +45 town-gen experimental → 1393 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure. This count EXCLUDES sibling-plugin actions (`MonolithISX`, `MonolithSteamBridge`, `MonolithSubstance`, `MonolithClaudeDesignBridge`) — they ship in their own repos and are not in the public release zip. When sibling plugins are loaded, the live `monolith_status` reports a higher total.
+> **In-tree action count: 1358 across 19 namespaces (all active by default; +45 town-gen experimental → 1403 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure. This count EXCLUDES sibling-plugin actions (`MonolithISX`, `MonolithSteamBridge`, `MonolithSubstance`, `MonolithClaudeDesignBridge`) — they ship in their own repos and are not in the public release zip. When sibling plugins are loaded, the live `monolith_status` reports a higher total.
 
 ## Namespace Overview
 
@@ -16,7 +16,7 @@ Monolith exposes 23 MCP tools instead of 1348 individual tools. Call `monolith_d
 | `blueprint` | `blueprint_query` | 111 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides |
 | `material` | `material_query` | 63 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops |
 | `animation` | `animation_query` | 125 | Sequences, montages, blend spaces, ABP state machines + structural writes (incl. custom anim-graph nodes), PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout |
-| `niagara` | `niagara_query` | 109 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning |
+| `niagara` | `niagara_query` | 119 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning, temporal-control composite writers + read aggregators, stateless-emitter factory |
 | `mesh` | `mesh_query` | 194 (+45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, mesh import (incl. skeletal + animation). Town gen 45 actions registered only when `bEnableProceduralTownGen=true` (not in the public count) |
 | `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
 | `gas` | `gas_query` | 135 | Gameplay Ability System — abilities, effects, attributes (incl. `ULeviathanVitalsSet`), ASC, tags, cues, targeting, input, inspect, scaffold. Conditional on `WITH_GBA` for Blueprint AttributeSets |
@@ -318,7 +318,7 @@ Read and modify Control Rig Blueprints. Inspect the full hierarchy — bones, co
 | `get_control_rig_variables` | Variables on a Control Rig Blueprint |
 | `add_control_rig_element` | Add a bone, control, or null to a Control Rig hierarchy |
 
-## MonolithNiagara (109 actions)
+## MonolithNiagara (119 actions)
 
 Deep Niagara control — from system creation to individual module input configuration. Build complete particle systems from declarative JSON specs, or work incrementally through the module stack. Dynamic inputs get full lifecycle support: search available scripts, attach them to module inputs, configure their sub-inputs, read the tree, remove them. Event handler and simulation stage CRUD for advanced GPU particle workflows. Create custom Niagara modules and functions directly from HLSL source — define typed inputs/outputs, write the shader body, and it produces a proper `.niagaraFunction` asset that appears in the module stack with overridable pins. Renderer management with mesh, ribbon, and SubUV presets. Data interface configuration supports JSON arrays and structs. Export any system as a complete JSON spec for diffing, templating, or version control. System validation catches common issues like GPU+Light renderer conflicts. NPC particle system support with 5 dedicated actions. Override-preserving module reorder.
 
