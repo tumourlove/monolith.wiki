@@ -55,7 +55,7 @@ Plugins/Monolith/Binaries/monolith_query.exe source get_class_hierarchy ACharact
 Plugins/Monolith/Binaries/monolith_query.exe project search damage --limit=10
 ```
 
-This replaces the deprecated `monolith_offline.py` script and the removed `MonolithQueryCommandlet`. The exe auto-detects database paths relative to its own location.
+`monolith_offline.py` (`Scripts/monolith_offline.py`) is a maintained stdlib-only dev fallback for the exe, kept byte-identical to it. Both offline tools serve the full Reflection-Intelligence surface (cppreflect, network, decision, risk) byte-identical to the live MCP server. The exe auto-detects database paths relative to its own location.
 
 ## Usage Tips
 
