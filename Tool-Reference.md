@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 28 MCP tools instead of 1385 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes 29 MCP tools instead of 1386 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count: 1385 across 24 namespaces (all active by default; +45 town-gen experimental → 1430 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure (distinct handlers = 1381). When extension plugins are loaded outside the release zip, the live `monolith_status` reports a higher total — those advisory totals do not affect the public release headline.
+> **In-tree action count: 1386 across 25 namespaces (all active by default; +45 town-gen experimental → 1431 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure (distinct handlers = 1382). When extension plugins are loaded outside the release zip, the live `monolith_status` reports a higher total — those advisory totals do not affect the public release headline.
 
 ## Namespace Overview
 
@@ -34,8 +34,9 @@ Monolith exposes 28 MCP tools instead of 1385 individual tools. Call `monolith_d
 | `decision` | `decision_query` | 5 | **New v0.17.0.** Architectural decision-record harvest from markdown sources (specs, plans, CHANGELOG, `.claude/rules/`). Three heuristic tiers (YAML frontmatter 0.90, ADR headers 0.85, header + rationale paragraph 0.65). Deterministic — zero LLM calls. |
 | `risk` | `risk_query` | 5 | **New v0.17.0.** Repo-level risk signals — per-file churn, co-change pairs, blended hotspot scores (`0.6 * churn + 0.4 * loc`), release-window thresholds, conditional gates (`#if WITH_*` macros + `bHas*` probes + `MONOLITH_RELEASE_BUILD` bypasses). Mines git via `FPlatformProcess::CreateProc`. |
 | `cppreflect` | `cppreflect_query` | 6 | **New v0.17.0.** UE 5.7 reflection-edge queries from UHT artefacts (`Intermediate/Build/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. UCLASSes, UPROPERTYs, UFUNCTIONs, UINTERFACEs, interface impls, plus `cpp_asset_edges` mapping assets → C++ classes, plus specifier discovery. No tree-sitter dep. |
-| `network` | `network_query` | 4 | **New v0.17.0.** UE 5.7 replication inspection — replicated classes, RPC functions by name-prefix convention, OnRep handlers paired with their properties, audit for unbalanced `ReplicatedUsing=OnRep_X` declarations whose handler doesn't exist. |
+| `network` | `network_query` | 4 | **New v0.17.0.** UE 5.7 replication inspection — replicated classes (captures bare `UPROPERTY(Replicated)` via `CPF_Net` as of [Unreleased], verified E2E), RPC functions by specifier ([Unreleased] — currently empty, project-game-module-only scan scope), OnRep handlers paired with their properties, audit for unbalanced `ReplicatedUsing=OnRep_X` declarations whose handler doesn't exist. |
 | `pipeline` | `pipeline_query` | 2 | **New v0.17.0.** Read-only composer actions — `pr_review` (per-changed-file risk + decision + module-dep audit + CDO drift), `release_readiness` (status + stale decisions + release-window hotspots + sentinel + CHANGELOG audit). Both fan out other read-only actions serially. |
+| `reflect` | `reflect_query` | 1 | **New [Unreleased].** Index maintenance — `rebuild_reflection_index` (no params), a project-only force-rebuild of the RI reflection tables (`reflect_uclasses` / `reflect_uproperties` / `reflect_ufunctions` / `reflect_uinterfaces` / `reflect_uinterface_impls` / `cpp_asset_edges` + `reflect_replicated_properties`). WRITE/maintenance, idempotent, non-destructive. Exists because after an indexer code change there's no other clean repopulation trigger. |
 
 ---
 
@@ -1365,19 +1366,19 @@ For the full action list with parameter schemas, call `monolith_discover("audio"
 
 ## MonolithReflectionIntel — `network` (4 actions)
 
-**New in v0.17.0 (Phase 4a).** UE 5.7 replication inspection driven by a second UHT-artefact regex sweep (independent of Phase 3a's reader) focused on per-property `MetaData` blocks carrying `ReplicatedUsing` tags, cross-joined with Phase 3a's `reflect_ufunctions`. Writes into one new SQLite table: `reflect_replicated_properties`. All four actions are read-only + idempotent; all four cursor-paginated.
+**New in v0.17.0 (Phase 4a).** UE 5.7 replication inspection driven by a second UHT-artefact regex sweep (independent of Phase 3a's reader) over per-property `MetaData` blocks plus the `CPF_Net` property-flag emission, cross-joined with Phase 3a's `reflect_ufunctions`. Writes into one new SQLite table: `reflect_replicated_properties`. All four actions are read-only + idempotent; all four cursor-paginated.
 
 | Action | Description |
 |--------|-------------|
-| `list_replicated_classes` | UCLASSes carrying at least one `ReplicatedUsing` property. Sortable by replicated-property count. Cursor-paginated. |
-| `list_rpc_functions` | Filter `reflect_ufunctions` by `Server_*` / `Client_*` / `Multicast_*` / `NetMulticast_*` name-prefix convention. Cursor-paginated. |
+| `list_replicated_classes` | UCLASSes carrying at least one replicated property. As of the [Unreleased] network-completeness workstream, captures bare `UPROPERTY(Replicated)` + `DOREPLIFETIME` (via `CPF_Net`) in addition to `ReplicatedUsing` — verified E2E (returned `ALeviathanCharacterBase` + `ULeviathanVitalsSet`). Sortable by replicated-property count. Cursor-paginated. |
+| `list_rpc_functions` | Filter `reflect_ufunctions` by replication specifier (`reflect_ufunctions.specifiers` from `EFunctionFlags`) as of [Unreleased]. **Currently returns EMPTY** — the scan scope is the project game module only, and this project's RPCs live in project plugins outside that scope (known scan-scope limitation, not a working RPC listing). Cursor-paginated. |
 | `list_onrep_handlers` | Every `OnRep_*` UFUNCTION paired with the property it covers via `reflect_replicated_properties.rep_notify_func` join. Cursor-paginated. |
 | `audit_unbalanced_onreps` | Catches typo + rename drift — `ReplicatedUsing=OnRep_X` declarations whose `OnRep_X` function does not exist. Cursor-paginated. |
 
-**Phase 4a known limitations** (documented in `Docs/specs/SPEC_MonolithReflectionIntel.md` §6.5):
-- Bare `UPROPERTY(Replicated)` without `ReplicatedUsing` not detected — signal lives in UHT's `PropPointers[]` block which Phase 4a's metadata-block sweep does not parse. Deferred to Phase 4b.
-- Multi-condition replication (`COND_OwnerOnly`, `COND_SkipOwner`, etc.) not surfaced — `rep_kind` only carries `'rep_notify'` in Phase 4a.
-- RPC kind derived from name-prefix convention only — the canonical signal lives in `reflect_ufunctions.function_flags` (`FUNC_NetServer` / `FUNC_NetClient` / `FUNC_NetMulticast`). Callers needing flag-level fidelity should query `cppreflect_query("list_ufunctions")` directly.
+**Known status notes** (documented in `Docs/specs/SPEC_MonolithReflectionIntel.md` §6.5):
+- Bare `UPROPERTY(Replicated)` capture **WORKS** as of the [Unreleased] network-completeness workstream — `list_replicated_classes` picks it up via `CPF_Net`, verified E2E. (Was a Phase 4b WISHLIST item; now landed.)
+- `list_rpc_functions` **currently returns EMPTY** — detection is now specifier-based (`EFunctionFlags`), but the indexer scan scope is the project game module only and this project's RPCs live in project plugins outside that scope. Widening the scan to project plugins is the follow-up. `reflect_query("rebuild_reflection_index")` rebuilds over the same scope and does not change this.
+- Multi-condition replication (`COND_OwnerOnly`, `COND_SkipOwner`, etc.) not surfaced — `rep_kind` carries `'rep_notify'` (and post-workstream `'bare_replicated'` for `CPF_Net`-only properties).
 
 ---
 
@@ -1389,6 +1390,16 @@ For the full action list with parameter schemas, call `monolith_discover("audio"
 |--------|-------------|
 | `pr_review` | Changed-files PR review composer. For each path in `changed_files[]`, calls `risk_query("get_hotspot_score")` + `risk_query("get_cochange_pairs")` + `decision_query("list_decisions", path_filter=path)` + `source_query("audit_module_dep_reality")` + optional `blueprint_query("audit_cdo_drift")`, aggregates per-path. Hard cap 100 paths per call. |
 | `release_readiness` | Release pre-flight composer. Bundles `monolith_status()` + `decision_query("list_stale")` + `risk_query("get_release_window_hotspots")` + the sentinel-list audit + CHANGELOG completeness audit specced in `.claude/rules/scoped/monolith-release.md`. |
+
+---
+
+## MonolithReflectionIntel — `reflect` (1 action)
+
+**New in [Unreleased] (network-completeness workstream).** One WRITE/maintenance action for repopulating the RI reflection tables. Exists because after an RI indexer code change there's no other clean repopulation trigger — the lazy bootstrap only fires on table-absence, `OnReloadComplete` only on Live Coding, and `source_query("trigger_reindex")` is the heavyweight full-engine reindex.
+
+| Action | Description |
+|--------|-------------|
+| `rebuild_reflection_index` | **No params.** Project-only force-rebuild of the RI reflection tables — `reflect_uclasses`, `reflect_uproperties`, `reflect_ufunctions`, `reflect_uinterfaces`, `reflect_uinterface_impls`, `cpp_asset_edges`, and `reflect_replicated_properties`. Re-runs the RI indexers (`FCppReflectIndexer` + `FNetworkIndexer`) over PROJECT UHT artefacts only (`bIncludeEnginePlugins=false`, engine excluded). WRITE/maintenance (NOT read-only), idempotent (wipe-and-rewrite per indexer in a single transaction), non-destructive (regenerates deterministically from on-disk artefacts). Returns a per-table row-count summary. Note: project-plugin RPCs stay out of scope, so `network_query("list_rpc_functions")` is still empty after a rebuild. |
 
 ---
 
