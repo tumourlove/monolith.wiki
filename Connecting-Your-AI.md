@@ -99,7 +99,7 @@ http://localhost:9316/mcp
 
 ## How It Works
 
-Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available, or `monolith_guide()` to have your AI self-onboard. This keeps the tool list small (23 tools) while exposing 1348 actions across 19 in-tree namespaces.
+Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available, or `monolith_guide()` to have your AI self-onboard. This keeps the tool list small (28 tools) while exposing 1384 actions across 24 in-tree namespaces.
 
 ## Testing the Connection
 

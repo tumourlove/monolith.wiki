@@ -19,9 +19,27 @@ Plugin settings are at **Editor Preferences > Plugins > Monolith**.
 
 ## Module Toggles
 
-Each of the 19 domain modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith_discover()`.
+Each of the 24 domain modules can be independently enabled or disabled. When disabled, a module's actions are not registered with the MCP server and won't appear in `monolith_discover()`.
 
 Optional modules (GAS, Logic Driver, ComboGraph, Blueprint Assist bridge, CommonUI features in MonolithUI, MetaSound features in MonolithAudio) are automatically disabled if their required third-party plugins aren't installed — no manual toggle needed. Detection happens at build time via `Build.cs` 3-location probes; the corresponding `WITH_*` macro gates the action registration.
+
+## Reflection Intelligence settings (new in v0.17.0)
+
+The `MonolithReflectionIntel` module ships its own settings page at **Editor Preferences > Plugins > "Monolith Reflection Intel"**. Section: `[/Script/MonolithReflectionIntel.MonolithReflectionIntelSettings]` in `Config/MonolithSettings.ini`.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| Enable Decision Mining | `On` | When off, `decision_query` returns a status string instead of running the markdown harvest |
+| Decision Min Confidence | `0.6` | Heuristic confidence floor for `list_decisions` results. Clamped `[0, 1]`. Per-call `min_confidence` always wins over this default. |
+| Decision Markdown Roots | `[]` (auto) | Project-relative paths the indexer scans. Empty defaults to `Docs/`, `Plugins/Monolith/Docs/`, `.claude/rules/`. |
+| Index Engine Plugin Reflection | `Off` | When off, Phase 3a CppReflect sweep restricts to project + project-plugin UHT artefacts. Engine-side surface area floods low-signal hits. |
+| UHT Artefact Root | `""` (auto) | When empty, resolves to `FPaths::ProjectIntermediateDir() / TEXT("Build")`. Set explicitly only for non-standard intermediate layouts. |
+| Enable Git Co-Change Mining | `On` | When off, all three Phase 2 indexers short-circuit at `Run()` entry |
+| Max Co-Change Window Commits | `50` | Caps the commit-history window walked per repo for pair detection. Clamped `[10, 500]`. |
+| Max Commit File Count | `50` | Caps per-commit file touches before pair emission. Commits exceeding the cap (tree-wide refactors, initial imports) contribute zero pairs. Clamped `[5, 500]`. |
+| Git Mining Noise Filter | `["Saved/*", "Intermediate/*", "Binaries/*", "*.uasset", "*.umap"]` | Blacklists file patterns before churn / pair aggregation |
+| Enable Network Replication Audit | `On` | When off, `FNetworkIndexer::Run` short-circuits and `network_query` returns a status string per call |
+| Enable Pipeline Composers | `On` | When off, both `pipeline_query` composers return a status string instead of fanning out. The four cross-namespace audit actions on `material` / `niagara` / `blueprint` / `project` are NOT gated by this — they continue to function. |
 
 ## Port Conflicts
 

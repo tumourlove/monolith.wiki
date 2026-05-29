@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 23 MCP tools instead of 1358 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes 28 MCP tools instead of 1384 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count: 1358 across 19 namespaces (all active by default; +45 town-gen experimental → 1403 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure. This count EXCLUDES sibling-plugin actions (`MonolithISX`, `MonolithSteamBridge`, `MonolithSubstance`, `MonolithClaudeDesignBridge`) — they ship in their own repos and are not in the public release zip. When sibling plugins are loaded, the live `monolith_status` reports a higher total.
+> **In-tree action count: 1384 across 24 namespaces (all active by default; +45 town-gen experimental → 1429 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure (distinct handlers = 1380). When extension plugins are loaded outside the release zip, the live `monolith_status` reports a higher total — those advisory totals do not affect the public release headline.
 
 ## Namespace Overview
 
@@ -13,10 +13,10 @@ Monolith exposes 23 MCP tools instead of 1358 individual tools. Call `monolith_d
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
 | `monolith` | `monolith_guide` | — | Section-keyed onboarding guide for your AI (onboarding / recipes / decisions / errors / skills_map / gotchas) with a live registry overlay |
-| `blueprint` | `blueprint_query` | 111 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides |
-| `material` | `material_query` | 63 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops |
+| `blueprint` | `blueprint_query` | 112 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides, `audit_cdo_drift` (Phase 4a) |
+| `material` | `material_query` | 64 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops, `audit_orphan_materials` (Phase 4a) |
 | `animation` | `animation_query` | 125 | Sequences, montages, blend spaces, ABP state machines + structural writes (incl. custom anim-graph nodes), PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout |
-| `niagara` | `niagara_query` | 119 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning, temporal-control composite writers + read aggregators, stateless-emitter factory |
+| `niagara` | `niagara_query` | 120 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning, temporal-control composite writers + read aggregators, stateless-emitter factory, `audit_cross_asset_refs` |
 | `mesh` | `mesh_query` | 194 (+45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, mesh import (incl. skeletal + animation). Town gen 45 actions registered only when `bEnableProceduralTownGen=true` (not in the public count) |
 | `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
 | `gas` | `gas_query` | 135 | Gameplay Ability System — abilities, effects, attributes (incl. `ULeviathanVitalsSet`), ASC, tags, cues, targeting, input, inspect, scaffold. Conditional on `WITH_GBA` for Blueprint AttributeSets |
@@ -26,11 +26,16 @@ Monolith exposes 23 MCP tools instead of 1358 individual tools. Call `monolith_d
 | `ui` | `ui_query` | 138 | UMG widget CRUD + Animation v1+v2 + EffectSurface + Spec Builder + Type Registry + hoisted Design Import + CommonUI activatable widgets/styles/input (51, conditional on `WITH_COMMONUI`) + headline scaffolders + navigation/conversion gap-closure + 4 GAS attribute-binding aliases |
 | `editor` | `editor_query` | 33 | Build/compile triggers, log ring buffer, crash context, scene capture (incl. v0.16.0 `static_mesh` / `skeletal_mesh` / `widget` asset types), material-grid + debug-overlay capture, PBR + texture-channel inspection, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork) |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
-| `project` | `project_query` | 7 | FTS5 full-text search across all indexed assets including marketplace plugins |
-| `source` | `source_query` | 11 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17) |
+| `project` | `project_query` | 8 | FTS5 full-text search across all indexed assets including marketplace plugins, `audit_orphan_assets` (Phase 4a) |
+| `source` | `source_query` | 12 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17), `audit_module_dep_reality` (Phase 2) |
 | `level_sequence` | `level_sequence_query` | 8 | Cinematic / sequencer asset authoring — create sequences, manage tracks/shots/bindings (incl. UE 5.7 custom-binding awareness), dedicated SQLite indexer (v0.14.8 PR #45 by @yashabogdanoff) |
 | `bulk_fill` | `bulk_fill_query` | 2 | Reflection-walker bulk property fill across 12 per-namespace adapters — `apply` (dry-run-able tree write), `list_namespaces` |
 | `describe` | `describe_query` | 3 | Read-only schema introspection for the same 12 adapters — `schema`, `list_targets`, `action_schema` (any registered action's full param schema) |
+| `decision` | `decision_query` | 5 | **New v0.17.0.** Architectural decision-record harvest from markdown sources (specs, plans, CHANGELOG, `.claude/rules/`). Three heuristic tiers (YAML frontmatter 0.90, ADR headers 0.85, header + rationale paragraph 0.65). Deterministic — zero LLM calls. |
+| `risk` | `risk_query` | 5 | **New v0.17.0.** Repo-level risk signals — per-file churn, co-change pairs, blended hotspot scores (`0.6 * churn + 0.4 * loc`), release-window thresholds, conditional gates (`#if WITH_*` macros + `bHas*` probes + `MONOLITH_RELEASE_BUILD` bypasses). Mines git via `FPlatformProcess::CreateProc`. |
+| `cppreflect` | `cppreflect_query` | 5 | **New v0.17.0.** UE 5.7 reflection-edge queries from UHT artefacts (`Intermediate/Build/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. UCLASSes, UPROPERTYs, UFUNCTIONs, UINTERFACEs, interface impls, plus `cpp_asset_edges` mapping assets → C++ classes. No tree-sitter dep. |
+| `network` | `network_query` | 4 | **New v0.17.0.** UE 5.7 replication inspection — replicated classes, RPC functions by name-prefix convention, OnRep handlers paired with their properties, audit for unbalanced `ReplicatedUsing=OnRep_X` declarations whose handler doesn't exist. |
+| `pipeline` | `pipeline_query` | 2 | **New v0.17.0.** Read-only composer actions — `pr_review` (per-changed-file risk + decision + module-dep audit + CDO drift), `release_readiness` (status + stale decisions + release-window hotspots + sentinel + CHANGELOG audit). Both fan out other read-only actions serially. |
 
 ---
 
@@ -47,7 +52,7 @@ Monolith exposes 23 MCP tools instead of 1358 individual tools. Call `monolith_d
 
 ### Bulk-fill + describe ergonomics framework (new in 0.15.0)
 
-Two framework namespaces also live in MonolithCore. They route through a reflection walker to 12 per-namespace adapters (blueprint, gas, ui, ai, niagara, material, audio, mesh, animation, logicdriver, combograph, and the ISX sibling), so your AI can populate or inspect deeply-nested property trees with one mental model.
+Two framework namespaces also live in MonolithCore. They route through a reflection walker to 12 per-namespace adapters (blueprint, gas, ui, ai, niagara, material, audio, mesh, animation, logicdriver, combograph, plus one extension-plugin adapter), so your AI can populate or inspect deeply-nested property trees with one mental model.
 
 | Action | Description |
 |--------|-------------|
@@ -318,7 +323,7 @@ Read and modify Control Rig Blueprints. Inspect the full hierarchy — bones, co
 | `get_control_rig_variables` | Variables on a Control Rig Blueprint |
 | `add_control_rig_element` | Add a bone, control, or null to a Control Rig hierarchy |
 
-## MonolithNiagara (119 actions)
+## MonolithNiagara (120 actions)
 
 Deep Niagara control — from system creation to individual module input configuration. Build complete particle systems from declarative JSON specs, or work incrementally through the module stack. Dynamic inputs get full lifecycle support: search available scripts, attach them to module inputs, configure their sub-inputs, read the tree, remove them. Event handler and simulation stage CRUD for advanced GPU particle workflows. Create custom Niagara modules and functions directly from HLSL source — define typed inputs/outputs, write the shader body, and it produces a proper `.niagaraFunction` asset that appears in the module stack with overridable pins. Renderer management with mesh, ribbon, and SubUV presets. Data interface configuration supports JSON arrays and structs. Export any system as a complete JSON spec for diffing, templating, or version control. System validation catches common issues like GPU+Light renderer conflicts. NPC particle system support with 5 dedicated actions. Override-preserving module reorder.
 
@@ -1304,3 +1309,95 @@ For the full action list with parameter schemas, call `monolith_discover("audio"
 - **MetaSound Builder lifecycle.** For multi-step operations, the builder is cached via `FindOrBeginBuilding()`. If the editor restarts, the builder is lost and individual mutation actions return `METASOUND_BUILDER_LOST`. Use `build_metasound_from_spec` for full graph creation in one call.
 - **SoundWave is read-only.** MonolithAudio does not create SoundWaves (they are imported assets). `get_sound_wave_info` reads properties; `batch_set_sound_wave_properties` modifies UPROPERTY fields via reflection.
 - **No overlap with Resonance.** Resonance owns runtime footstep/surface/movement audio playback. MonolithAudio owns editor-time asset creation, management, and inspection.
+
+---
+
+## MonolithReflectionIntel — `decision` (5 actions)
+
+**New in v0.17.0.** Deterministic markdown decision-record harvest from `Docs/`, plans, `CHANGELOG.md`, `.claude/rules/`. Three heuristic tiers with distinct confidence floors: YAML frontmatter `decision: true` / `status:` (0.90), `## ADR-N` / `## Architectural Decision` headers (0.85), markdown header followed within 8 lines by a paragraph containing `because` / `rationale` / `evidence` / `decision:` (0.65). Writes into two new SQLite tables (`decision_records`, `decision_supersedes`) on top of `EngineSource.db`. Lazy bootstrap on first call; `FCoreUObjectDelegates::ReloadCompleteDelegate` refresh on Live Coding / UBT hot-reload. All five actions are read-only + idempotent; `path_filter` carries `EMonolithParamKind::DiskPath` for automatic `\` → `/` rewrite.
+
+| Action | Description |
+|--------|-------------|
+| `list_decisions` | List harvested records. Filterable by `path_filter` substring + `min_confidence` floor. Cursor-paginated. |
+| `get_decision` | Return a single record by stable id |
+| `list_stale` | Records whose source markdown has gone untouched past a configurable mtime cutoff. Cursor-paginated. |
+| `find_supersession_chain` | Transitive walk over `decision_supersedes` outward from a starting record |
+| `find_referent_decisions` | Inverse — records that explicitly supersede the given id |
+
+---
+
+## MonolithReflectionIntel — `risk` (5 actions)
+
+**New in v0.17.0.** Repo-level risk signals mined from git via `FPlatformProcess::CreateProc` against each nested repo's `.git/`. Hotspot score formula is deterministic and traceable: `0.6 * normalised_churn + 0.4 * normalised_loc`. Co-change pair detection caps per-commit file count at `MaxCommitFileCount` (default 50) to suppress tree-wide refactor + initial-import noise. Writes into four new SQLite tables: `git_file_churn`, `git_cochange_pairs`, `risk_hotspot_scores`, `reflect_conditional_gates`. All five actions are read-only + idempotent.
+
+| Action | Description |
+|--------|-------------|
+| `get_hotspot_score` | Per-file blended churn × LOC score |
+| `get_cochange_pairs` | Files that frequently change together with a given anchor file. Cursor-paginated. |
+| `get_file_churn` | Per-file commit count + line delta + first/last commit timestamp |
+| `get_release_window_hotspots` | Files whose score exceeds a configurable threshold. Cursor-paginated. |
+| `list_conditional_gates` | All `#if WITH_*` macros + `bHas*` 3-location probes + `MONOLITH_RELEASE_BUILD` bypasses across the project. Cursor-paginated. |
+
+**Plus `source_query("audit_module_dep_reality")`** (registered cross-module onto the `source` namespace) — catches the LNK2019 bug class where UPROPERTY (or any reflection-touching declaration) references a foreign-module type whose owning module is missing from the declaring module's `Build.cs` `Private/PublicDependencyModuleNames`. Regex-parses every `*.Build.cs` for declared deps and every `*.h` / `*.cpp` reflection declaration for type references, resolves against `EngineSource.db`'s symbol → owning module map, flags violations. Cursor-paginated with `module_filter` substring scope.
+
+---
+
+## MonolithReflectionIntel — `cppreflect` (5 actions)
+
+**New in v0.17.0 (Phase 3a).** UE 5.7 reflection-edge queries driven by direct reads of UHT artefacts (`Intermediate/Build/Win64/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. **No tree-sitter dependency, no ThirdParty vendoring** — substrate is deterministic file IO plus 8 regex patterns derived from real `.gen.cpp` inspection. Writes into six new SQLite tables: `reflect_uclasses`, `reflect_uproperties`, `reflect_ufunctions`, `reflect_uinterfaces`, `reflect_uinterface_impls`, `cpp_asset_edges`. All five actions are read-only + idempotent; the four list-style actions are cursor-paginated.
+
+| Action | Description |
+|--------|-------------|
+| `get_uclass` | UHT-derived UCLASS record — parent class, specifiers, source path |
+| `list_uproperties` | Per-class UPROPERTY surface with type, blueprint_visibility, specifiers. Cursor-paginated. |
+| `list_ufunctions` | Per-class UFUNCTION surface with raw `EFunctionFlags` + return type + per-param JSON. Cursor-paginated. |
+| `find_interface_impls` | Every C++ UCLASS implementing a given UINTERFACE (Blueprint impls handled separately via the asset graph). Cursor-paginated. |
+| `find_class_specifier` | Every UCLASS carrying a given specifier — `BlueprintType`, `Blueprintable`, `Abstract`, `Deprecated`, etc. Substring match against `class_specifiers`. Cursor-paginated. |
+
+**Phase 3a known limitations** (documented in `Docs/specs/SPEC_MonolithReflectionIntel.md` §5.7):
+- `source_path` on the new tables is UHT's `ModuleRelativePath`, not the canonical project-relative path the Phase 1+2 tables use.
+- `source_line` is `0` everywhere — UHT discards the original-header line during code generation.
+- `cpp_asset_edges.edge_kind` is coarse `'package_dep'`.
+- `reflect_uproperties.blueprint_visibility` / `.specifiers` are empty strings — Phase 3b populates fully.
+
+---
+
+## MonolithReflectionIntel — `network` (4 actions)
+
+**New in v0.17.0 (Phase 4a).** UE 5.7 replication inspection driven by a second UHT-artefact regex sweep (independent of Phase 3a's reader) focused on per-property `MetaData` blocks carrying `ReplicatedUsing` tags, cross-joined with Phase 3a's `reflect_ufunctions`. Writes into one new SQLite table: `reflect_replicated_properties`. All four actions are read-only + idempotent; all four cursor-paginated.
+
+| Action | Description |
+|--------|-------------|
+| `list_replicated_classes` | UCLASSes carrying at least one `ReplicatedUsing` property. Sortable by replicated-property count. Cursor-paginated. |
+| `list_rpc_functions` | Filter `reflect_ufunctions` by `Server_*` / `Client_*` / `Multicast_*` / `NetMulticast_*` name-prefix convention. Cursor-paginated. |
+| `list_onrep_handlers` | Every `OnRep_*` UFUNCTION paired with the property it covers via `reflect_replicated_properties.rep_notify_func` join. Cursor-paginated. |
+| `audit_unbalanced_onreps` | Catches typo + rename drift — `ReplicatedUsing=OnRep_X` declarations whose `OnRep_X` function does not exist. Cursor-paginated. |
+
+**Phase 4a known limitations** (documented in `Docs/specs/SPEC_MonolithReflectionIntel.md` §6.5):
+- Bare `UPROPERTY(Replicated)` without `ReplicatedUsing` not detected — signal lives in UHT's `PropPointers[]` block which Phase 4a's metadata-block sweep does not parse. Deferred to Phase 4b.
+- Multi-condition replication (`COND_OwnerOnly`, `COND_SkipOwner`, etc.) not surfaced — `rep_kind` only carries `'rep_notify'` in Phase 4a.
+- RPC kind derived from name-prefix convention only — the canonical signal lives in `reflect_ufunctions.function_flags` (`FUNC_NetServer` / `FUNC_NetClient` / `FUNC_NetMulticast`). Callers needing flag-level fidelity should query `cppreflect_query("list_ufunctions")` directly.
+
+---
+
+## MonolithReflectionIntel — `pipeline` (2 composer actions)
+
+**New in v0.17.0 (Phase 4a).** Read-only composer actions that fan out other registered Monolith actions serially on the game thread and aggregate results into a single payload. Both composers are read-only end-to-end — every action they invoke is itself `readOnlyHint: true`. Fan out is serial; no `ParallelFor`, no async dispatch.
+
+| Action | Description |
+|--------|-------------|
+| `pr_review` | Changed-files PR review composer. For each path in `changed_files[]`, calls `risk_query("get_hotspot_score")` + `risk_query("get_cochange_pairs")` + `decision_query("list_decisions", path_filter=path)` + `source_query("audit_module_dep_reality")` + optional `blueprint_query("audit_cdo_drift")`, aggregates per-path. Hard cap 100 paths per call. |
+| `release_readiness` | Release pre-flight composer. Bundles `monolith_status()` + `decision_query("list_stale")` + `risk_query("get_release_window_hotspots")` + the sentinel-list audit + CHANGELOG completeness audit specced in `.claude/rules/scoped/monolith-release.md`. |
+
+---
+
+## Cross-namespace audit actions (Phase 4a)
+
+**New in v0.17.0.** Owned by `MonolithReflectionIntel` but registered onto the host namespace's adapter for caller ergonomics — agents already discover the host namespace first. All four are read-only + cursor-paginated; `path_prefix` carries `EMonolithParamKind::AssetPath` for automatic `\` → `/` rewrite.
+
+| Host namespace | Action | Description |
+|----------------|--------|-------------|
+| `material` | `audit_orphan_materials` | `/Game/` path scan via `IAssetRegistry::GetReferencers` for materials with zero inbound references |
+| `niagara` | `audit_cross_asset_refs` | Broken/stale asset reference scan over Niagara systems/emitters joined against Phase 3a's `cpp_asset_edges` |
+| `blueprint` | `audit_cdo_drift` | Blueprint child CDOs that override a native C++ parent's default value — catches drift when a native default changes upstream and BP children silently keep the stale override |
+| `project` | `audit_orphan_assets` | Project-wide zero-reference scan across `IAssetRegistry::GetReferencers` cross-validated against Phase 3a's `cpp_asset_edges`. Surfaces assets referenced only from C++ but not from BP / asset graph. |

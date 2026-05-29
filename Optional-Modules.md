@@ -20,7 +20,7 @@ Extend Monolith with new MCP action namespaces for any third-party plugin — wi
 
 ### The Problem
 
-Monolith is a single `.uplugin` with 1348 actions across 19 in-tree namespaces (MonolithCore alone exposes the `monolith` meta-namespace plus the `bulk_fill` + `describe` ergonomics framework). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
+Monolith is a single `.uplugin` with 1384 actions across 24 in-tree namespaces (MonolithCore alone exposes the `monolith` meta-namespace plus the `bulk_fill` + `describe` ergonomics framework, and v0.17.0 added five more from `MonolithReflectionIntel`). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
 
 There is no `bOptional` flag on module descriptors. `ConditionallyLoadedModuleNames` was removed in UE 5.7. `SoftDependencies` on `.uplugin` files never existed. You cannot gracefully degrade at the module level within a single plugin.
 
@@ -704,7 +704,7 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### Writing the Code
 
 4. **Register actions with `CreateStatic`, never `CreateRaw(this, ...)`.** The registry copies the delegate and may execute it after releasing its lock. `CreateRaw` captures a raw pointer that can dangle if the module is destroyed. Static function addresses are valid for the DLL's lifetime.
-5. **Use unique namespace names that won't collide.** Check `monolith_discover()` output. Core namespaces are: `blueprint`, `material`, `animation`, `niagara`, `mesh`, `ai`, `editor`, `config`, `source`, `project`, `ui`, `gas`, `logicdriver`, `combograph`, `audio`, `monolith`. Don't shadow these. Sibling plugins should choose their own stable namespaces and document them in their own repositories.
+5. **Use unique namespace names that won't collide.** Check `monolith_discover()` output. Core in-tree namespaces are: `blueprint`, `material`, `animation`, `niagara`, `mesh`, `ai`, `editor`, `config`, `source`, `project`, `ui`, `gas`, `logicdriver`, `combograph`, `audio`, `monolith`, `level_sequence`, `bulk_fill`, `describe`, `decision`, `risk`, `cppreflect`, `network`, `pipeline`. Don't shadow these. Extension plugins should choose their own stable namespaces and document them in their own repositories.
 6. **Always define `WITH_FOO` to 0 or 1 in Build.cs.** Both branches. Never leave it undefined.
 7. **Put ALL third-party includes inside `#if WITH_FOO`.** No exceptions. A bare `#include "ThirdPartyHeader.h"` outside the guard will break builds for users without the plugin.
 8. **Provide handler stubs in the `#else` branch.** The linker needs symbols even when the plugin is absent. The stubs should return `FMonolithActionResult::Error()` with a descriptive message.
@@ -718,26 +718,21 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### JSON Conventions
 
 12. **Return JSON objects, not arrays, at the top level.** Monolith actions always return `FMonolithActionResult::Success(TSharedPtr<FJsonObject>)`. Wrap arrays in a named field (e.g., `{"foos": [...], "count": 5}`).
-13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1348 in-tree actions.
+13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1384 in-tree actions.
 14. **Include `count` fields alongside arrays.** Agents use these for quick checks without parsing the full array.
 15. **Return asset paths in `/Game/Path/To/Asset` format** (no `.uasset` extension). This is the UE convention used across all Monolith namespaces.
 
 ---
 
-## Binary Distribution & Sibling Plugins
+## Binary Distribution & Extension Plugins
 
 For both source users and binary release users, the in-tree optional modules (GAS, ComboGraph, LogicDriver, MetaSound features in Audio, CommonUI features in UI) live inside `Monolith.uplugin` with conditional `Build.cs` 3-location detection plus the `MONOLITH_RELEASE_BUILD=1` kill switch. The release script (`Scripts/make_release.ps1`) sets `MONOLITH_RELEASE_BUILD=1`, which forces all optional `WITH_*` macros to 0 and produces a release zip that loads cleanly on any UE 5.7+ project regardless of which marketplace plugins the end user owns.
 
-For **new** integrations against third-party or paid marketplace plugins, prefer the **sibling plugin pattern** — a separate `.uplugin` that lives beside Monolith at the project's `Plugins/` level and registers actions into Monolith's shared `FMonolithToolRegistry` from outside the core repo. This keeps the main Monolith release zip lean and lets the sibling have its own release lifecycle.
+For **new** integrations against third-party or paid marketplace plugins, prefer the **extension plugin pattern** — a separate `.uplugin` that lives beside Monolith at the project's `Plugins/` level and registers actions into Monolith's shared `FMonolithToolRegistry` from outside the core repo. This keeps the main Monolith release zip lean and lets the extension have its own release lifecycle.
 
-Sibling plugins shipping today (each in their own repo, not part of the Monolith release zip):
-- Private sibling bridges may register custom namespaces from separate repos.
-- Marketplace/runtime provider bridges should document their action rosters in their own repos, not in the public Monolith wiki.
-- Additional private sibling bridges may exist in downstream projects, but their namespaces and action rosters are documented in their own repos.
+When extension plugins are loaded the live `monolith_status` reports the union of in-tree + extension actions. The in-tree spec total of **1384 actions across 24 namespaces** is the ground truth for the Monolith release zip itself.
 
-When sibling plugins are loaded the live `monolith_status` reports the union of in-tree + sibling actions. The in-tree spec total of 1348 across 19 namespaces is the ground truth for the Monolith release zip itself.
-
-For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry, and registration code, see [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
+For the canonical extension-plugin pattern with copy-paste Build.cs, module entry, and registration code, see [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
 
 ---
 
@@ -748,28 +743,29 @@ For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry,
                     (always loads — single .uplugin, conditional modules inside)
     +-----------------------------------------------+
     |  MonolithCore                                 |
-    |    FMonolithToolRegistry (singleton)  <-------+---- Sibling plugins
+    |    FMonolithToolRegistry (singleton)  <-------+---- Extension plugins
     |    FMonolithHttpServer                        |     register here too
     |    UMonolithSettings                          |
     |    monolith_discover / monolith_guide         |
     |    bulk_fill (2) + describe (3) framework     |
     |-----------------------------------------------+
-    |  MonolithBlueprint  (111 actions)             |
-    |  MonolithMaterial   (63 actions)              |
+    |  MonolithBlueprint  (112 actions)             |
+    |  MonolithMaterial   (64 actions)              |
     |  MonolithAnimation  (125 actions)             |
-    |  MonolithNiagara    (109 actions)             |
+    |  MonolithNiagara    (120 actions)             |
     |  MonolithMesh       (194 actions, +45 town)   |
     |  MonolithAI         (221 actions, WITH_*)     |
     |  MonolithEditor     (33 actions)              |
     |  MonolithConfig     (6 actions)               |
-    |  MonolithIndex      (7 actions)               |
-    |  MonolithSource     (11 actions)              |
+    |  MonolithIndex      (8 actions)               |
+    |  MonolithSource     (12 actions)              |
     |  MonolithUI         (138 actions)             |
     |  MonolithGAS        (135 actions, WITH_GBA)   |
     |  MonolithComboGraph (13 actions, WITH_*)      |
     |  MonolithLogicDriver(66 actions, WITH_*)      |
     |  MonolithAudio      (98 actions, WITH_META*)  |
     |  MonolithLevelSequence (8 actions)            |
+    |  MonolithReflectionIntel (21 actions, v0.17.0)|
     |  MonolithAudioRuntime (runtime classes only)  |
     |  MonolithBABridge   (IModularFeatures)        |
     +-----------------------------------------------+
@@ -777,9 +773,9 @@ For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry,
                               |
     +------------------------+----------------+
     |                        |                |
-    | Sibling plugins (separate .uplugins, separate repos):
-    |   ExternalSiblingA          — custom-a    (project-specific)
-    |   ExternalSiblingB          — custom-b    (project-specific)
+    | Extension plugins (separate .uplugins, separate repos):
+    |   ExtensionA                — custom-a    (project-specific)
+    |   ExtensionB                — custom-b    (project-specific)
     |   Additional private bridges — custom namespaces
     +-------------------------------------------------+
                               |
@@ -788,7 +784,7 @@ For the canonical sibling-plugin pattern with copy-paste Build.cs, module entry,
                     (same singleton, shared across all plugins in the project)
 ```
 
-All modules — core in-tree and external sibling — register into the same `FMonolithToolRegistry` singleton exported by MonolithCore. The HTTP server builds `tools/list` dynamically from whatever is registered. Add a sibling plugin, restart the editor, and AI agents see the new namespace immediately.
+All modules — core in-tree and external extensions — register into the same `FMonolithToolRegistry` singleton exported by MonolithCore. The HTTP server builds `tools/list` dynamically from whatever is registered. Add an extension plugin, restart the editor, and AI agents see the new namespace immediately.
 
 ---
 
@@ -809,7 +805,7 @@ All modules — core in-tree and external sibling — register into the same `FM
 - [ ] Tested with `WITH_FOO=1` (plugin installed, actions register)
 - [ ] Tested with `WITH_FOO=0` (plugin absent, stub compiles, core works)
 - [ ] `MONOLITH_RELEASE_BUILD=1` bypass added to your `Build.cs` if your module ships in the public release zip
-- [ ] OR — for new third-party integrations, build it as a sibling plugin instead. See [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
+- [ ] OR — for new third-party integrations, build it as a separate extension plugin instead. See [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
 
 ---
 
