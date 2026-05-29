@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 28 MCP tools instead of 1384 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes 28 MCP tools instead of 1385 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count: 1384 across 24 namespaces (all active by default; +45 town-gen experimental → 1429 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure (distinct handlers = 1380). When extension plugins are loaded outside the release zip, the live `monolith_status` reports a higher total — those advisory totals do not affect the public release headline.
+> **In-tree action count: 1385 across 24 namespaces (all active by default; +45 town-gen experimental → 1430 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure (distinct handlers = 1381). When extension plugins are loaded outside the release zip, the live `monolith_status` reports a higher total — those advisory totals do not affect the public release headline.
 
 ## Namespace Overview
 
@@ -33,7 +33,7 @@ Monolith exposes 28 MCP tools instead of 1384 individual tools. Call `monolith_d
 | `describe` | `describe_query` | 3 | Read-only schema introspection for the same 12 adapters — `schema`, `list_targets`, `action_schema` (any registered action's full param schema) |
 | `decision` | `decision_query` | 5 | **New v0.17.0.** Architectural decision-record harvest from markdown sources (specs, plans, CHANGELOG, `.claude/rules/`). Three heuristic tiers (YAML frontmatter 0.90, ADR headers 0.85, header + rationale paragraph 0.65). Deterministic — zero LLM calls. |
 | `risk` | `risk_query` | 5 | **New v0.17.0.** Repo-level risk signals — per-file churn, co-change pairs, blended hotspot scores (`0.6 * churn + 0.4 * loc`), release-window thresholds, conditional gates (`#if WITH_*` macros + `bHas*` probes + `MONOLITH_RELEASE_BUILD` bypasses). Mines git via `FPlatformProcess::CreateProc`. |
-| `cppreflect` | `cppreflect_query` | 5 | **New v0.17.0.** UE 5.7 reflection-edge queries from UHT artefacts (`Intermediate/Build/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. UCLASSes, UPROPERTYs, UFUNCTIONs, UINTERFACEs, interface impls, plus `cpp_asset_edges` mapping assets → C++ classes. No tree-sitter dep. |
+| `cppreflect` | `cppreflect_query` | 6 | **New v0.17.0.** UE 5.7 reflection-edge queries from UHT artefacts (`Intermediate/Build/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. UCLASSes, UPROPERTYs, UFUNCTIONs, UINTERFACEs, interface impls, plus `cpp_asset_edges` mapping assets → C++ classes, plus specifier discovery. No tree-sitter dep. |
 | `network` | `network_query` | 4 | **New v0.17.0.** UE 5.7 replication inspection — replicated classes, RPC functions by name-prefix convention, OnRep handlers paired with their properties, audit for unbalanced `ReplicatedUsing=OnRep_X` declarations whose handler doesn't exist. |
 | `pipeline` | `pipeline_query` | 2 | **New v0.17.0.** Read-only composer actions — `pr_review` (per-changed-file risk + decision + module-dep audit + CDO drift), `release_readiness` (status + stale decisions + release-window hotspots + sentinel + CHANGELOG audit). Both fan out other read-only actions serially. |
 
@@ -1342,9 +1342,9 @@ For the full action list with parameter schemas, call `monolith_discover("audio"
 
 ---
 
-## MonolithReflectionIntel — `cppreflect` (5 actions)
+## MonolithReflectionIntel — `cppreflect` (6 actions)
 
-**New in v0.17.0 (Phase 3a).** UE 5.7 reflection-edge queries driven by direct reads of UHT artefacts (`Intermediate/Build/Win64/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. **No tree-sitter dependency, no ThirdParty vendoring** — substrate is deterministic file IO plus 8 regex patterns derived from real `.gen.cpp` inspection. Writes into six new SQLite tables: `reflect_uclasses`, `reflect_uproperties`, `reflect_ufunctions`, `reflect_uinterfaces`, `reflect_uinterface_impls`, `cpp_asset_edges`. All five actions are read-only + idempotent; the four list-style actions are cursor-paginated.
+**New in v0.17.0 (Phase 3a); `list_class_specifiers` added in [Unreleased].** UE 5.7 reflection-edge queries driven by direct reads of UHT artefacts (`Intermediate/Build/Win64/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. **No tree-sitter dependency, no ThirdParty vendoring** — substrate is deterministic file IO plus 8 regex patterns derived from real `.gen.cpp` inspection. Writes into six new SQLite tables: `reflect_uclasses`, `reflect_uproperties`, `reflect_ufunctions`, `reflect_uinterfaces`, `reflect_uinterface_impls`, `cpp_asset_edges`. All six actions are read-only + idempotent; the list-style actions are cursor-paginated.
 
 | Action | Description |
 |--------|-------------|
@@ -1352,7 +1352,8 @@ For the full action list with parameter schemas, call `monolith_discover("audio"
 | `list_uproperties` | Per-class UPROPERTY surface with type, blueprint_visibility, specifiers. Cursor-paginated. |
 | `list_ufunctions` | Per-class UFUNCTION surface with raw `EFunctionFlags` + return type + per-param JSON. Cursor-paginated. |
 | `find_interface_impls` | Every C++ UCLASS implementing a given UINTERFACE (Blueprint impls handled separately via the asset graph). Cursor-paginated. |
-| `find_class_specifier` | Every UCLASS carrying a given specifier — `BlueprintType`, `Blueprintable`, `Abstract`, `Deprecated`, etc. Substring match against `class_specifiers`. Cursor-paginated. |
+| `find_class_specifier` | Every UCLASS carrying a given specifier. Matches the `flags` column of `reflect_uclasses`, which stores UHT metadata keys (`IsBlueprintBase`, `BlueprintType`, `Abstract`), NOT raw C++ specifiers. [Unreleased] forgiveness: alias map (`Blueprintable` → `IsBlueprintBase`), honest not-captured note for specifiers UHT drops (`MinimalAPI`, `NotBlueprintable`), case-insensitive. Cursor-paginated. |
+| `list_class_specifiers` | **[Unreleased].** Returns the distinct universe of tokens stored in the `flags` column of `reflect_uclasses`, each with a per-token class count. Discovery companion — tells you what `find_class_specifier` can actually match. No params. |
 
 **Phase 3a known limitations** (documented in `Docs/specs/SPEC_MonolithReflectionIntel.md` §5.7):
 - `source_path` on the new tables is UHT's `ModuleRelativePath`, not the canonical project-relative path the Phase 1+2 tables use.

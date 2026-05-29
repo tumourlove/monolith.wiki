@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero dependencies.**
 
-Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1384 actions across 24 in-tree namespaces, exposed through 28 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). 1385 actions across 24 in-tree namespaces, exposed through 28 MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 **New in v0.17.0:** the **Reflection Intelligence** layer (5 new namespaces — `decision`, `risk`, `cppreflect`, `network`, `pipeline`) and the **MCP LLM Ergonomics Pack** (universal response shaping, schema-tagged param kinds, `did_you_mean` fuzzy match, MCP tool annotations, cursor pagination, proxy JSONL call log, Niagara temporal-control + stateless-emitter actions). See [[Changelog]] for the full breakdown.
 
@@ -75,7 +75,7 @@ Cinematic / sequencer asset authoring. Create level sequences, add tracks, manag
 ### Bulk-fill + describe ergonomics framework (`bulk_fill` 2 + `describe` 3 actions)
 New in 0.15.0. A reflection-walker bulk-fill framework that lets your AI populate or inspect deeply-nested property trees in one call, with the same mental model across every domain. `bulk_fill_query` exposes `apply` (a dry-run-able tree write) and `list_namespaces`; `describe_query` exposes `schema`, `list_targets`, and `action_schema` (return any registered action's full param schema — names, types, required, defaults, aliases — so callers stop trial-and-erroring param names). Both route to 12 per-namespace adapters (blueprint, gas, ui, ai, niagara, material, audio, mesh, animation, logicdriver, combograph, plus one extension-plugin adapter). `apply` with `dry_run:true` returns a per-field report — field writes, silent drops, clamps, and errors — before anything is persisted. Optional/conditional adapters degrade cleanly when their plugin is absent.
 
-### Reflection Intelligence (`decision` 5 + `risk` 5 + `cppreflect` 5 + `network` 4 + `pipeline` 2 + 5 cross-namespace audits)
+### Reflection Intelligence (`decision` 5 + `risk` 5 + `cppreflect` 6 + `network` 4 + `pipeline` 2 + 5 cross-namespace audits)
 **New in 0.17.0.** A deterministic reflection layer that lets your AI answer "why did we do it this way?", "which files are risky to change?", "what assets depend on this C++ class?", "is this OnRep handler actually wired up?", and "is this PR safe to merge?". Zero LLM calls, zero embeddings, zero network — all SQLite + UHT artefact reading + regex sweeps + git mining on top of new tables added to `EngineSource.db`.
 
 - **`decision_query`** harvests architectural decision records from `Docs/`, plans, `CHANGELOG.md`, and `.claude/rules/` via three heuristic tiers (YAML frontmatter 0.90, ADR-style headers 0.85, header + `because`/`rationale`/`evidence` paragraph 0.65). Actions: `list_decisions`, `get_decision`, `list_stale`, `find_supersession_chain`, `find_referent_decisions`.
@@ -94,7 +94,7 @@ Also new in 0.15.0. `monolith_guide()` serves a section-keyed editorial guide *f
 
 ## Architecture
 
-Monolith uses a **namespace dispatch pattern**. Instead of registering 1384 individual MCP tools (which would overwhelm any AI client's context window), it exposes 28 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith uses a **namespace dispatch pattern**. Instead of registering 1385 individual MCP tools (which would overwhelm any AI client's context window), it exposes 28 tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing. New AI clients can also call `monolith_guide()` to self-onboard.
 
 The plugin runs as an HTTP server inside the Unreal Editor (default port 9316). No sidecar process, no bridge, no relay. The MCP connection is direct — your AI client talks to the editor.
 
@@ -125,7 +125,7 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Engine Source Index]] — C++ API lookups, optional project source indexing
 
 ### Reference
-- [[Tool Reference]] — All 24 in-tree namespaces and 1384 actions
+- [[Tool Reference]] — All 24 in-tree namespaces and 1385 actions
 - [[Mesh Module]] — Deep dive into the 194-action mesh and spatial system
 - [[Genre Presets]] — Creating preset packs for any genre (horror ships by default)
 - [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions
