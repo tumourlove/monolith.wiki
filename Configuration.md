@@ -32,7 +32,9 @@ The `MonolithReflectionIntel` module ships its own settings page at **Editor Pre
 | Enable Decision Mining | `On` | When off, `decision_query` returns a status string instead of running the markdown harvest |
 | Decision Min Confidence | `0.6` | Heuristic confidence floor for `list_decisions` results. Clamped `[0, 1]`. Per-call `min_confidence` always wins over this default. |
 | Decision Markdown Roots | `[]` (auto) | Project-relative paths the indexer scans. Empty defaults to `Docs/`, `Plugins/Monolith/Docs/`, `.claude/rules/`. |
-| Index Engine Plugin Reflection | `Off` | When off, Phase 3a CppReflect sweep restricts to project + project-plugin UHT artefacts. Engine-side surface area floods low-signal hits. |
+| Index Project Plugin Reflection | `On` | **New [Unreleased].** When on, the CppReflect + Network indexers scan every enabled `LoadedFrom == Project` plugin's UHT artefacts (InventorySystemX, CarnageFX, etc.) in addition to the game module. This is what brings project-plugin replicated classes and RPCs into scope. Set off to fall back to game-module-only scanning. |
+| Index Marketplace Plugin Reflection | `Off` | **New [Unreleased].** When on, ALSO scans enabled engine-installed marketplace plugins (`LoadedFrom == Engine` under `/Plugins/Marketplace/`, e.g. LogicDriver/SMSystem, GASCompanion). Off by default — marketplace surface is usually relevant but noisier. Epic engine built-ins remain governed separately by Index Engine Plugin Reflection. |
+| Index Engine Plugin Reflection | `Off` | When off, the CppReflect/Network sweep restricts to the game module + project plugins (and marketplace plugins when enabled), excluding Epic engine built-in plugins. Engine-side surface area floods low-signal hits. |
 | UHT Artefact Root | `""` (auto) | When empty, resolves to `FPaths::ProjectIntermediateDir() / TEXT("Build")`. Set explicitly only for non-standard intermediate layouts. |
 | Enable Git Co-Change Mining | `On` | When off, all three Phase 2 indexers short-circuit at `Run()` entry |
 | Max Co-Change Window Commits | `50` | Caps the commit-history window walked per repo for pair detection. Clamped `[10, 500]`. |
