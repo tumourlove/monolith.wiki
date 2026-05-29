@@ -20,7 +20,7 @@ Extend Monolith with new MCP action namespaces for any third-party plugin — wi
 
 ### The Problem
 
-Monolith is a single `.uplugin` with 1386 actions across 25 in-tree namespaces (MonolithCore alone exposes the `monolith` meta-namespace plus the `bulk_fill` + `describe` ergonomics framework, and v0.17.0 plus the [Unreleased] `reflect` follow-up added six more from `MonolithReflectionIntel`). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
+Monolith is a single `.uplugin` with 1387 actions across 25 in-tree namespaces (MonolithCore alone exposes the `monolith` meta-namespace plus the `bulk_fill` + `describe` ergonomics framework, and v0.17.0 plus the [Unreleased] `reflect` follow-up added six more from `MonolithReflectionIntel`). All modules compile into DLLs that load together. If any module links against a DLL that doesn't exist on the user's machine, the **entire plugin fails to load**. UE shows an error dialog, and every Monolith action is dead.
 
 There is no `bOptional` flag on module descriptors. `ConditionallyLoadedModuleNames` was removed in UE 5.7. `SoftDependencies` on `.uplugin` files never existed. You cannot gracefully degrade at the module level within a single plugin.
 
@@ -718,7 +718,7 @@ If you're an AI assistant writing an optional module for Monolith, follow these 
 ### JSON Conventions
 
 12. **Return JSON objects, not arrays, at the top level.** Monolith actions always return `FMonolithActionResult::Success(TSharedPtr<FJsonObject>)`. Wrap arrays in a named field (e.g., `{"foos": [...], "count": 5}`).
-13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1386 in-tree actions.
+13. **Use snake_case for action names and parameter names.** Matches the existing convention across all 1387 in-tree actions.
 14. **Include `count` fields alongside arrays.** Agents use these for quick checks without parsing the full array.
 15. **Return asset paths in `/Game/Path/To/Asset` format** (no `.uasset` extension). This is the UE convention used across all Monolith namespaces.
 
@@ -730,7 +730,7 @@ For both source users and binary release users, the in-tree optional modules (GA
 
 For **new** integrations against third-party or paid marketplace plugins, prefer the **extension plugin pattern** — a separate `.uplugin` that lives beside Monolith at the project's `Plugins/` level and registers actions into Monolith's shared `FMonolithToolRegistry` from outside the core repo. This keeps the main Monolith release zip lean and lets the extension have its own release lifecycle.
 
-When extension plugins are loaded the live `monolith_status` reports the union of in-tree + extension actions. The in-tree spec total of **1386 actions across 25 namespaces** is the ground truth for the Monolith release zip itself.
+When extension plugins are loaded the live `monolith_status` reports the union of in-tree + extension actions. The in-tree spec total of **1387 actions across 25 namespaces** is the ground truth for the Monolith release zip itself.
 
 For the canonical extension-plugin pattern with copy-paste Build.cs, module entry, and registration code, see [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
 

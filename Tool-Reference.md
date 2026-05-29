@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 29 MCP tools instead of 1386 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes 29 MCP tools instead of 1387 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count: 1386 across 25 namespaces (all active by default; +45 town-gen experimental → 1431 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure (distinct handlers = 1382). When extension plugins are loaded outside the release zip, the live `monolith_status` reports a higher total — those advisory totals do not affect the public release headline.
+> **In-tree action count: 1387 across 25 namespaces (all active by default; +45 town-gen experimental → 1431 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure (distinct handlers = 1382). When extension plugins are loaded outside the release zip, the live `monolith_status` reports a higher total — those advisory totals do not affect the public release headline.
 
 ## Namespace Overview
 
