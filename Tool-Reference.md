@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes 29 MCP tools instead of 1387 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes 29 MCP tools instead of 1396 individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count: 1387 across 25 namespaces (all active by default; +45 town-gen experimental → 1431 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure (distinct handlers = 1382). When extension plugins are loaded outside the release zip, the live `monolith_status` reports a higher total — those advisory totals do not affect the public release headline.
+> **In-tree action count: 1396 across 25 namespaces (all active by default; +45 town-gen experimental → 1441 when `bEnableProceduralTownGen=true`).** The `ui` namespace double-counts 4 GAS attribute-binding aliases in this figure (distinct handlers = 1391). When extension plugins are loaded outside the release zip, the live `monolith_status` reports a higher total (1619 with all four siblings installed) — those advisory totals do not affect the public release headline.
 
 ## Namespace Overview
 
@@ -16,7 +16,7 @@ Monolith exposes 29 MCP tools instead of 1387 individual tools. Call `monolith_d
 | `blueprint` | `blueprint_query` | 112 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides, `audit_cdo_drift` (Phase 4a) |
 | `material` | `material_query` | 64 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops, `audit_orphan_materials` (Phase 4a) |
 | `animation` | `animation_query` | 125 | Sequences, montages, blend spaces, ABP state machines + structural writes (incl. custom anim-graph nodes), PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout |
-| `niagara` | `niagara_query` | 120 | Particle systems, module stacks, dynamic inputs, HLSL modules, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning, temporal-control composite writers + read aggregators, stateless-emitter factory, `audit_cross_asset_refs` |
+| `niagara` | `niagara_query` | 129 | Particle systems, module stacks, dynamic inputs, HLSL modules, direct HLSL-node read/write (`get_custom_hlsl_text` / `set_custom_hlsl_text`, v0.18.0 PR #65), sim-stage + event-handler selectors, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning, temporal-control composite writers + read aggregators, stateless-emitter factory, search & discovery pack (`search_by_parameter` / `query_niagara` / `find_similar_systems` / …), `audit_cross_asset_refs` |
 | `mesh` | `mesh_query` | 194 (+45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, mesh import (incl. skeletal + animation). Town gen 45 actions registered only when `bEnableProceduralTownGen=true` (not in the public count) |
 | `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
 | `gas` | `gas_query` | 135 | Gameplay Ability System — abilities, effects, attributes (incl. `ULeviathanVitalsSet`), ASC, tags, cues, targeting, input, inspect, scaffold. Conditional on `WITH_GBA` for Blueprint AttributeSets |
@@ -324,9 +324,9 @@ Read and modify Control Rig Blueprints. Inspect the full hierarchy — bones, co
 | `get_control_rig_variables` | Variables on a Control Rig Blueprint |
 | `add_control_rig_element` | Add a bone, control, or null to a Control Rig hierarchy |
 
-## MonolithNiagara (120 actions)
+## MonolithNiagara (129 actions)
 
-Deep Niagara control — from system creation to individual module input configuration. Build complete particle systems from declarative JSON specs, or work incrementally through the module stack. Dynamic inputs get full lifecycle support: search available scripts, attach them to module inputs, configure their sub-inputs, read the tree, remove them. Event handler and simulation stage CRUD for advanced GPU particle workflows. Create custom Niagara modules and functions directly from HLSL source — define typed inputs/outputs, write the shader body, and it produces a proper `.niagaraFunction` asset that appears in the module stack with overridable pins. Renderer management with mesh, ribbon, and SubUV presets. Data interface configuration supports JSON arrays and structs. Export any system as a complete JSON spec for diffing, templating, or version control. System validation catches common issues like GPU+Light renderer conflicts. NPC particle system support with 5 dedicated actions. Override-preserving module reorder.
+Deep Niagara control — from system creation to individual module input configuration. Build complete particle systems from declarative JSON specs, or work incrementally through the module stack. Dynamic inputs get full lifecycle support: search available scripts, attach them to module inputs, configure their sub-inputs, read the tree, remove them. Event handler and simulation stage CRUD for advanced GPU particle workflows. Create custom Niagara modules and functions directly from HLSL source — define typed inputs/outputs, write the shader body, and it produces a proper `.niagaraFunction` asset that appears in the module stack with overridable pins. **New in v0.18.0 (PR #65 by @middle233):** read and overwrite the HLSL source on an existing `CustomHlsl` node in place (`get_custom_hlsl_text` / `set_custom_hlsl_text`), target shared-graph simulation-stage and event scripts directly via `usage` selectors on the module-stack actions, and a search & discovery pack for finding systems by parameter, data interface, material, or structural similarity. Renderer management with mesh, ribbon, and SubUV presets. Data interface configuration supports JSON arrays and structs. Export any system as a complete JSON spec for diffing, templating, or version control. System validation catches common issues like GPU+Light renderer conflicts. NPC particle system support with 5 dedicated actions. Override-preserving module reorder.
 
 ### Overview & Discovery
 
@@ -379,8 +379,10 @@ Deep Niagara control — from system creation to individual module input configu
 
 | Action | Description |
 |--------|-------------|
-| `add_event_handler` | Add an event handler stage to an emitter, returns handler index |
-| `add_simulation_stage` | Add a simulation stage to a GPU emitter |
+| `add_event_handler` | Add an event handler stage to an emitter. Returns `handler_index` + `usage_id` + `usage`. Rejects unresolved inter-emitter source emitters instead of silently creating an empty `SourceEmitterID` (v0.18.0) |
+| `add_simulation_stage` | Add a simulation stage to a GPU emitter. Materializes the matching `particle_simulation_stage` output node and returns `usage_id`, `stage_id`, `graph_outputs` (v0.18.0) |
+
+> **Sim-stage / event selectors (v0.18.0).** `get_ordered_modules` / `add_module` / `move_module` / `duplicate_module` now accept `usage: "particle_simulation_stage"` (selectors `usage_id` / `stage_name` / `stage_index`) and `usage: "particle_event"` (selectors `usage_id` / `handler_index`), so you can target shared-graph simulation-stage and event scripts directly.
 
 ### Parameters
 
@@ -405,11 +407,25 @@ Deep Niagara control — from system creation to individual module input configu
 |--------|-------------|
 | `get_di_functions` | Data Interface function inspection |
 | `get_compiled_gpu_hlsl` | Compiled GPU HLSL (auto-compiles if needed) |
-| `create_module_from_hlsl` | Create a reusable Niagara module script from HLSL source |
+| `get_custom_hlsl_text` | **v0.18.0 (PR #65).** Read the HLSL source from a `CustomHlsl` node via public UPROPERTY reflection. Params: `script_path` (required), optional `node_guid` to disambiguate multi-node scripts |
+| `set_custom_hlsl_text` | **v0.18.0 (PR #65).** Overwrite a `CustomHlsl` node's HLSL source under a `Modify()` + transaction with a recompile. Params: `script_path` (required), `hlsl` (required), optional `node_guid` |
+| `create_module_from_hlsl` | Create a reusable Niagara module script from HLSL source. **v0.18.0:** generates a ParameterMap bridge graph, preserves Data-Interface input types (NeighborGrid3D / Grid3D / ParticleRead), and strictly validates HLSL input/output types (unknown types hard-fail instead of degrading to `float`) |
 | `create_function_from_hlsl` | Create a Niagara function script from HLSL source |
 | `batch_execute` | Multiple operations in one transaction |
 
 > All Niagara actions accept `asset_path` as the primary param (`system_path` still works for backward compatibility).
+
+### Search & Discovery (v0.18.0, issue #64 Tranche 2)
+
+| Action | Description |
+|--------|-------------|
+| `search_by_parameter` | Find systems exposing a user parameter whose name (case-insensitive) contains the query. Optional type filter |
+| `search_by_data_interface` | Find systems using a Data Interface whose class name contains the query. Per-system traversal via `FNiagaraDataInterfaceUtilities::ForEachDataInterface` |
+| `search_by_material` | Find systems whose emitter renderers reference a given material (Sprite/Ribbon/Mesh bindings) |
+| `query_niagara` | Structured-filter query over all systems. Conditions joined by AND: `emitters>N` / `emitters<N` / `emitters=N`, `sim_target=GPU\|CPU`, `has_renderer=<name>`. Deterministic DSL, not natural language |
+| `find_similar_systems` | Rank systems by structural similarity to a reference. Score blends emitter-count proximity + renderer-class-set Jaccard + module-name-set Jaccard |
+| `find_niagara_references` | Find all assets that reference a given Niagara asset via `IAssetRegistry::GetReferencers` |
+| `list_system_data_interfaces` | Enumerate the Data Interfaces actually used by a system (distinct from `get_di_properties`, which is CDO-class reflection only) |
 
 ---
 
@@ -524,7 +540,8 @@ Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly 
 | `capture_with_overlay` (**v0.16.0**) | Capture a static mesh under one of 5 engine debug show-flag modes: `wireframe`, `normals`, `uv_density`, `lightmap_density`, `shader_complexity` |
 | `inspect_material_pbr` (**v0.16.0**) | Classify a material's texture parameters by PBR slot (basecolor/normal/roughness/metallic) and detect ORM / ARM / MRA channel-packing conventions. Pure reflection, no rendering |
 | `inspect_texture_channels` (**v0.16.0**) | Per-channel R/G/B/A min/max/mean statistics on `UTexture2D` source mip 0. Optional `emit_splits=true` writes 4 grayscale-replicated PNGs |
-| `import_texture` / `stitch_flipbook` / `delete_assets` | Texture pipeline |
+| `import_texture` / `stitch_flipbook` | Texture pipeline |
+| `delete_assets` | Delete assets by path. Optional `allowed_prefixes[]` guard + `force` bool (v0.18.0). Closes open asset editors + clears dirty flags before deleting, and runs inside an unattended-script guard so it never pops a blocking modal that would freeze an unattended session. `force=false` soft-deletes; `force=true` calls `ForceDeleteObjects`. Per-asset failures returned in a `failed_to_delete[]` array |
 | `get_viewport_info` | Active viewport camera location, rotation, FOV, resolution |
 | `create_empty_map` | Create a blank UWorld at a path (Phase J F8) |
 | `get_module_status` | Query loaded/loading/unloaded state of any UE module (Phase J F8) |

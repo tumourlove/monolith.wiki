@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.18.0] - 2026-06-01
+
+Niagara HLSL direct-editing plus a round of build + reliability fixes.
+
+Public in-tree action count: **1396 actions across 25 in-tree namespaces** (1619 live with sibling plugins installed). The `niagara` namespace is now **129** (was 120, net **+9**: issue #64 Tranche 2 search & discovery +7, PR #65 HLSL +2). The `editor.delete_assets` hardening below adds no new action — it's a new param on an existing action; issue #64 Tranche 1's Blueprint-callable surface adds zero dispatcher actions.
+
+### Added
+
+- **Niagara HLSL direct-editing + simulation-stage / event-handler authoring (PR #65, by @middle233).** Two net-new `niagara` actions plus a set of module-stack / script / event enhancements:
+  - **`get_custom_hlsl_text`** — reads the HLSL source from a `CustomHlsl` node via public UPROPERTY reflection. Params: `script_path` (required), optional `node_guid` to disambiguate multi-node scripts.
+  - **`set_custom_hlsl_text`** — overwrites a `CustomHlsl` node's HLSL source under a `Modify()` + transaction with a recompile. Params: `script_path` (required), `hlsl` (required), optional `node_guid`.
+  - **Selector-based stage targeting.** `get_ordered_modules` / `add_module` / `move_module` / `duplicate_module` now accept `usage: "particle_simulation_stage"` (selectors `usage_id` / `stage_name` / `stage_index`) and `usage: "particle_event"` (selectors `usage_id` / `handler_index`), so you can target shared-graph simulation-stage and event scripts directly.
+  - **`add_simulation_stage`** now materializes the matching `particle_simulation_stage` output node and returns `usage_id`, `stage_id`, `graph_outputs`.
+  - **`add_event_handler`** now returns `handler_index` + `usage_id` + `usage` and rejects unresolved inter-emitter source emitters instead of silently creating an empty `SourceEmitterID`.
+  - **`create_module_from_hlsl`** now generates a ParameterMap bridge graph (InputMap → ParameterMapGet → CustomHlsl → ParameterMapSet → OutputNode), preserves Data-Interface input types (NeighborGrid3D / Grid3D / ParticleRead), and strictly validates HLSL input/output types — unknown types now hard-fail instead of silently degrading to `float`.
+  - See `Docs/NIAGARA_HLSL_GUIDE.md` for the full HLSL workflow.
+
+- **Niagara search & discovery pack — +7 actions (issue #64 Tranche 2).** `search_by_parameter`, `search_by_data_interface`, `search_by_material`, `query_niagara` (deterministic structured-filter DSL — `emitters>N`, `sim_target=GPU`, `has_renderer=<name>`), `find_similar_systems` (structural-similarity ranking), `find_niagara_references` (`IAssetRegistry::GetReferencers`), and `list_system_data_interfaces` (data interfaces actually used by a system). All read-only.
+
+- **Blueprint-callable Niagara inspection/search surface — `UMonolithNiagaraQueryLibrary` (issue #64 Tranche 1).** An editor-only `UBlueprintFunctionLibrary` exposing the read-only `niagara` dispatcher actions as Blueprint-callable nodes for Blueprint utilities and Editor Utility Widgets (24 nodes total — 17 Tranche 1 wrappers + 7 Tranche 2 wrappers). Zero new dispatcher actions, zero cost in packaged / runtime builds (the module is editor-only).
+
+### Fixed
+
+- **`editor.delete_assets` could pop a blocking modal and freeze the editor.** Deleting an asset that was open in an editor tab, or still referenced, would raise a Slate "asset in use" / "save changes" dialog — which hangs an unattended MCP session because no human is there to dismiss it. The action now closes any open asset editor and clears the package dirty flag for each target before deleting, and runs the delete inside an unattended-script guard so the engine never raises a blocking dialog. A new optional `force` bool (default `false`) selects the path: `force=false` soft-deletes after closing editors; `force=true` calls `ForceDeleteObjects`, nulling referencers. Per-asset failures are reported in a `failed_to_delete` array instead of aborting the whole call. Native C++ — no Python required. **Known limitation:** a NiagaraScript created and compiled in the same session can't be deleted until its compile state clears (a transient compilation graph holds a reference — the engine's own Content Browser hits the same wall); it becomes deletable after the state clears, e.g. on editor restart.
+
+- **From-scratch unity editor builds failed to compile** due to duplicated file-local helpers colliding across `.cpp`s in the same module in `MonolithReflectionIntel`, `MonolithNiagara`, `MonolithGAS`, and `MonolithBlueprint`. UE adaptive unity concatenates same-module `.cpp` into one translation unit, so these internal-linkage symbols clashed (C2084/C2011/C2668). Masked from releases by `-DisableUnity` and masked locally because adaptive unity excludes recently-edited files — so it only bit fresh-clone / full-unity (end-user first-compile) builds. Helpers are now unity-safe (hoisted shared units + file-unique names); behaviour-preserving, no API change. A new full-unity collision gate in `make_release.ps1` guards against regressions. (#68, reported by @likeitlotlot-commits)
+
+- **Noisy ensure during full level indexing on landscape-heavy projects.** The level indexer loads each World purely to enumerate placed actors, which lazily initializes a `ULandscapeSubsystem`; tearing the world down then tripped a GC ensure. The indexer now unregisters every landscape proxy's components before driving `UWorld::CleanupWorld`, so the subsystem deinitializes cleanly with zero ensures and no residency cost. (#67, reported by @likeitlotlot-commits)
+
 ## [0.17.0] - 2026-05-29 (TBD)
 
 A big one. Two major surfaces land here: the **MCP LLM Ergonomics Pack** (universal response shaping, schema-tagged param kinds, fuzzy-match dispatch errors, MCP tool annotations, cursor pagination, proxy JSONL call log, Niagara temporal-control + stateless-emitter pack) and **Reflection Intelligence** (deterministic reflection layer for architectural-decision lookup, repo-risk signals, UE 5.7 UHT reflection edges, replication inspection, read-only pipeline composers, and index maintenance). Zero LLM calls inside the new surface, zero embeddings, zero network, zero new optional dependencies.
