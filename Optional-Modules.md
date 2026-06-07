@@ -568,7 +568,7 @@ For the full IModularFeatures bridge pattern documentation, see [`Docs/OPTIONAL_
 
 ## MonolithGAS (GBA Conditional)
 
-MonolithGAS registers 135 actions (131 in `gas` + 4 aliased into `ui`) under the `gas` namespace for Gameplay Ability System manipulation. It uses the **registry pattern** (actions registered into `FMonolithToolRegistry`) with a conditional `#if WITH_GBA` boundary for GBA (Gameplay Blueprint Attributes) features. Phase J F4 added `ULeviathanVitalsSet` as a baseline AttributeSet template that works without GBA.
+MonolithGAS registers its actions (most in `gas`, plus 4 aliased into `ui`) under the `gas` namespace for Gameplay Ability System manipulation. It uses the **registry pattern** (actions registered into `FMonolithToolRegistry`) with a conditional `#if WITH_GBA` boundary for GBA (Gameplay Blueprint Attributes) features. Phase J F4 added a baseline vitals AttributeSet template that works without GBA.
 
 ### How GBA Conditionality Works
 
