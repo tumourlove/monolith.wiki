@@ -13,9 +13,9 @@ Monolith exposes a small set of namespace-dispatch MCP tools instead of 1,400+ i
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
 | `monolith` | `monolith_guide` | — | Section-keyed onboarding guide for your AI (onboarding / recipes / decisions / errors / skills_map / gotchas) with a live registry overlay |
-| `blueprint` | `blueprint_query` | 112 | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides, `audit_cdo_drift` (Phase 4a) |
+| `blueprint` | `blueprint_query` | 112+ | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides, `audit_cdo_drift` (Phase 4a). **[Unreleased]:** `find_variable_references` (variable read/write census) + variable-contract reconciliation (`compare_class_variable_contract` / `promote_variables_to_parent`) |
 | `material` | `material_query` | 64 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops, `audit_orphan_materials` (Phase 4a) |
-| `animation` | `animation_query` | 125 | Sequences, montages, blend spaces, ABP state machines + structural writes (incl. custom anim-graph nodes), PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout |
+| `animation` | `animation_query` | 125+ | Sequences, montages, blend spaces, ABP state machines + structural writes (incl. custom anim-graph nodes), PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout. **[Unreleased]:** anim-node function + pin binding read/write (`get`/`set_anim_node_function_bindings` / `get`/`set_anim_node_pin_binding(s)`) and time-series PIE sampling (`sample_pie_timeseries`) |
 | `niagara` | `niagara_query` | 129 | Particle systems, module stacks, dynamic inputs, HLSL modules, direct HLSL-node read/write (`get_custom_hlsl_text` / `set_custom_hlsl_text`, v0.18.0 PR #65), sim-stage + event-handler selectors, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning, temporal-control composite writers + read aggregators, stateless-emitter factory, search & discovery pack (`search_by_parameter` / `query_niagara` / `find_similar_systems` / …), `audit_cross_asset_refs` |
 | `mesh` | `mesh_query` | 194 (+45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, mesh import (incl. skeletal + animation). Town gen 45 actions registered only when `bEnableProceduralTownGen=true` (not in the public count) |
 | `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
@@ -24,10 +24,10 @@ Monolith exposes a small set of namespace-dispatch MCP tools instead of 1,400+ i
 | `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding. Conditional on `WITH_COMBOGRAPH` |
 | `audio` | `audio_query` | 98 | Sound asset CRUD, Sound Cue + MetaSound graph building (Builder API write-side), MetaSound document introspection (read-side, v0.14.10 +12 from PR #18 by @alakangas), batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
 | `ui` | `ui_query` | 138 | UMG widget CRUD + Animation v1+v2 + EffectSurface + Spec Builder + Type Registry + hoisted Design Import + CommonUI activatable widgets/styles/input (51, conditional on `WITH_COMMONUI`) + headline scaffolders + navigation/conversion gap-closure + 4 GAS attribute-binding aliases |
-| `editor` | `editor_query` | 33 | Build/compile triggers, log ring buffer, crash context, scene capture (incl. v0.16.0 `static_mesh` / `skeletal_mesh` / `widget` asset types), material-grid + debug-overlay capture, PBR + texture-channel inspection, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork) |
+| `editor` | `editor_query` | 33+ | Build/compile triggers (`get_build_errors` now appends deterministic `fix_hints[]`, [Unreleased]), log ring buffer, crash context, scene capture (incl. v0.16.0 `static_mesh` / `skeletal_mesh` / `widget` asset types), material-grid + debug-overlay capture, PBR + texture-channel inspection, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork). **[Unreleased]:** live-PIE introspection/driving (`pie_get_object_properties` / `pie_call_function` / `pie_set_control_rotation` / `pie_inject_input_action` / `pie_possess_spectator_free`) + programmatic stat-group readout (`get_stat_group_values`) |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
-| `project` | `project_query` | 8 | FTS5 full-text search across all indexed assets including marketplace plugins, `audit_orphan_assets` (Phase 4a) |
-| `source` | `source_query` | 12 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17), `audit_module_dep_reality` (Phase 2) |
+| `project` | `project_query` | 8+ | FTS5 full-text search across all indexed assets including marketplace plugins, `audit_orphan_assets` (Phase 4a). **[Unreleased]:** `export_asset_text` (T3D native-text export with object/grep filters) |
+| `source` | `source_query` | 20 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17), `audit_module_dep_reality` (Phase 2). **[Unreleased]:** +8 LLM C++ ergonomics lookups (`get_include_path` / `get_signature` / `check_deprecations` / `verify_symbols` / `find_example_usage` / `suggest_build_cs_deps` / `lint_header` / `generate_class_stub`) and an allman-brace parser fix that tripled the symbol index |
 | `level_sequence` | `level_sequence_query` | 8 | Cinematic / sequencer asset authoring — create sequences, manage tracks/shots/bindings (incl. UE 5.7 custom-binding awareness), dedicated SQLite indexer (v0.14.8 PR #45 by @yashabogdanoff) |
 | `bulk_fill` | `bulk_fill_query` | 2 | Reflection-walker bulk property fill across 12 per-namespace adapters — `apply` (dry-run-able tree write), `list_namespaces` |
 | `describe` | `describe_query` | 3 | Read-only schema introspection for the same 12 adapters — `schema`, `list_targets`, `action_schema` (any registered action's full param schema) |
@@ -168,6 +168,14 @@ Complete Blueprint lifecycle management. Create Blueprints from any parent class
 | `batch_execute` | Dispatch multiple Blueprint operations in a single call |
 | `search_functions` | Search functions and events by name across a Blueprint |
 
+### Variable census + contract reconciliation ([Unreleased])
+
+| Action | Description |
+|--------|-------------|
+| `find_variable_references` | Find every graph node that reads or writes a member variable (event graphs, functions, macros, delegate signatures, interface graphs, thread-safe Property Access nodes). Per match: `graph`, `node_id`, `node_title`, `access` (`read`/`write`/`other`), plus a `summary` count block. `include_inherited` matches parent-scoped variables too |
+| `compare_class_variable_contract` | Pure read/report diff of two classes' variable contracts (BP path or native class name per side) — base type, container kind, enum/struct subtype, object class, and a `mismatch` classification. Catches enum-subtype mismatches the KismetCompiler hides and BP-locals shadowing a native parent property |
+| `promote_variables_to_parent` | Reconcile a Blueprint's named local variables against its native parent. `verify` (default) reports parity; `remove_shadowed` deletes redundant BP-local duplicates that pass parity. Authors no C++ |
+
 ## MonolithMaterial (63 actions)
 
 Full material authoring pipeline. Create materials, material instances, and material functions from scratch. Build complete material graphs from a declarative JSON spec — one call to define expressions, wire connections, and set properties. Or work incrementally: add expressions, connect them, set properties, recompile. Custom HLSL expression nodes with typed inputs/outputs. Material instances with full parameter override lifecycle — scalar, vector, texture, static switch. Import textures from disk directly into UE assets. Render material previews to PNG or base64. Validate graphs for islands, broken references, and duplicate parameters. Export/import graphs as JSON for templating, migration, or version control. Batch operations across multiple materials. Compilation stats give you shader instruction counts and sampler usage.
@@ -290,6 +298,15 @@ The most comprehensive animation tooling available through any MCP server. Cover
 | `add_state_to_machine` | Add a new state to an AnimBP state machine |
 | `add_transition` | Add a transition between two states in a state machine (accepts names or indices) |
 | `set_transition_rule` | Set the condition expression on a state machine transition |
+
+### Anim-node bindings + time-series sampling ([Unreleased])
+
+| Action | Description |
+|--------|-------------|
+| `get_anim_node_function_bindings` / `set_anim_node_function_binding` | Read/write the per-node On Initial Update / On Become Relevant / On Update function slots. The write mirrors the engine's `ValidateFunctionRef` (signature + thread-safe check) before setting + recompiling; empty `function_name` clears |
+| `get_anim_node_pin_bindings` / `set_anim_node_pin_binding(s)` | Read/write the per-pin property-access bindings in a node's `PropertyBindings` map. The write rebuilds the binding, `ReconstructNode()`s, and recompiles; empty `path` clears. `get_nodes` also emits compact additive `bindings` / `pin_bindings` per node |
+| `sample_pie_timeseries` | Start an ASYNC PIE session sampling a target's dotted, UDS-friendly `variables` each tick (gated by `sample_interval`, capped by `max_samples`) and firing typed `provocations` (`set_control_rotation` / `add_movement_input` / `jump` / `console_command`) at their `time`. Poll with `poll_pie_smoke`, force-end with `stop_pie_smoke` |
+| `sample_pie_anim_instance` (`compare_to_actor`) | Optional lockstep parity comparison — samples a second PIE actor's AnimInstance and emits a per-variable delta + per-type tolerance pass/fail roll-up |
 
 ## MonolithPoseSearch (5 actions)
 
@@ -519,9 +536,9 @@ A few things will burn you if you're not expecting them:
 
 All Niagara actions that take `emitter_name` also accept a numeric string index (e.g. `"0"`, `"1"`) as a fallback when no emitter matches the name exactly. Useful for inspecting emitters with auto-generated or non-obvious names.
 
-## MonolithEditor (33 actions)
+## MonolithEditor (33+ actions)
 
-Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side. v0.14.8 added `list_automation_tests` + `run_automation_tests` for in-editor automation regression runs (PR #48 by @MaxenceEpitech). v0.14.9 added `run_python` + `load_level` (Issue #50, ported from @JCSopko's fork). v0.14.10 added PIE control (PR #54 by @MaxenceEpitech). **v0.16.0 added 4 new preview/inspection actions** plus 3 new `capture_scene_preview` asset types.
+Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side. v0.14.8 added `list_automation_tests` + `run_automation_tests` for in-editor automation regression runs (PR #48 by @MaxenceEpitech). v0.14.9 added `run_python` + `load_level` (Issue #50, ported from @JCSopko's fork). v0.14.10 added PIE control (PR #54 by @MaxenceEpitech). **v0.16.0 added 4 new preview/inspection actions** plus 3 new `capture_scene_preview` asset types. **[Unreleased]** adds live-PIE object introspection/driving, deterministic input injection, and a programmatic stat-group readout (see below).
 
 | Action | Description |
 |--------|-------------|
@@ -550,6 +567,17 @@ Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly 
 | `load_level` | Wraps `ULevelEditorSubsystem::LoadLevel(AssetPath)` (v0.14.9 Issue #50) |
 | `start_pie` / `stop_pie` / `run_console_command` | PIE session control (v0.14.10 PR #54 by @MaxenceEpitech) |
 
+### Live-PIE introspection + stat readout ([Unreleased])
+
+| Action | Description |
+|--------|-------------|
+| `pie_get_object_properties` | Read live UPROPERTY values off a resolved PIE object by dotted member path. Resolves via `actor_label` / `object_name` / `class_name`, optional `component_name` or `anim_instance`. Descends nested structs and matches UserDefinedStruct members by friendly (authored) name. Read-only |
+| `pie_call_function` | Call a BlueprintCallable function/event on a resolved PIE object — marshals JSON `args` into the parameter frame and invokes via `ProcessEvent`. Rejects replicated/latent functions. **Mutates live PIE state** |
+| `pie_set_control_rotation` | Set a player controller's control rotation (`pitch`/`yaw`/`roll`); `hold_frames` re-applies each frame to outlast a per-tick camera system (best-effort) |
+| `pie_inject_input_action` | Inject an Enhanced Input action value into a live PIE local player (runs its modifiers + triggers). `value` shape maps to bool/Axis1D/Axis2D/Axis3D |
+| `pie_possess_spectator_free` | `enable=true` detaches the controller to a free-fly spectator pawn; `enable=false` re-possesses the original. Needs a `SpectatorClass` on the game mode |
+| `get_stat_group_values` | Read a stats group (`STATGROUP_Anim` or short `Anim`) into a structured response — counter values + cycle-stat timing in ms. `sample_frames>1` aggregates min/avg/max. `#if STATS`-gated (not in Shipping/Test) |
+
 ## MonolithConfig (6 actions)
 
 INI config resolution and debugging. UE's config system stacks multiple INI files (Base, Default, Saved, platform overrides) and it's not always obvious which layer wins. These actions resolve any setting to its effective value, show a multi-layer breakdown of where the value comes from, diff your project against engine defaults, and search across all config files. Essential for debugging "why isn't this setting taking effect" situations.
@@ -563,7 +591,7 @@ INI config resolution and debugging. UE's config system stacks multiple INI file
 | `get_section` | Read a full INI section |
 | `get_config_files` | List all config files with hierarchy info |
 
-## MonolithIndex / Project (7 actions)
+## MonolithIndex / Project (8 actions)
 
 Deep project search powered by SQLite FTS5. The plugin automatically indexes every asset in your project on editor startup — including marketplace plugins — into a searchable database. Full-text search with ranking and match highlighting. Bidirectional dependency tracing (what does this asset depend on, what references it). Filter by asset type with pagination. Deep asset details pull nodes, variables, and connections. Covers 9,500+ assets out of the box with zero configuration.
 
@@ -574,23 +602,42 @@ Deep project search powered by SQLite FTS5. The plugin automatically indexes eve
 | `find_by_type` | Filter assets by type with pagination |
 | `get_stats` | Index statistics (tables, counts) |
 | `get_asset_details` | Deep asset data (nodes, vars, connections) |
+| `export_asset_text` (**[Unreleased]**) | Export an asset to its native T3D text dump (or grepped excerpts) and return it directly — the escape hatch for surfaces no typed read exposes. Scope with `object_filter` (sub-object), narrow with `grep_pattern`, bounded by `max_bytes`. Prefer the typed read actions first |
 
-## MonolithSource (11 actions)
+## MonolithSource (20 actions)
 
 1M+ C++ symbols indexed natively in C++ — no Python, no external tools, no network access required. The engine source indexer runs automatically on startup and builds a local SQLite database of every class, function, enum, struct, and macro in UE. Read full class source or just the member list. Traverse call graphs in both directions (callers and callees). Walk class hierarchies with configurable depth. Search symbols by name across the entire engine codebase. Read raw source files by relative path. Optional project C++ indexing (via `Scripts/index_project.py`) adds your own source code alongside engine symbols, enabling `find_callers`/`find_callees`/`get_class_hierarchy` results that span both engine and project code.
+
+> **[Unreleased] — symbol index tripled.** A parser fix that indexes allman-brace (next-line `{`) plain classes/structs — the Epic coding-standard layout — took the engine `symbols` table from ~301K to ~967K rows. Types like `FCollisionShape`, `FSceneView`, `FScopeLock`, `FPaths`, and ~40K other exported non-reflected engine types now have rows and extracted members, so `get_include_path`, `read_source`, `get_class_hierarchy`, `verify_symbols`, `get_signature`, and `find_example_usage` resolve them. Existing `EngineSource.db` files enrich on the next full `trigger_reindex`.
 
 | Action | Description |
 |--------|-------------|
 | `read_source` | Full source or members-only for any class |
 | `find_references` | Type references across engine source |
 | `find_callers` / `find_callees` | Call graph traversal |
-| `search_source` | Full-text source search |
+| `search_source` | Full-text source search (cursor-paginated) |
 | `get_class_hierarchy` | Ancestors and descendants |
 | `get_module_info` | Module path, type, file count, key classes |
 | `get_symbol_context` | Definition with surrounding context |
 | `read_file` | Raw source file by path |
 | `trigger_reindex` | Re-run the engine source indexer |
 | `trigger_project_reindex` | Incremental re-index of project C++ source (runs `index_project.py` pipeline) |
+| `audit_module_dep_reality` | Find UE type references whose declaring module isn't in the file's Build.cs deps (the LNK2019 bug class) |
+
+### LLM C++ authoring ergonomics ([Unreleased], 8 actions)
+
+Read-only / offline-served lookups so an AI agent can resolve an include, signature, deprecation, or Build.cs dep in one round-trip instead of reading raw source.
+
+| Action | Description |
+|--------|-------------|
+| `get_include_path` | Canonical `#include` for a symbol, derived from its indexed header. Reports `includable`, owning module, and a `build_cs_note`; a `Class::Method` resolves via the owning class |
+| `get_signature` | Exact overload signature(s) for a function/method, read from the declaration line (engine class-body methods aren't indexed as symbols). Overloads returned separately |
+| `check_deprecations` | Batch `UE_DEPRECATED` status for a `symbols[]` list — `{deprecated, version, message, kind}` per symbol. Returns `index_state:"empty"` (never a false clean bill) before the first reindex |
+| `verify_symbols` | Batch pre-flight verdict — composes existence + include + signature + deprecation per symbol into one record. A missing symbol reports `exists:false`, no error |
+| `find_example_usage` | Ranked real call-site examples via source-line FTS (`prefer` engine/project), ±3 lines of context, cursor-paginated |
+| `suggest_build_cs_deps` | Required Build.cs modules + missing deps for a file (or symbol list). Reads the declaring module's `Build.cs` from disk — works on uncommitted files |
+| `lint_header` | Regex-level UHT-gotcha lint of a single header — **works on unindexed files you just wrote**. Flags missing `GENERATED_BODY()`, misplaced `*.generated.h`, missing `<MODULE>_API`, reflection macros in non-reflected types, invalid specifiers |
+| `generate_class_stub` | UCLASS-derived `.h`/`.cpp` stub pair returned as TEXT (never writes to disk) — correct include order, `<MODULE>_API`, `GENERATED_BODY()`, and the right constructor overload |
 
 ## MonolithUI (138 actions)
 

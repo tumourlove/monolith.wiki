@@ -1,5 +1,32 @@
 # Changelog
 
+## [Unreleased]
+
+> **Action count is approximate.** **1,400+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+
+### Added
+
+- **LLM C++ authoring ergonomics (`source`) — 8 actions across three phases.** Read-only, offline-served lookups so an agent resolves an include, signature, or deprecation in one round-trip instead of reading raw source.
+  - **Phase 1:** `get_include_path` (canonical `#include` for a symbol, with `includable` + owning module + `build_cs_note`), `get_signature` (exact overload signature(s), inline bodies/macro continuations stripped), `check_deprecations` (batch `UE_DEPRECATED` status; returns `index_state:"empty"` before the first reindex rather than a false clean bill). Adds a `symbol_deprecations` index (schema v1→v2) populated on the next full `trigger_reindex`, plus a `modules.build_cs_path` backfill.
+  - **Phase 2:** `verify_symbols` (batch pre-flight — existence + include + signature + deprecation per symbol), `find_example_usage` (ranked real call-site examples via source-line FTS, `prefer` engine/project, cursor-paginated), `suggest_build_cs_deps` (required + missing Build.cs deps for a file or symbol list; reads the module's Build.cs from disk so it works on uncommitted files).
+  - **Phase 3:** `lint_header` (regex-level UHT-gotcha lint that works on unindexed headers you just wrote), `generate_class_stub` (UCLASS-derived `.h`/`.cpp` pair returned as TEXT — never writes to disk), and `editor.get_build_errors` gains an additive deterministic `fix_hints[]` array (`LNK2019` on `Z_Construct_*` / `UDeveloperSettings`, `C4996` deprecation, `generated.h`-must-be-last).
+
+- **Live-PIE object read/call + driving (`editor`).** `pie_get_object_properties` (read UPROPERTY values off a resolved PIE object by dotted, UDS-friendly path — read-only), `pie_call_function` (call a BlueprintCallable function/event on it — mutates live PIE state, rejects replicated/latent), `pie_set_control_rotation` (with best-effort `hold_frames`), `pie_inject_input_action` (Enhanced Input injection with shape-mapped values), `pie_possess_spectator_free` (free-fly spectator toggle). Adds an always-enabled `EnhancedInput` Build.cs dep — release-build safe, no `WITH_*` gate.
+
+- **Stat-group counter readout (`editor`).** `get_stat_group_values` reads a stats group (`STATGROUP_Anim` or short `Anim`) into a structured response — counter values + cycle-stat timing in ms; `sample_frames>1` aggregates min/avg/max. `#if STATS`-gated (Development editor only, not Shipping/Test).
+
+- **Anim-node function + pin bindings read/write (`animation`).** `get`/`set_anim_node_function_bindings` (the per-node On Initial Update / On Become Relevant / On Update function slots, with the engine's thread-safe + signature validation on write), `get`/`set_anim_node_pin_binding(s)` (the per-pin property-access bindings). `get_nodes` also emits compact additive `bindings` / `pin_bindings` per node.
+
+- **Time-series PIE sampling (`animation`).** `sample_pie_timeseries` — an async PIE session that samples a target's dotted, UDS-friendly variables each tick and fires typed provocations (`set_control_rotation` / `add_movement_input` / `jump` / `console_command`) on a timeline. Poll with `poll_pie_smoke`, force-end with `stop_pie_smoke`. Plus a `compare_to_actor` lockstep parity option on `sample_pie_anim_instance`.
+
+- **Variable reference census + contract reconciliation (`blueprint`).** `find_variable_references` finds every graph node that reads or writes a member variable (incl. thread-safe Property Access nodes), classifying each as read/write/other. `compare_class_variable_contract` and `promote_variables_to_parent` reconcile a Blueprint's local variables against a native parent during nativization.
+
+- **First-class asset text (T3D) export (`project`).** `export_asset_text` exports an asset to its native T3D text dump (or grepped excerpts) and returns it directly — the escape hatch for surfaces no typed read exposes. Scope with `object_filter` / `grep_pattern`, bounded by `max_bytes`.
+
+### Fixed
+
+- **Plain-class indexing gap — allman-brace classes/structs now indexed (`source`).** The non-reflected class/struct extractor required the opening `{` on the declaration line, but Epic's coding standard puts it on the next line (allman), which structurally excluded most exported non-reflected engine types (`FCollisionShape`, `FSceneView`, `FScopeLock`, `FPaths`, `FRegexPattern`, and ~40K others). The parser now accepts the allman brace. Engine `symbols` rows went ~301K → ~967K after a full reindex; existing `EngineSource.db` files enrich on the next `trigger_reindex`. The fix also hardened the member extractor against two latent crash classes it exposed.
+
 ## [0.18.1] - 2026-06-07
 
 A motion-matching-focused release. A from-scratch **Motion Matching authoring pack** across the `animation`, `chooser`, and `blueprint` namespaces — Pose Search schema / database primitives, mirror data tables, chooser-table authoring, the AnimBP motion-matching graph, foot-IK, thread-safe AnimBP authoring (Property Access, thread-safe function flag, chooser-database-via-threadsafe), character/actor scaffolding, and a retarget create/run pack. Plus a **PIE / profiling harness** (async PIE-smoke sessions, CSV/Insights profiling brackets, clip + anim-frame capture, map authoring, nav rebuild/validate), **state-machine authoring + live anim telemetry**, a generic **AI controller that runs a BehaviorTree on possess** with movement-driving BT task classes, inherited-native-component inspection, and live DataAsset field read-back.
