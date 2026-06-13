@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes a small set of namespace-dispatch MCP tools instead of 1,400+ individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes a small set of namespace-dispatch MCP tools instead of ~1,400+ individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count is approximate: 1,400+ actions across 25+ in-tree namespaces** (public, in-tree only; all active by default, plus +45 experimental town-gen actions when `bEnableProceduralTownGen=true`). The per-namespace numbers in the table below are kept for structure, not precision — query `monolith_discover()` (its `total_actions` field) for the exact live figure at any moment.
+> **In-tree action count is approximate: ~1,400+ actions across 25+ in-tree namespaces** (public, in-tree only; all active by default, plus +45 experimental town-gen actions when `bEnableProceduralTownGen=true`). The per-namespace numbers in the table below are kept for structure, not precision — query `monolith_discover()` (its `total_actions` field) for the exact live figure at any moment.
 
 ## Namespace Overview
 
@@ -13,9 +13,9 @@ Monolith exposes a small set of namespace-dispatch MCP tools instead of 1,400+ i
 | `monolith` | `monolith_reindex` | — | Trigger full project re-index |
 | `monolith` | `monolith_update` | — | Check or install updates |
 | `monolith` | `monolith_guide` | — | Section-keyed onboarding guide for your AI (onboarding / recipes / decisions / errors / skills_map / gotchas) with a live registry overlay |
-| `blueprint` | `blueprint_query` | 112+ | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides, `audit_cdo_drift` (Phase 4a). **[Unreleased]:** `find_variable_references` (variable read/write census) + variable-contract reconciliation (`compare_class_variable_contract` / `promote_variables_to_parent`) |
+| `blueprint` | `blueprint_query` | 112+ | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides, `audit_cdo_drift` (Phase 4a). **v0.19.0:** `find_variable_references` (variable read/write census) + variable-contract reconciliation (`compare_class_variable_contract` / `promote_variables_to_parent`) |
 | `material` | `material_query` | 64 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops, `audit_orphan_materials` (Phase 4a) |
-| `animation` | `animation_query` | 125+ | Sequences, montages, blend spaces, ABP state machines + structural writes (incl. custom anim-graph nodes), PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout. **[Unreleased]:** anim-node function + pin binding read/write (`get`/`set_anim_node_function_bindings` / `get`/`set_anim_node_pin_binding(s)`) and time-series PIE sampling (`sample_pie_timeseries`) |
+| `animation` | `animation_query` | 125+ | Sequences, montages, blend spaces, ABP state machines + structural writes (incl. custom anim-graph nodes), PoseSearch, IK Rigs, Control Rig + structural writes, skeleton management, layout. **v0.19.0:** anim-node function + pin binding read/write (`get`/`set_anim_node_function_bindings` / `get`/`set_anim_node_pin_binding(s)`) and time-series PIE sampling (`sample_pie_timeseries`) |
 | `niagara` | `niagara_query` | 129 | Particle systems, module stacks, dynamic inputs, HLSL modules, direct HLSL-node read/write (`get_custom_hlsl_text` / `set_custom_hlsl_text`, v0.18.0 PR #65), sim-stage + event-handler selectors, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning, temporal-control composite writers + read aggregators, stateless-emitter factory, search & discovery pack (`search_by_parameter` / `query_niagara` / `find_similar_systems` / …), `audit_cross_asset_refs` |
 | `mesh` | `mesh_query` | 194 (+45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, mesh import (incl. skeletal + animation). Town gen 45 actions registered only when `bEnableProceduralTownGen=true` (not in the public count) |
 | `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
@@ -24,19 +24,19 @@ Monolith exposes a small set of namespace-dispatch MCP tools instead of 1,400+ i
 | `combograph` | `combograph_query` | 13 | ComboGraph combo trees — graph CRUD, nodes, edges, effects, cues, ability scaffolding. Conditional on `WITH_COMBOGRAPH` |
 | `audio` | `audio_query` | 98 | Sound asset CRUD, Sound Cue + MetaSound graph building (Builder API write-side), MetaSound document introspection (read-side, v0.14.10 +12 from PR #18 by @alakangas), batch ops, audio health checks, templates, sine test wave (Phase J F18), AI perception binding. MetaSound features conditional on `WITH_METASOUND` |
 | `ui` | `ui_query` | 138 | UMG widget CRUD + Animation v1+v2 + EffectSurface + Spec Builder + Type Registry + hoisted Design Import + CommonUI activatable widgets/styles/input (51, conditional on `WITH_COMMONUI`) + headline scaffolders + navigation/conversion gap-closure + 4 GAS attribute-binding aliases |
-| `editor` | `editor_query` | 33+ | Build/compile triggers (`get_build_errors` now appends deterministic `fix_hints[]`, [Unreleased]), log ring buffer, crash context, scene capture (incl. v0.16.0 `static_mesh` / `skeletal_mesh` / `widget` asset types), material-grid + debug-overlay capture, PBR + texture-channel inspection, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork). **[Unreleased]:** live-PIE introspection/driving (`pie_get_object_properties` / `pie_call_function` / `pie_set_control_rotation` / `pie_inject_input_action` / `pie_possess_spectator_free`) + programmatic stat-group readout (`get_stat_group_values`) |
+| `editor` | `editor_query` | 33+ | Build/compile triggers (`get_build_errors` now appends deterministic `fix_hints[]`, v0.19.0), log ring buffer, crash context, scene capture (incl. v0.16.0 `static_mesh` / `skeletal_mesh` / `widget` asset types), material-grid + debug-overlay capture, PBR + texture-channel inspection, GIF capture, texture import, blank-map factory + module status (Phase J F8), automation test list/run (v0.14.8 PR #48 by @MaxenceEpitech), Python escape-hatch + map swap (v0.14.9 Issue #50 ported from @JCSopko's fork). **v0.19.0:** live-PIE introspection/driving (`pie_get_object_properties` / `pie_call_function` / `pie_set_control_rotation` / `pie_inject_input_action` / `pie_possess_spectator_free`) + programmatic stat-group readout (`get_stat_group_values`) |
 | `config` | `config_query` | 6 | INI resolution with multi-layer breakdown, diff, search |
-| `project` | `project_query` | 8+ | FTS5 full-text search across all indexed assets including marketplace plugins, `audit_orphan_assets` (Phase 4a). **[Unreleased]:** `export_asset_text` (T3D native-text export with object/grep filters) |
-| `source` | `source_query` | 20 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17), `audit_module_dep_reality` (Phase 2). **[Unreleased]:** +8 LLM C++ ergonomics lookups (`get_include_path` / `get_signature` / `check_deprecations` / `verify_symbols` / `find_example_usage` / `suggest_build_cs_deps` / `lint_header` / `generate_class_stub`) and an allman-brace parser fix that tripled the symbol index |
+| `project` | `project_query` | 8+ | FTS5 full-text search across all indexed assets including marketplace plugins, `audit_orphan_assets` (Phase 4a). **v0.19.0:** `export_asset_text` (T3D native-text export with object/grep filters) |
+| `source` | `source_query` | 20 | 1M+ C++ symbols — source reading, call graphs, class hierarchy, no Python required. Auto-reindex on hot-reload (Phase J F17), `audit_module_dep_reality` (Phase 2). **v0.19.0:** +8 LLM C++ ergonomics lookups (`get_include_path` / `get_signature` / `check_deprecations` / `verify_symbols` / `find_example_usage` / `suggest_build_cs_deps` / `lint_header` / `generate_class_stub`) and an allman-brace parser fix that tripled the symbol index |
 | `level_sequence` | `level_sequence_query` | 8 | Cinematic / sequencer asset authoring — create sequences, manage tracks/shots/bindings (incl. UE 5.7 custom-binding awareness), dedicated SQLite indexer (v0.14.8 PR #45 by @yashabogdanoff) |
 | `bulk_fill` | `bulk_fill_query` | 2 | Reflection-walker bulk property fill across 12 per-namespace adapters — `apply` (dry-run-able tree write), `list_namespaces` |
 | `describe` | `describe_query` | 3 | Read-only schema introspection for the same 12 adapters — `schema`, `list_targets`, `action_schema` (any registered action's full param schema) |
 | `decision` | `decision_query` | 5 | **New v0.17.0.** Architectural decision-record harvest from markdown sources (specs, plans, CHANGELOG, `.claude/rules/`). Three heuristic tiers (YAML frontmatter 0.90, ADR headers 0.85, header + rationale paragraph 0.65). Deterministic — zero LLM calls. |
 | `risk` | `risk_query` | 5 | **New v0.17.0.** Repo-level risk signals — per-file churn, co-change pairs, blended hotspot scores (`0.6 * churn + 0.4 * loc`), release-window thresholds, conditional gates (`#if WITH_*` macros + `bHas*` probes + `MONOLITH_RELEASE_BUILD` bypasses). Mines git via `FPlatformProcess::CreateProc`. |
 | `cppreflect` | `cppreflect_query` | 6 | **New v0.17.0.** UE 5.7 reflection-edge queries from UHT artefacts (`Intermediate/Build/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. UCLASSes, UPROPERTYs, UFUNCTIONs, UINTERFACEs, interface impls, plus `cpp_asset_edges` mapping assets → C++ classes, plus specifier discovery. No tree-sitter dep. |
-| `network` | `network_query` | 4 | **New v0.17.0.** UE 5.7 replication inspection — replicated classes (captures bare `UPROPERTY(Replicated)` via `CPF_Net` as of [Unreleased], verified E2E), RPC functions by specifier (covers project plugins by default, returns the project's project-plugin Server RPCs), OnRep handlers paired with their properties, audit for unbalanced `ReplicatedUsing=OnRep_X` declarations whose handler doesn't exist. The reflection indexers scan project plugins by default; marketplace plugins are gated behind a setting. |
+| `network` | `network_query` | 4 | **New v0.17.0.** UE 5.7 replication inspection — replicated classes (captures bare `UPROPERTY(Replicated)` via `CPF_Net` as of v0.19.0, verified E2E), RPC functions by specifier (covers project plugins by default, returns the project's project-plugin Server RPCs), OnRep handlers paired with their properties, audit for unbalanced `ReplicatedUsing=OnRep_X` declarations whose handler doesn't exist. The reflection indexers scan project plugins by default; marketplace plugins are gated behind a setting. |
 | `pipeline` | `pipeline_query` | 2 | **New v0.17.0.** Read-only composer actions — `pr_review` (per-changed-file risk + decision + module-dep audit + CDO drift), `release_readiness` (status + stale decisions + release-window hotspots + sentinel + CHANGELOG audit). Both fan out other read-only actions serially. |
-| `reflect` | `reflect_query` | 1 | **New [Unreleased].** Index maintenance — `rebuild_reflection_index` (no params), a project-only force-rebuild of the RI reflection tables (`reflect_uclasses` / `reflect_uproperties` / `reflect_ufunctions` / `reflect_uinterfaces` / `reflect_uinterface_impls` / `cpp_asset_edges` + `reflect_replicated_properties`). WRITE/maintenance, idempotent, non-destructive. Exists because after an indexer code change there's no other clean repopulation trigger. |
+| `reflect` | `reflect_query` | 1 | **New v0.19.0.** Index maintenance — `rebuild_reflection_index` (no params), a project-only force-rebuild of the RI reflection tables (`reflect_uclasses` / `reflect_uproperties` / `reflect_ufunctions` / `reflect_uinterfaces` / `reflect_uinterface_impls` / `cpp_asset_edges` + `reflect_replicated_properties`). WRITE/maintenance, idempotent, non-destructive. Exists because after an indexer code change there's no other clean repopulation trigger. |
 
 ---
 
@@ -168,7 +168,7 @@ Complete Blueprint lifecycle management. Create Blueprints from any parent class
 | `batch_execute` | Dispatch multiple Blueprint operations in a single call |
 | `search_functions` | Search functions and events by name across a Blueprint |
 
-### Variable census + contract reconciliation ([Unreleased])
+### Variable census + contract reconciliation (v0.19.0)
 
 | Action | Description |
 |--------|-------------|
@@ -299,7 +299,7 @@ The most comprehensive animation tooling available through any MCP server. Cover
 | `add_transition` | Add a transition between two states in a state machine (accepts names or indices) |
 | `set_transition_rule` | Set the condition expression on a state machine transition |
 
-### Anim-node bindings + time-series sampling ([Unreleased])
+### Anim-node bindings + time-series sampling (v0.19.0)
 
 | Action | Description |
 |--------|-------------|
@@ -538,7 +538,7 @@ All Niagara actions that take `emitter_name` also accept a numeric string index 
 
 ## MonolithEditor (33+ actions)
 
-Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side. v0.14.8 added `list_automation_tests` + `run_automation_tests` for in-editor automation regression runs (PR #48 by @MaxenceEpitech). v0.14.9 added `run_python` + `load_level` (Issue #50, ported from @JCSopko's fork). v0.14.10 added PIE control (PR #54 by @MaxenceEpitech). **v0.16.0 added 4 new preview/inspection actions** plus 3 new `capture_scene_preview` asset types. **[Unreleased]** adds live-PIE object introspection/driving, deterministic input injection, and a programmatic stat-group readout (see below).
+Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly from your AI assistant. Read structured build errors, compile output, and crash context — no need to scroll through Output Log manually. The log system maintains a 10,000-entry ring buffer with full-text search, category filtering, and verbosity-level control. Scene capture saves viewport screenshots to disk. Texture import brings image files into UE as UTexture2D assets. Flipbook stitching combines sprite sheets into flipbook textures. Phase J F8 added a blank-map factory and module-status query for diagnosing missing-plugin/module-load issues from the AI side. v0.14.8 added `list_automation_tests` + `run_automation_tests` for in-editor automation regression runs (PR #48 by @MaxenceEpitech). v0.14.9 added `run_python` + `load_level` (Issue #50, ported from @JCSopko's fork). v0.14.10 added PIE control (PR #54 by @MaxenceEpitech). **v0.16.0 added 4 new preview/inspection actions** plus 3 new `capture_scene_preview` asset types. **v0.19.0** adds live-PIE object introspection/driving, deterministic input injection, and a programmatic stat-group readout (see below).
 
 | Action | Description |
 |--------|-------------|
@@ -567,7 +567,7 @@ Build and diagnostic tools. Trigger UBT builds or Live Coding compiles directly 
 | `load_level` | Wraps `ULevelEditorSubsystem::LoadLevel(AssetPath)` (v0.14.9 Issue #50) |
 | `start_pie` / `stop_pie` / `run_console_command` | PIE session control (v0.14.10 PR #54 by @MaxenceEpitech) |
 
-### Live-PIE introspection + stat readout ([Unreleased])
+### Live-PIE introspection + stat readout (v0.19.0)
 
 | Action | Description |
 |--------|-------------|
@@ -602,13 +602,13 @@ Deep project search powered by SQLite FTS5. The plugin automatically indexes eve
 | `find_by_type` | Filter assets by type with pagination |
 | `get_stats` | Index statistics (tables, counts) |
 | `get_asset_details` | Deep asset data (nodes, vars, connections) |
-| `export_asset_text` (**[Unreleased]**) | Export an asset to its native T3D text dump (or grepped excerpts) and return it directly — the escape hatch for surfaces no typed read exposes. Scope with `object_filter` (sub-object), narrow with `grep_pattern`, bounded by `max_bytes`. Prefer the typed read actions first |
+| `export_asset_text` (**v0.19.0**) | Export an asset to its native T3D text dump (or grepped excerpts) and return it directly — the escape hatch for surfaces no typed read exposes. Scope with `object_filter` (sub-object), narrow with `grep_pattern`, bounded by `max_bytes`. Prefer the typed read actions first |
 
 ## MonolithSource (20 actions)
 
 1M+ C++ symbols indexed natively in C++ — no Python, no external tools, no network access required. The engine source indexer runs automatically on startup and builds a local SQLite database of every class, function, enum, struct, and macro in UE. Read full class source or just the member list. Traverse call graphs in both directions (callers and callees). Walk class hierarchies with configurable depth. Search symbols by name across the entire engine codebase. Read raw source files by relative path. Optional project C++ indexing (via `Scripts/index_project.py`) adds your own source code alongside engine symbols, enabling `find_callers`/`find_callees`/`get_class_hierarchy` results that span both engine and project code.
 
-> **[Unreleased] — symbol index tripled.** A parser fix that indexes allman-brace (next-line `{`) plain classes/structs — the Epic coding-standard layout — took the engine `symbols` table from ~301K to ~967K rows. Types like `FCollisionShape`, `FSceneView`, `FScopeLock`, `FPaths`, and ~40K other exported non-reflected engine types now have rows and extracted members, so `get_include_path`, `read_source`, `get_class_hierarchy`, `verify_symbols`, `get_signature`, and `find_example_usage` resolve them. Existing `EngineSource.db` files enrich on the next full `trigger_reindex`.
+> **v0.19.0 — symbol index tripled.** A parser fix that indexes allman-brace (next-line `{`) plain classes/structs — the Epic coding-standard layout — took the engine `symbols` table from ~301K to ~967K rows. Types like `FCollisionShape`, `FSceneView`, `FScopeLock`, `FPaths`, and ~40K other exported non-reflected engine types now have rows and extracted members, so `get_include_path`, `read_source`, `get_class_hierarchy`, `verify_symbols`, `get_signature`, and `find_example_usage` resolve them. Existing `EngineSource.db` files enrich on the next full `trigger_reindex`.
 
 | Action | Description |
 |--------|-------------|
@@ -624,7 +624,7 @@ Deep project search powered by SQLite FTS5. The plugin automatically indexes eve
 | `trigger_project_reindex` | Incremental re-index of project C++ source (runs `index_project.py` pipeline) |
 | `audit_module_dep_reality` | Find UE type references whose declaring module isn't in the file's Build.cs deps (the LNK2019 bug class) |
 
-### LLM C++ authoring ergonomics ([Unreleased], 8 actions)
+### LLM C++ authoring ergonomics (v0.19.0, 8 actions)
 
 Read-only / offline-served lookups so an AI agent can resolve an include, signature, deprecation, or Build.cs dep in one round-trip instead of reading raw source.
 
@@ -1409,9 +1409,9 @@ For the full action list with parameter schemas, call `monolith_discover("audio"
 
 ## MonolithReflectionIntel — `cppreflect` (6 actions)
 
-**New in v0.17.0 (Phase 3a); `list_class_specifiers` added in [Unreleased].** UE 5.7 reflection-edge queries driven by direct reads of UHT artefacts (`Intermediate/Build/Win64/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. **No tree-sitter dependency, no ThirdParty vendoring** — substrate is deterministic file IO plus 8 regex patterns derived from real `.gen.cpp` inspection. Writes into six new SQLite tables: `reflect_uclasses`, `reflect_uproperties`, `reflect_ufunctions`, `reflect_uinterfaces`, `reflect_uinterface_impls`, `cpp_asset_edges`. All six actions are read-only + idempotent; the list-style actions are cursor-paginated.
+**New in v0.17.0 (Phase 3a); `list_class_specifiers` added in v0.19.0.** UE 5.7 reflection-edge queries driven by direct reads of UHT artefacts (`Intermediate/Build/Win64/.../Inc/<Module>/UHT/*.gen.cpp`) cross-joined with `IAssetRegistry::GetDependencies`. **No tree-sitter dependency, no ThirdParty vendoring** — substrate is deterministic file IO plus 8 regex patterns derived from real `.gen.cpp` inspection. Writes into six new SQLite tables: `reflect_uclasses`, `reflect_uproperties`, `reflect_ufunctions`, `reflect_uinterfaces`, `reflect_uinterface_impls`, `cpp_asset_edges`. All six actions are read-only + idempotent; the list-style actions are cursor-paginated.
 
-**Scan scope ([Unreleased]):** the indexers no longer scan the project game module alone — scope is driven by `IPluginManager::GetEnabledPlugins()` along a game-module → project-plugin → marketplace ladder. `bIndexProjectPluginReflection` (default **`true`**) walks every enabled `LoadedFrom == Project` plugin (your project plugins); `bIndexMarketplacePluginReflection` (default **`false`**) also walks enabled engine-installed marketplace plugins (installed marketplace plugins). Epic engine built-ins stay excluded (separate `bIndexEnginePluginReflection`, default off). Both settings live under Category "CppReflect" on `UMonolithReflectionIntelSettings`.
+**Scan scope (v0.19.0):** the indexers no longer scan the project game module alone — scope is driven by `IPluginManager::GetEnabledPlugins()` along a game-module → project-plugin → marketplace ladder. `bIndexProjectPluginReflection` (default **`true`**) walks every enabled `LoadedFrom == Project` plugin (your project plugins); `bIndexMarketplacePluginReflection` (default **`false`**) also walks enabled engine-installed marketplace plugins (installed marketplace plugins). Epic engine built-ins stay excluded (separate `bIndexEnginePluginReflection`, default off). Both settings live under Category "CppReflect" on `UMonolithReflectionIntelSettings`.
 
 | Action | Description |
 |--------|-------------|
@@ -1419,8 +1419,8 @@ For the full action list with parameter schemas, call `monolith_discover("audio"
 | `list_uproperties` | Per-class UPROPERTY surface with type, blueprint_visibility, specifiers. Cursor-paginated. |
 | `list_ufunctions` | Per-class UFUNCTION surface with raw `EFunctionFlags` + return type + per-param JSON. Cursor-paginated. |
 | `find_interface_impls` | Every C++ UCLASS implementing a given UINTERFACE (Blueprint impls handled separately via the asset graph). Cursor-paginated. |
-| `find_class_specifier` | Every UCLASS carrying a given specifier. Matches the `flags` column of `reflect_uclasses`, which stores UHT metadata keys (`IsBlueprintBase`, `BlueprintType`, `Abstract`), NOT raw C++ specifiers. [Unreleased] forgiveness: alias map (`Blueprintable` → `IsBlueprintBase`), honest not-captured note for specifiers UHT drops (`MinimalAPI`, `NotBlueprintable`), case-insensitive. Cursor-paginated. |
-| `list_class_specifiers` | **[Unreleased].** Returns the distinct universe of tokens stored in the `flags` column of `reflect_uclasses`, each with a per-token class count. Discovery companion — tells you what `find_class_specifier` can actually match. No params. |
+| `find_class_specifier` | Every UCLASS carrying a given specifier. Matches the `flags` column of `reflect_uclasses`, which stores UHT metadata keys (`IsBlueprintBase`, `BlueprintType`, `Abstract`), NOT raw C++ specifiers. v0.19.0 forgiveness: alias map (`Blueprintable` → `IsBlueprintBase`), honest not-captured note for specifiers UHT drops (`MinimalAPI`, `NotBlueprintable`), case-insensitive. Cursor-paginated. |
+| `list_class_specifiers` | **v0.19.0.** Returns the distinct universe of tokens stored in the `flags` column of `reflect_uclasses`, each with a per-token class count. Discovery companion — tells you what `find_class_specifier` can actually match. No params. |
 
 **Phase 3a known limitations** (documented in `Docs/specs/SPEC_MonolithReflectionIntel.md` §5.7):
 - `source_path` on the new tables is UHT's `ModuleRelativePath`, not the canonical project-relative path the Phase 1+2 tables use.
@@ -1432,18 +1432,18 @@ For the full action list with parameter schemas, call `monolith_discover("audio"
 
 ## MonolithReflectionIntel — `network` (4 actions)
 
-**New in v0.17.0 (Phase 4a).** UE 5.7 replication inspection driven by a second UHT-artefact regex sweep (independent of Phase 3a's reader) over per-property `MetaData` blocks plus the `CPF_Net` property-flag emission, cross-joined with Phase 3a's `reflect_ufunctions`. Writes into one new SQLite table: `reflect_replicated_properties`. All four actions are read-only + idempotent; all four cursor-paginated. As of the [Unreleased] scan-scope ladder, the sweep covers project plugins by default (marketplace plugins when enabled), so replicated classes and RPCs declared in project plugins are in scope — not just the game module.
+**New in v0.17.0 (Phase 4a).** UE 5.7 replication inspection driven by a second UHT-artefact regex sweep (independent of Phase 3a's reader) over per-property `MetaData` blocks plus the `CPF_Net` property-flag emission, cross-joined with Phase 3a's `reflect_ufunctions`. Writes into one new SQLite table: `reflect_replicated_properties`. All four actions are read-only + idempotent; all four cursor-paginated. As of the v0.19.0 scan-scope ladder, the sweep covers project plugins by default (marketplace plugins when enabled), so replicated classes and RPCs declared in project plugins are in scope — not just the game module.
 
 | Action | Description |
 |--------|-------------|
 | `list_replicated_classes` | UCLASSes carrying at least one replicated property. Captures bare `UPROPERTY(Replicated)` + `DOREPLIFETIME` (via `CPF_Net`) in addition to `ReplicatedUsing` — verified E2E against a real project's replicated character/attribute classes. Sortable by replicated-property count. Cursor-paginated. |
-| `list_rpc_functions` | Filter `reflect_ufunctions` by replication specifier (`reflect_ufunctions.specifiers` from `EFunctionFlags`) as of [Unreleased]. **Covers project plugins by default** ([Unreleased] scan-scope ladder), so it returns the project's actual RPCs — verified E2E (the project's project-plugin Server RPCs). Cursor-paginated. |
+| `list_rpc_functions` | Filter `reflect_ufunctions` by replication specifier (`reflect_ufunctions.specifiers` from `EFunctionFlags`) as of v0.19.0. **Covers project plugins by default** (v0.19.0 scan-scope ladder), so it returns the project's actual RPCs — verified E2E (the project's project-plugin Server RPCs). Cursor-paginated. |
 | `list_onrep_handlers` | Every `OnRep_*` UFUNCTION paired with the property it covers via `reflect_replicated_properties.rep_notify_func` join. Cursor-paginated. |
 | `audit_unbalanced_onreps` | Catches typo + rename drift — `ReplicatedUsing=OnRep_X` declarations whose `OnRep_X` function does not exist. Cursor-paginated. |
 
 **Known status notes** (documented in `Docs/specs/SPEC_MonolithReflectionIntel.md` §6.5):
-- Bare `UPROPERTY(Replicated)` capture **WORKS** as of the [Unreleased] network-completeness workstream — `list_replicated_classes` picks it up via `CPF_Net`, verified E2E. (Was a Phase 4b WISHLIST item; now landed.)
-- `list_rpc_functions` **covers project plugins by default** as of the [Unreleased] scan-scope ladder — detection is specifier-based (`EFunctionFlags`) and the indexer now walks enabled `LoadedFrom == Project` plugins, so the project's actual RPCs (verified E2E against the project's project-plugin RPCs) are in scope. The prior "empty because game-module-only" limitation is resolved. Enabled marketplace plugins are covered when `bIndexMarketplacePluginReflection` is on; Epic engine built-ins remain excluded by default.
+- Bare `UPROPERTY(Replicated)` capture **WORKS** as of the v0.19.0 network-completeness workstream — `list_replicated_classes` picks it up via `CPF_Net`, verified E2E. (Was a Phase 4b WISHLIST item; now landed.)
+- `list_rpc_functions` **covers project plugins by default** as of the v0.19.0 scan-scope ladder — detection is specifier-based (`EFunctionFlags`) and the indexer now walks enabled `LoadedFrom == Project` plugins, so the project's actual RPCs (verified E2E against the project's project-plugin RPCs) are in scope. The prior "empty because game-module-only" limitation is resolved. Enabled marketplace plugins are covered when `bIndexMarketplacePluginReflection` is on; Epic engine built-ins remain excluded by default.
 - Multi-condition replication (`COND_OwnerOnly`, `COND_SkipOwner`, etc.) not surfaced — `rep_kind` carries `'rep_notify'` (and post-workstream `'bare_replicated'` for `CPF_Net`-only properties).
 
 ---
@@ -1461,11 +1461,11 @@ For the full action list with parameter schemas, call `monolith_discover("audio"
 
 ## MonolithReflectionIntel — `reflect` (1 action)
 
-**New in [Unreleased] (network-completeness workstream).** One WRITE/maintenance action for repopulating the RI reflection tables. Exists because after an RI indexer code change there's no other clean repopulation trigger — the lazy bootstrap only fires on table-absence, `OnReloadComplete` only on Live Coding, and `source_query("trigger_reindex")` is the heavyweight full-engine reindex.
+**New in v0.19.0 (network-completeness workstream).** One WRITE/maintenance action for repopulating the RI reflection tables. Exists because after an RI indexer code change there's no other clean repopulation trigger — the lazy bootstrap only fires on table-absence, `OnReloadComplete` only on Live Coding, and `source_query("trigger_reindex")` is the heavyweight full-engine reindex.
 
 | Action | Description |
 |--------|-------------|
-| `rebuild_reflection_index` | **No params.** Project-only force-rebuild of the RI reflection tables — `reflect_uclasses`, `reflect_uproperties`, `reflect_ufunctions`, `reflect_uinterfaces`, `reflect_uinterface_impls`, `cpp_asset_edges`, and `reflect_replicated_properties`. Re-runs the RI indexers (`FCppReflectIndexer` + `FNetworkIndexer`) over PROJECT UHT artefacts only (Epic engine built-ins excluded). As of the [Unreleased] scan-scope ladder, "project" includes enabled `LoadedFrom == Project` plugins by default (and marketplace plugins when enabled), so a rebuild repopulates project-plugin reflection — `network_query("list_rpc_functions")` returns the project's RPCs after a rebuild. WRITE/maintenance (NOT read-only), idempotent (wipe-and-rewrite per indexer in a single transaction), non-destructive (regenerates deterministically from on-disk artefacts). Returns a per-table row-count summary. |
+| `rebuild_reflection_index` | **No params.** Project-only force-rebuild of the RI reflection tables — `reflect_uclasses`, `reflect_uproperties`, `reflect_ufunctions`, `reflect_uinterfaces`, `reflect_uinterface_impls`, `cpp_asset_edges`, and `reflect_replicated_properties`. Re-runs the RI indexers (`FCppReflectIndexer` + `FNetworkIndexer`) over PROJECT UHT artefacts only (Epic engine built-ins excluded). As of the v0.19.0 scan-scope ladder, "project" includes enabled `LoadedFrom == Project` plugins by default (and marketplace plugins when enabled), so a rebuild repopulates project-plugin reflection — `network_query("list_rpc_functions")` returns the project's RPCs after a rebuild. WRITE/maintenance (NOT read-only), idempotent (wipe-and-rewrite per indexer in a single transaction), non-destructive (regenerates deterministically from on-disk artefacts). Returns a per-table row-count summary. |
 
 ---
 

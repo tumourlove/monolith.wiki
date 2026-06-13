@@ -5,11 +5,11 @@ Monolith includes a **native C++ source indexer** that runs automatically on edi
 ## How It Works
 
 1. **Automatic on startup** — The native indexer runs inside the editor when it first launches. No separate script to run.
-2. **1M+ symbols indexed** — full class definitions, inheritance links, call graphs. As of the [Unreleased] allman-brace parser fix the engine `symbols` table tripled (~301K → ~967K rows) — see the note below.
+2. **1M+ symbols indexed** — full class definitions, inheritance links, call graphs. As of the v0.19.0 allman-brace parser fix the engine `symbols` table tripled (~301K → ~967K rows) — see the note below.
 3. **Database** — Stored in `Saved/Monolith/EngineSource.db`.
 4. **Fully offline** — All queries run against the local SQLite database. No network access needed.
 
-> **[Unreleased] — plain-class indexing gap fixed.** The non-reflected class/struct extractor used to require the opening `{` on the declaration line, but Epic's coding standard puts it on the next line (allman). That structurally excluded the vast majority of exported non-reflected engine types — `FCollisionShape`, `FSceneView`, `FPrimitiveSceneProxy`, `FScopeLock`, `FPaths`, `FRegexPattern` and ~40K others had no row and no extracted members, so `get_include_path`, `read_source`, `get_class_hierarchy`, `verify_symbols`, `get_signature`, and `find_example_usage` all degraded or failed on them. The parser now accepts the allman brace. Existing `EngineSource.db` files enrich on the next full `trigger_reindex` — the offline tools then return the richer results automatically.
+> **v0.19.0 — plain-class indexing gap fixed.** The non-reflected class/struct extractor used to require the opening `{` on the declaration line, but Epic's coding standard puts it on the next line (allman). That structurally excluded the vast majority of exported non-reflected engine types — `FCollisionShape`, `FSceneView`, `FPrimitiveSceneProxy`, `FScopeLock`, `FPaths`, `FRegexPattern` and ~40K others had no row and no extracted members, so `get_include_path`, `read_source`, `get_class_hierarchy`, `verify_symbols`, `get_signature`, and `find_example_usage` all degraded or failed on them. The parser now accepts the allman brace. Existing `EngineSource.db` files enrich on the next full `trigger_reindex` — the offline tools then return the richer results automatically.
 
 ## Available Actions (20)
 
@@ -28,7 +28,7 @@ Monolith includes a **native C++ source indexer** that runs automatically on edi
 | `trigger_project_reindex` | Incremental re-index of project C++ source |
 | `audit_module_dep_reality` | Find UE type references whose declaring module is missing from the file's Build.cs deps (the LNK2019 bug class) |
 
-### LLM C++ authoring ergonomics ([Unreleased], 8 actions)
+### LLM C++ authoring ergonomics (v0.19.0, 8 actions)
 
 Read-only, offline-served lookups so an AI agent resolves an include, signature, deprecation, or Build.cs dep in one round-trip instead of reading raw source.
 
@@ -50,7 +50,7 @@ Engine source indexing is automatic. If you also want your own project's C++ sou
 1. Install **Python 3.10+**
 2. Run `python Plugins/Monolith/Scripts/index_project.py` from your project root
 3. Your source gets added to `EngineSource.db` alongside engine symbols
-4. The database grows by your project's source footprint (the engine portion is ~7 GB after the [Unreleased] plain-class indexing expansion)
+4. The database grows by your project's source footprint (the engine portion is ~7 GB after the v0.19.0 plain-class indexing expansion)
 5. To re-run without leaving the editor: `source_query("trigger_project_reindex")`
 
 The project indexer is incremental — only changed files are reprocessed on subsequent runs.

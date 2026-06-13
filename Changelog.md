@@ -2,7 +2,11 @@
 
 ## [Unreleased]
 
-> **Action count is approximate.** **1,400+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+## [0.19.0] - 2026-06-13
+
+> **Action count is approximate.** **~1,400+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+
+An LLM-C++-ergonomics release: an eight-action `source` pack so your AI resolves an include, signature, deprecation, Build.cs deps, header lint, or a UCLASS stub in one round-trip, plus a parser fix that tripled the engine source index. On top: live-PIE introspection + driving (`editor`), anim-node binding read/write and time-series PIE sampling (`animation`), Blueprint variable census + contract reconciliation (`blueprint`), and T3D asset-text export (`project`). Two first-launch crash/load fixes (issue #70, thanks @aggitti) and a ~40% smaller `tools/list` manifest round it out.
 
 ### Added
 
@@ -23,8 +27,14 @@
 
 - **First-class asset text (T3D) export (`project`).** `export_asset_text` exports an asset to its native T3D text dump (or grepped excerpts) and returns it directly — the escape hatch for surfaces no typed read exposes. Scope with `object_filter` / `grep_pattern`, bounded by `max_bytes`.
 
+### Changed
+
+- **`tools/list` manifest ~40% smaller — duplicated action list dropped from dispatcher descriptions.** Each domain dispatcher (`source_query`, `material_query`, etc.) previously inlined its full `"Available actions: a, b, c..."` list into the tool `description` field — a copy of names already carried authoritatively by the `action` enum in the schema. The prose join is gone; the description now points clients at `monolith_discover("<namespace>")`. `tools/list` drops from ~77.8K to ~46.7K bytes (~16k tokens) with no capability loss. The `action` enum is unchanged — no dispatch behaviour changes.
+
 ### Fixed
 
+- **MonolithMesh first-launch load failure — GeometryScripting DLLs now delay-loaded (`mesh`, issue #70, thanks @aggitti).** On a clean build, `MonolithMesh.dll` carried a load-time hard import on `UnrealEditor-GeometryScriptingCore.dll` (+ GeometryFramework / GeometryCore), surfacing as `CouldNotBeLoadedByOS` (`LoadLibrary` null, `GetLastError=126`) on first editor launch and failing the whole Monolith plugin load. The three GeometryScripting module DLLs are now in `PublicDelayLoadDLLs`, so the Windows loader binds them lazily on first Tier-5 call instead of at module load. The full Tier-5 (`WITH_GEOMETRYSCRIPT=1`) mesh-op surface is preserved, and the `.uplugin` Plugins array is unchanged — no new mandatory dependency.
+- **Deep indexer no longer asserts on UserDefinedStruct fields with unresolved types (`source`, issue #70, thanks @aggitti).** The deep indexer called `FProperty::GetCPPType()` unconditionally on every UserDefinedStruct field. For a field whose inner type can't resolve — e.g. a `TSubclassOf<X>` pointing at a deleted Blueprint, which leaves `MetaClass` null — `GetCPPType()` asserted and took the editor down mid-index. A `SafeGetCPPType()` helper now null-checks the inner type pointer and returns `<unresolved>` for broken fields instead of asserting; well-formed fields are unaffected.
 - **Plain-class indexing gap — allman-brace classes/structs now indexed (`source`).** The non-reflected class/struct extractor required the opening `{` on the declaration line, but Epic's coding standard puts it on the next line (allman), which structurally excluded most exported non-reflected engine types (`FCollisionShape`, `FSceneView`, `FScopeLock`, `FPaths`, `FRegexPattern`, and ~40K others). The parser now accepts the allman brace. Engine `symbols` rows went ~301K → ~967K after a full reindex; existing `EngineSource.db` files enrich on the next `trigger_reindex`. The fix also hardened the member extractor against two latent crash classes it exposed.
 
 ## [0.18.1] - 2026-06-07

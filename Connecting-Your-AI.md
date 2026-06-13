@@ -99,11 +99,11 @@ http://localhost:9316/mcp
 
 ## How It Works
 
-Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available, or `monolith_guide()` to have your AI self-onboard. This keeps the tool list small while exposing **1,400+ actions across 25+ in-tree namespaces** (counts are approximate — query `monolith_discover()` for the live figure).
+Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available, or `monolith_guide()` to have your AI self-onboard. This keeps the tool list small while exposing **~1,400+ actions across 25+ in-tree namespaces** (counts are approximate — query `monolith_discover()` for the live figure).
 
 ## Reducing MCP Context Cost
 
-When an MCP client connects, it fetches the server's `tools/list` manifest once and keeps it in context for the session. Monolith exposes a small set of namespace-dispatch tools rather than 1,400+ individual ones, but the manifest still carries each dispatcher's parameter schema, so it has a real (one-time) context cost.
+When an MCP client connects, it fetches the server's `tools/list` manifest once and keeps it in context for the session. Monolith exposes a small set of namespace-dispatch tools rather than ~1,400+ individual ones, but the manifest still carries each dispatcher's parameter schema, so it has a real (one-time) context cost.
 
 The server now ships a **trimmed manifest**. Each dispatcher's `action` enum (the authoritative list of valid actions) is kept, but the full action list is no longer also duplicated as prose in the dispatcher `description`. That removed roughly 16k tokens (~40%) from the manifest. The action list is still available on demand — call `monolith_discover("<namespace>")` for any namespace.
 
