@@ -101,6 +101,18 @@ http://localhost:9316/mcp
 
 Monolith uses a **namespace dispatch pattern** — each domain exposes a single `{namespace}_query(action, params)` tool. Call `monolith_discover()` first to see what's available, or `monolith_guide()` to have your AI self-onboard. This keeps the tool list small while exposing **1,400+ actions across 25+ in-tree namespaces** (counts are approximate — query `monolith_discover()` for the live figure).
 
+## Reducing MCP Context Cost
+
+When an MCP client connects, it fetches the server's `tools/list` manifest once and keeps it in context for the session. Monolith exposes a small set of namespace-dispatch tools rather than 1,400+ individual ones, but the manifest still carries each dispatcher's parameter schema, so it has a real (one-time) context cost.
+
+The server now ships a **trimmed manifest**. Each dispatcher's `action` enum (the authoritative list of valid actions) is kept, but the full action list is no longer also duplicated as prose in the dispatcher `description`. That removed roughly 16k tokens (~40%) from the manifest. The action list is still available on demand — call `monolith_discover("<namespace>")` for any namespace.
+
+You can trim further with client-side configuration:
+
+- **Codex** loads the full tool manifest eagerly on every request and has no native deferred-loading yet ([codex#14507](https://github.com/openai/codex/issues/14507)). Use the `enabled_tools` allowlist (and optionally `disabled_tools` / profiles) under `[mcp_servers.monolith]` in `~/.codex/config.toml` to surface only the namespaces you need. The server-side manifest trim above is the main lever that reduces Codex's per-request load.
+
+- **Claude Code** defers MCP tools by default through Tool Search (`ENABLE_TOOL_SEARCH` unset or `auto`) — deferred tools are surfaced on demand instead of being loaded eagerly. HTTP-transport deferral has been version-sensitive in the past ([claude-code#40314](https://github.com/anthropics/claude-code/issues/40314)), so **verify on your build** by running `/context` and checking whether the `monolith` tools are listed as deferred or eagerly loaded. On current Claude Code builds, Monolith's HTTP MCP tools were observed deferred (surfaced via Tool Search, not eagerly loaded).
+
 ## Testing the Connection
 
 ```bash
