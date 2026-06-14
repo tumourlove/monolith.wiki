@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes a small set of namespace-dispatch MCP tools instead of ~1,400+ individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes a small set of namespace-dispatch MCP tools instead of ~1,500+ individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count is approximate: ~1,400+ actions across 25+ in-tree namespaces** (public, in-tree only; all active by default, plus +45 experimental town-gen actions when `bEnableProceduralTownGen=true`). The per-namespace numbers in the table below are kept for structure, not precision — query `monolith_discover()` (its `total_actions` field) for the exact live figure at any moment.
+> **In-tree action count is approximate: ~1,500+ actions across 25+ in-tree namespaces** (public, in-tree only; all active by default, plus +45 experimental town-gen actions when `bEnableProceduralTownGen=true`). The per-namespace numbers in the table below are kept for structure, not precision — query `monolith_discover()` (its `total_actions` field) for the exact live figure at any moment.
 
 ## Namespace Overview
 
@@ -15,7 +15,7 @@ Monolith exposes a small set of namespace-dispatch MCP tools instead of ~1,400+ 
 | `monolith` | `monolith_guide` | — | Section-keyed onboarding guide for your AI (onboarding / recipes / decisions / errors / skills_map / gotchas) with a live registry overlay |
 | `blueprint` | `blueprint_query` | 112+ | Full Blueprint lifecycle — CRUD, node graphs, bulk ops, auto-layout, compile, validation, dataset read/edit pack (DataTable/CurveTable/StringTable + `seed_data_asset`), cross-class property access, parent-function overrides, `audit_cdo_drift` (Phase 4a). **v0.19.0:** `find_variable_references` (variable read/write census) + variable-contract reconciliation (`compare_class_variable_contract` / `promote_variables_to_parent`) |
 | `material` | `material_query` | 64 | Materials, instances, functions, graph building, HLSL, texture import, previews, tiling quality, batch ops, `audit_orphan_materials` (Phase 4a) |
-| `animation` | `animation_query` | 131+ | Sequences, montages, blend spaces (incl. baking + interpolation control), ABP state machines + structural writes (incl. custom anim-graph nodes, state/transition/entry teardown), PoseSearch, IK Rigs (incl. solver removal), Control Rig + structural writes, skeleton management, layout. **v0.19.0:** anim-node function + pin binding read/write (`get`/`set_anim_node_function_bindings` / `get`/`set_anim_node_pin_binding(s)`) and time-series PIE sampling (`sample_pie_timeseries`). **Unreleased:** `bake_blend_space` / `set_blend_space_interpolation`, `remove_anim_state` / `set_anim_entry_state` / `remove_anim_transition`, `remove_ik_solver` |
+| `animation` | `animation_query` | 144+ | Sequences, montages, blend spaces (incl. baking + interpolation control), ABP state machines + structural writes (incl. custom anim-graph nodes, state/transition/entry teardown), PoseSearch, IK Rigs (incl. solver removal), Control Rig + structural writes, skeleton management, layout. **v0.19.0:** anim-node function + pin binding read/write (`get`/`set_anim_node_function_bindings` / `get`/`set_anim_node_pin_binding(s)`) and time-series PIE sampling (`sample_pie_timeseries`). **Unreleased:** an AnimGraph-authoring pack (13 — `add_apply_additive` / `add_apply_mesh_space_additive` / `add_slot_node` / `add_save_cached_pose` / `add_use_cached_pose` / `set_output_pose_source` / `set_state_result_source` / `add_blend_by_int` / `set_sync_group` / `set_layered_blend_bones` / `add_anim_control_rig_node` / `add_linked_anim_layer` / `add_conduit`), `set_anim_node_pin_binding` now bootstraps the binding object on unbound nodes, `auto_layout` gained a Blueprint-Assist-free `builtin` formatter, plus `bake_blend_space` / `set_blend_space_interpolation`, `remove_anim_state` / `set_anim_entry_state` / `remove_anim_transition`, `remove_ik_solver` |
 | `niagara` | `niagara_query` | 129 | Particle systems, module stacks, dynamic inputs, HLSL modules, direct HLSL-node read/write (`get_custom_hlsl_text` / `set_custom_hlsl_text`, v0.18.0 PR #65), sim-stage + event-handler selectors, event handlers, sim stages, renderers, scalability, auto_layout, event-aware summaries + `validate_system` event-chain reasoning, temporal-control composite writers + read aggregators, stateless-emitter factory, search & discovery pack (`search_by_parameter` / `query_niagara` / `find_similar_systems` / …), `audit_cross_asset_refs` |
 | `mesh` | `mesh_query` | 194 (+45) | Mesh inspection, scene manipulation, spatial queries, blockout, GeometryScript, horror analysis, lighting, audio, performance, procedural geometry, encounter design, mesh import (incl. skeletal + animation). Town gen 45 actions registered only when `bEnableProceduralTownGen=true` (not in the public count) |
 | `ai` | `ai_query` | 221 | BT, BB, State Trees, EQS, Smart Objects, Controllers, Perception, Navigation, runtime debugging, scaffolding. Conditional on `WITH_STATETREE` + `WITH_SMARTOBJECTS` (Phase J F22) |
@@ -261,7 +261,7 @@ Full material authoring pipeline. Create materials, material instances, and mate
 | `batch_set_material_property` | Set a property on multiple materials in one call |
 | `batch_recompile` | Recompile multiple materials in one call |
 
-## MonolithAnimation (131 actions)
+## MonolithAnimation (144 actions)
 
 The most comprehensive animation tooling available through any MCP server. Covers the entire UE animation pipeline — from raw sequences and bone-level key editing through montages, blend spaces, and composites, all the way up to Animation Blueprint state machines with structural writes. PoseSearch integration for motion matching workflows. IK Rig and Retargeter configuration. Control Rig hierarchy manipulation with structural writes. Skeleton management with socket CRUD, virtual bones, and curve editing. Notify systems with track management and duration control. This isn't read-only inspection — you can add states to ABP state machines, wire transitions, set transition rule expressions, add and connect anim graph nodes, and set state animations programmatically. 5 ABP write actions + 3 ControlRig write actions + 1 layout action ride alongside the 96 baseline + 13 PoseSearch entries.
 
@@ -311,6 +311,26 @@ The most comprehensive animation tooling available through any MCP server. Cover
 | `remove_ik_solver` | Remove a solver from an IK Rig's solver stack by 0-based `solver_index`, validated against the current solver count (out-of-range returns a clear error naming the valid range). Returns `removed_index` and `solver_count_after` |
 
 > **Blend space auto-bake fix (Unreleased).** The four blend space mutators — `add_blendspace_sample`, `edit_blendspace_sample`, `delete_blendspace_sample`, `set_blend_space_axis` — now call `ResampleData()` after each edit and mark the package dirty, so MCP-authored blend spaces no longer ship with empty triangulation and play the bind/reference pose at runtime. Repair existing broken blend spaces in place with `bake_blend_space`.
+
+### AnimGraph-authoring pack (13, Unreleased)
+
+| Action | Description |
+|--------|-------------|
+| `add_apply_additive` | Add an Apply Additive node (Base / Additive / Alpha pins) |
+| `add_apply_mesh_space_additive` | Add an Apply Mesh-Space Additive node |
+| `add_slot_node` | Add a Slot node; validates the slot name against the skeleton's slot groups |
+| `add_save_cached_pose` | Add a Save Cached Pose node (`cache_name`) |
+| `add_use_cached_pose` | Add a Use Cached Pose node (`cache_name`; pairs by name with the matching save) |
+| `set_output_pose_source` | Wire a node's pose output into the anim graph's Output / Root result pin |
+| `set_state_result_source` | Wire a node's pose output into a state machine state's result pin |
+| `add_blend_by_int` | Add a Blend Poses by Int node grown to `num_poses` pose pins |
+| `set_sync_group` | Set a player node's sync group name / role / method |
+| `set_layered_blend_bones` | Set per-bone branch filters (bone + blend depth) on a Layered Blend Per Bone node |
+| `add_anim_control_rig_node` | Add a Control Rig anim-graph node (`control_rig_class`; IO pins regenerate) |
+| `add_linked_anim_layer` | Add a Linked Anim Layer node (`layer_name`, optional `interface_class`) |
+| `add_conduit` | Add a conduit node to a state machine (its bound graph is a transition-logic graph, not an anim graph) |
+
+> **AnimGraph-authoring extensions (Unreleased).** `set_anim_node_pin_binding` now bootstraps the binding object when a node has none, so it works on previously-unbound nodes instead of refusing them. `auto_layout` gained a `formatter:"builtin"` (also the `auto` fallback) that lays out anim graphs by dependency-aware layering WITHOUT Blueprint Assist, so layout works in release builds where Blueprint Assist is compiled out.
 
 ### Anim-node bindings + time-series sampling (v0.19.0)
 
