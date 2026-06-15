@@ -8,6 +8,14 @@
 
 ### Fixed
 
+## [0.20.1] - 2026-06-15
+
+> **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+
+### Fixed
+
+- **MonolithAI failed to load on stock UE 5.7.4 (Epic Launcher) with `GetLastError 126`.** The v0.20.0 release binary hard-linked the optional `MassSpawner` (MassEntity / MassGameplay) and `ZoneGraph` plugin DLLs, which aren't enabled in a stock engine build, so on a clean install the plugin could not load. The release binary is now correctly gated and MonolithAI loads without those experimental plugins. (#71, reported by @aggitti)
+
 ## [0.20.0] - 2026-06-14
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
