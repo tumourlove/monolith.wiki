@@ -20,7 +20,7 @@ Legend: **PASS** = Verified working | **UNTESTED** = Not yet verified | **SKIP**
 
 | Action | Status | Notes |
 |--------|--------|-------|
-| `discover` | **PASS** | 25 namespaces, 1387 in-tree actions. Per-action param schemas included |
+| `discover` | **PASS** | 25 namespaces, 1387 in-tree actions. Terse by default (names + one-line descriptions); full schemas via `detail=true` or `describe_query("action_schema")` |
 | `discover(namespace)` | **PASS** | All 25 namespaces, correct action counts |
 | `status` | **PASS** | Version, port 9316, action count, engine version, project name. Reports extension-plugin union when loaded |
 | `update(check)` | **PASS** | GitHub Releases query with SHA256 marker verification |
@@ -427,7 +427,7 @@ Core mesh functionality verified through integration testing. Per-action test ma
 | Cross-platform update extraction | **PASS** | Windows verified, macOS/Linux untested |
 | Hot-swap plugin on editor exit | **PASS** | v0.4.0→v0.5.0 full cycle |
 | editor.live_compile | **PASS** | Compiled 3 modules via MCP |
-| Per-action param schemas | **PASS** | All in-tree actions self-documenting via discover() |
+| Per-action param schemas | **PASS** | Lazy-fetch via `describe_query("action_schema")` or `discover(detail=true)`; discover is terse by default |
 | MCP proxy auto-reconnect | **PASS** | Survives editor restart, tools/list_changed sent |
 | GAS PIE runtime tests | **PASS** | 53/53 pass, abilities activate and effects apply |
 | `MONOLITH_RELEASE_BUILD=1` strips optional deps | **PASS** | All `WITH_*` macros forced to 0; release zip loads cleanly without GBA/ComboGraph/LogicDriver/CommonUI/MetaSound/StateTree/SmartObjects/MassEntity/ZoneGraph/BlueprintAssist |

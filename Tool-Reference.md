@@ -1,6 +1,6 @@
 # Tool Reference
 
-Monolith exposes a small set of namespace-dispatch MCP tools instead of ~1,500+ individual tools. Call `monolith_discover()` to list available actions (with per-action param schemas), then use `{namespace}_query(action, params)` to invoke them. Per-action param schemas are also embedded in `tools/list` at session start, so your AI client sees full documentation immediately. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes a small set of namespace-dispatch MCP tools instead of ~1,500+ individual tools. Call `monolith_discover()` to list available actions, then use `{namespace}_query(action, params)` to invoke them. `monolith_discover` is terse by default — it returns each action's name plus a one-line description, not the full per-action param schema. Fetch a single action's full param schema on demand with `describe_query("action_schema")`, or pass `detail=true` (alias `verbose=true`) to `monolith_discover` to get the full schemas inline. New AI clients can also call `monolith_guide()` to self-onboard.
 
 > **In-tree action count is approximate: ~1,500+ actions across 25+ in-tree namespaces** (public, in-tree only; all active by default, plus +45 experimental town-gen actions when `bEnableProceduralTownGen=true`). The per-namespace numbers in the table below are kept for structure, not precision — query `monolith_discover()` (its `total_actions` field) for the exact live figure at any moment.
 
@@ -44,12 +44,26 @@ Monolith exposes a small set of namespace-dispatch MCP tools instead of ~1,500+ 
 
 | Action | Description |
 |--------|-------------|
-| `discover` | List all namespaces and their actions (with param schemas) |
-| `discover(namespace)` | List actions for a specific namespace |
+| `discover` | List all namespaces and their actions (terse: names + one-line descriptions) |
+| `discover(namespace)` | List actions for a specific namespace (terse by default — see params below) |
 | `status` | Server health, version, action count, engine info |
 | `update(check/install)` | Check for or install updates from GitHub Releases |
 | `reindex` | Trigger full project re-index |
 | `guide` | Section-keyed onboarding guide for your AI — `guide(section=...)` to pull one of `onboarding` / `recipes` / `decisions` / `errors` / `skills_map` / `gotchas`. Hand-authored markdown + a live registry overlay so counts match the running build (new in 0.15.0) |
+
+#### `discover(namespace)` parameters
+
+`monolith_discover` is **terse by default**: for a namespace it returns each action's name and a one-line description (first sentence, else hard-capped at 150 chars on a word boundary with a `...` suffix), not the full param schema. The response always carries a `total` field and, in terse mode, a `schema_hint` pointing at the lazy-fetch path. To get a single action's full param schema, call `describe_query("action_schema")`.
+
+| Param | Type | Default | Effect |
+|-------|------|---------|--------|
+| `detail` | bool | `false` | `true` emits the full per-action param schemas inline (reproduces the pre-change shape) |
+| `verbose` | bool | `false` | Alias for `detail` |
+| `filter` | string | — | Case-insensitive substring match on action name OR full description |
+| `offset` | int | `0` | Skip the first N actions (pagination opt-in) |
+| `limit` | int | `0` | Max actions to return; `0` = ALL. A positive `limit` with more remaining adds `next_offset` to the response |
+
+By default (no `limit`) discover returns the COMPLETE action list. `discover()` with no namespace is unchanged.
 
 ### Bulk-fill + describe ergonomics framework (new in 0.15.0)
 
@@ -684,7 +698,7 @@ The always-on actions cover the full widget Blueprint lifecycle plus the Phase A
 
 4 GAS attribute-binding actions (`bind_widget_to_attribute`, `unbind_widget_attribute`, `list_attribute_bindings`, `clear_widget_attribute_bindings`) are aliased into the `ui` namespace so widget work doesn't need to namespace-hop into `gas`. They dispatch to the same handlers as their canonical `gas::` versions.
 
-For the full action list with parameter schemas, call `monolith_discover("ui")` or check `Docs/API_REFERENCE.md`.
+For the full action list, call `monolith_discover("ui")` (add `detail=true` for inline param schemas, or `describe_query("action_schema")` for one action) or check `Docs/API_REFERENCE.md`.
 
 ## MonolithMesh (194 core actions, +45 experimental town gen off by default)
 
@@ -1177,7 +1191,7 @@ All 4 implementation phases complete, 53/53 tests PASS. 12 bugs fixed across 8 c
 
 The most comprehensive AI tooling available through any MCP server. 221 actions across 15 categories covering every major UE AI subsystem. Crown jewel actions: `build_behavior_tree_from_spec` and `build_state_tree_from_spec` — hand the AI a JSON description and it builds the entire asset. Conditional on State Tree and Smart Objects plugins (gated via `WITH_STATETREE` + `WITH_SMARTOBJECTS` after Phase J F22 — both ship with UE). Optional Mass Entity (`WITH_MASSENTITY`) and Zone Graph (`WITH_ZONEGRAPH`) integration for large-scale AI. Phase J F1 hardened BT crash-handling; F8 added `add_perception_to_actor` and `get_bt_graph` helpers.
 
-For the full action list with parameter schemas, call `monolith_discover("ai")` or check `Docs/API_REFERENCE.md`.
+For the full action list, call `monolith_discover("ai")` (add `detail=true` for inline param schemas, or `describe_query("action_schema")` for one action) or check `Docs/API_REFERENCE.md`.
 
 ### Behavior Trees (BT)
 
@@ -1229,7 +1243,7 @@ List available node classes (tasks, decorators, services), BT assets, BB assets,
 
 Full integration with Logic Driver Pro, a marketplace state machine plugin. Reflection-only integration (no direct C++ API linkage) — works with any Logic Driver Pro version. Conditional on `#if WITH_LOGICDRIVER` with 3-location Build.cs detection.
 
-For the full action list with parameter schemas, call `monolith_discover("logicdriver")` or check `Docs/API_REFERENCE.md`.
+For the full action list, call `monolith_discover("logicdriver")` (add `detail=true` for inline param schemas, or `describe_query("action_schema")` for one action) or check `Docs/API_REFERENCE.md`.
 
 ### SM CRUD
 
@@ -1281,7 +1295,7 @@ List available node classes, state types, and templates.
 
 Integration with the ComboGraph marketplace plugin for visual combo tree editing. Reflection-only integration, conditional on `#if WITH_COMBOGRAPH`. EdGraph sync keeps runtime and editor graphs in sync.
 
-For the full action list with parameter schemas, call `monolith_discover("combograph")` or check `Docs/API_REFERENCE.md`.
+For the full action list, call `monolith_discover("combograph")` (add `detail=true` for inline param schemas, or `describe_query("action_schema")` for one action) or check `Docs/API_REFERENCE.md`.
 
 | Category | Actions | Description |
 |----------|---------|-------------|
@@ -1295,7 +1309,7 @@ For the full action list with parameter schemas, call `monolith_discover("combog
 
 Editor-time audio asset authoring. 82 baseline audio-namespace actions plus 4 perception-binding actions (`bind_sound_to_perception`, `unbind_sound_from_perception`, `get_sound_perception_binding`, `list_perception_bound_sounds`) that bridge audio assets into AI perception sound stimuli plus 12 v0.14.10 MetaSound document introspection actions (PR #18 by @alakangas — read-side complement to the existing 25 Builder API write-side actions). Covers the 5 configurable audio asset types (SoundAttenuation, SoundClass, SoundMix, SoundConcurrency, SoundSubmix), read-only SoundWave inspection, Sound Cue node graph construction, and MetaSound Builder API integration plus document-walk inspection. Phase J F11 hardened the audio asset validator. Phase J F18 added `create_test_wave` for generating sine-wave SoundWaves on demand. MetaSound features conditional on `#if WITH_METASOUND` — when MetaSound is absent, MetaSound actions are inert but Sound Cue, CRUD, batch, perception-binding, and query actions all function normally. Companion `FMetaSoundIndexer` deep indexer in MonolithIndex (also v0.14.10 from PR #18) walks all project MetaSounds at reindex time.
 
-For the full action list with parameter schemas, call `monolith_discover("audio")` or check `Docs/API_REFERENCE.md`.
+For the full action list, call `monolith_discover("audio")` (add `detail=true` for inline param schemas, or `describe_query("action_schema")` for one action) or check `Docs/API_REFERENCE.md`.
 
 ### Asset CRUD (15)
 

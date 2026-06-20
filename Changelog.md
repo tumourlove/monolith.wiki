@@ -6,6 +6,8 @@
 
 ### Added
 
+- **`monolith_discover` is terse by default — major token reduction.** A per-namespace `discover(namespace)` now returns each action's name plus a **one-line description** (first sentence, else hard-capped at 150 chars on a word boundary with a `...` suffix), instead of the full per-action param JSON-Schema. This cuts roughly 70-84% of the tokens on the heavy namespaces (e.g. `blueprint`) and about 77% overall across all 26 namespaces, verified universal. Full param schemas are still available two ways: the existing `describe_query("action_schema")` returns a single action's full schema (~54 tokens) on demand, and a new `detail=true` (alias `verbose=true`) param on `discover` reproduces the pre-change shape inline. New `discover` params: `filter` (case-insensitive substring on action name OR full description), `offset` (default 0), and `limit` (default 0 = ALL; pagination is opt-in — the default still returns the COMPLETE list). The response carries `total` always, `next_offset` only when a positive `limit` leaves more remaining, and a `schema_hint` in terse mode. Backward-compatible: `discover(ns, detail=true)` is byte-for-byte the old output, and full `discover()` with no namespace is unchanged.
+
 ### Fixed
 
 ## [0.20.2] - 2026-06-15

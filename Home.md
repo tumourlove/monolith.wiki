@@ -101,7 +101,7 @@ Also new in 0.15.0. `monolith_guide()` serves a section-keyed editorial guide *f
 
 ## Architecture
 
-Monolith uses a **namespace dispatch pattern**. Instead of registering ~1,400+ individual MCP tools (which would overwhelm any AI client's context window), it exposes a small set of namespace-dispatch tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it returns full parameter schemas per action, so your AI client knows exactly what to pass without guessing. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith uses a **namespace dispatch pattern**. Instead of registering ~1,400+ individual MCP tools (which would overwhelm any AI client's context window), it exposes a small set of namespace-dispatch tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it lists actions with a one-line description each (terse by default). When your AI needs an action's full param schema, it fetches just that one with `describe_query("action_schema")`, or passes `detail=true` to `monolith_discover` for the schemas inline. New AI clients can also call `monolith_guide()` to self-onboard.
 
 The plugin runs as an HTTP server inside the Unreal Editor (default port 9316). No sidecar process, no bridge, no relay. The MCP connection is direct — your AI client talks to the editor.
 
