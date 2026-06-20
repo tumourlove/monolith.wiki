@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Unreal Engine 5.7+** (Launcher or source build)
+- **Unreal Engine 5.7 or 5.8** (Launcher or source build) — prebuilt zips are published per engine version; source builds work on either
 - **Windows, macOS, or Linux** (the prebuilt `monolith_proxy.exe` is Windows-only — macOS/Linux use the Python proxy fallback, same protocol and features)
 - **Claude Code, Cursor, or another MCP client**
 - **(Optional) Python 3.8+** — Only needed for the Python proxy fallback (Mac/Linux) or to index your own project's C++ source. Engine source indexing is built-in.
@@ -20,9 +20,18 @@ git clone https://github.com/tumourlove/monolith.git Monolith
 
 **Option B: Download ZIP**
 
-Download from [GitHub Releases](https://github.com/tumourlove/monolith/releases), extract, and place at `YourProject/Plugins/Monolith/`.
+Each release ships one flat plugin zip **per Unreal Engine version** — download the one that matches **your** engine:
 
-> **Blueprint-only projects:** The release ZIP includes precompiled DLLs with `"Installed": true` — you can launch the editor immediately, no build step needed.
+- `Monolith-vX.Y.Z-UE5.7.zip` — for Unreal Engine 5.7
+- `Monolith-vX.Y.Z-UE5.8.zip` — for Unreal Engine 5.8
+
+(A legacy `Monolith-vX.Y.Z.zip` is also published — it is the UE 5.7 build, kept for older auto-updaters.)
+
+Download the zip for your engine from [GitHub Releases](https://github.com/tumourlove/monolith/releases), extract, and place at `YourProject/Plugins/Monolith/`. Each zip is the normal flat plugin built for that engine.
+
+> **Picking the right zip matters.** A prebuilt plugin binary is locked to one engine version's ABI, so the 5.7 and 5.8 builds are not interchangeable — installing the wrong one will fail to load with a modules/version mismatch. (Source builds work on both engines; this only affects the prebuilt/Blueprint-only path.)
+
+> **Blueprint-only projects:** The release ZIP includes precompiled DLLs with `"Installed": true` — you can launch the editor immediately, no build step needed. Just make sure you grabbed the zip for your exact UE version.
 >
 > **C++ projects:** Rebuild your project after installing (run UBT or build from your IDE).
 
