@@ -4,6 +4,38 @@
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
 
+## [0.21.0] - 2026-07-19
+
+> **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+
+### Added
+
+Ergonomics upgrades to the `ui` and `blueprint` action packs from the Ideas board (Discussion #74, thanks @k-s-s). No new actions — existing ones just got easier to call.
+
+- **`ui` `add_widget`** accepts `parent` as an alias for `parent_name`, so you can drop a widget into a non-root panel directly.
+- **`ui` `set_widget_property`** now allowlists common `UWidget` properties by default (`Visibility`, `RenderOpacity`, `ToolTipText`, `bIsEnabled`, `RenderTransform.Angle` / `.Scale` / `.Translation`) — no more `raw_mode=true` for the everyday ones.
+- **`ui` `set_brush`** makes `property_name` optional (auto-resolves Image → `Brush`, Border → `Background`) and takes `color` as an alias for `tint_color`.
+- **`ui` `set_slot_property`** supports grid slots (`row`, `column`, `row_span`, `column_span` on `UUniformGridSlot` and `UGridSlot`).
+- **`blueprint` `describe_cdo_schema`** emits the correct positional `TMap` ImportText hint, including the struct literal for struct-valued maps.
+- **`blueprint` `add_variable` / `set_variable_type`** accept prefixed key **and** value types in map strings (e.g. `map:enum:ESlateVisibility:struct:LinearColor`), so enum-keyed and struct-valued maps are authorable.
+- **`blueprint` `connect_pins`** disambiguates node IDs that exist in multiple graphs and tells you to pass `graph_name`.
+- **`blueprint` `add_node` / `resolve_node`** resolve user-defined enums on `K2Node_SwitchEnum` (short name, `/Script` path, or unloaded asset; plus `enum` / `enum_path` aliases) and Blueprint-defined functions on `K2Node_CallFunction` (self and external Blueprints).
+
+> Issue #82 (deferred MCP context loading) was already handled in v0.20.3 by terse-by-default `monolith_discover` + `describe_query` — nothing new needed. Thanks @aggitti.
+
+### Fixed
+
+- **BlueprintAssist bridge vs. BA 4.9.0+** — `MonolithBABridge` no longer C2039s against BlueprintAssist 4.9.0+ (`RequestFormatAll` / `GetNumberOfPendingNodesToCache` changed); `__has_include` keeps pre-4.9 building too. PR #78 — thanks @tc-imba (parallel fix @mewliks, #76).
+- **GeometryScripting delay-load DLLs gated to Win64** — fixes `BuildEnvironment.Unique` and the macOS source link. PR #77 — thanks @itismyfield.
+- **UE 5.8 source builds** — `FJsonObject` keys are now routed through a `MonolithKeyToString` shim (they became `FSharedString` in 5.8), so the same `MonolithAnimation` source compiles on 5.7 and 5.8. Issue #80 — thanks @Baba-Ramsi (also @dulanw, #79).
+- **Linux / clang builds** — removed nested `/*` in doc comments that tripped `-Werror,-Wcomment` at four `MonolithReflectionIntel` sites. Issue #83 — thanks @daschatten-tb.
+- **Indexer data-loss guard** — the source indexer no longer strips `RF_Standalone` from assets that were already loaded and referenced; a load-time residency gate across seven `TryUnloadPackage` sites (plus the landscape cleanup branch) means it only unloads packages it brought in. Issue #81 — thanks @Alexbeav.
+- **Optional-plugin detection** no longer false-positives on plugins that share a name prefix (e.g. `BlueprintRetarget` being read as BlueprintAssist). Disk-presence globs now match full plugin names. Reported by @k-s-s (#66).
+
+## [0.20.3] - 2026-06-20
+
+> **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+
 ### Added
 
 - **Dual-engine releases — per-engine prebuilt zips for UE 5.7 and UE 5.8.** Each release now ships one flat plugin zip per Unreal Engine version (`Monolith-vX.Y.Z-UE5.7.zip`, `Monolith-vX.Y.Z-UE5.8.zip`), plus a legacy `Monolith-vX.Y.Z.zip` (the 5.7 build) for older auto-updaters. Download the zip matching your engine; a prebuilt binary is locked to one engine's ABI, so 5.7 and 5.8 builds are not interchangeable (source builds work on both). The auto-updater is now engine-aware — it detects the running engine, downloads the matching zip, verifies it against a per-engine `Monolith-SHA256-UE5.x:` checksum, and refuses to install if no build exists for your engine.
