@@ -4,6 +4,25 @@
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
 
+## [0.21.1] - 2026-07-20
+
+> **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+
+### Fixed
+
+- **CRITICAL — auto-updater no longer crashes the editor on Install (Windows)** (#90, #94). The integrity check added in v0.14.7 called `FPlatformMisc::GetSHA256Signature`, which has no Windows implementation — the engine's generic fallback is a fatal assert, so clicking **Install** killed the editor whenever the target release carried a checksum marker. The updater now uses a portable, NIST-vector-tested SHA-256. Release-note checksum markers moved to new `Monolith-SHA256-v2-*` names so pre-fix updaters fail safe (a "missing integrity marker" notification on 0.20.3+, an unverified-but-working install on older versions) instead of crashing — see [Auto-Updater](Auto-Updater). Thanks **@Alexbeav** (#90, #91) and **@SilkroadLabs** (#94).
+- **`blueprint` `add_event_dispatcher`** creates the multicast delegate member variable, so `CallDelegate`/`AddDelegate`/`RemoveDelegate` can bind the dispatcher; `remove_event_dispatcher` cleans it up. Thanks **@Alexbeav** (#84).
+- **`blueprint` `add_node`/`resolve_node`** no longer crash the editor on `node_type: "SpawnActor"` (legacy-node title null-deref); generic-fallback nodes report a safe title. Thanks **@Alexbeav** (#85).
+- **`blueprint` `add_timeline_track`** — the new track's output pin now actually appears on the timeline node (display-track registration + node reconstruction). Thanks **@Alexbeav** (#86).
+- **`blueprint` `batch_execute`** honors a top-level `graph_name` default for all ops. Thanks **@Alexbeav** (#87).
+- **`blueprint` `resolve_node`** delegate-node dry-runs resolve real signature pins. Thanks **@Alexbeav** (#92).
+- **String-encoded array/object params recovered centrally** — MCP clients that serialize complex arguments to JSON strings no longer hit "array is required" errors on `delete_assets`, `save_packages`, `set_function_params`, and friends. Thanks **@Alexbeav** (#93).
+
+### Added
+
+- **`editor` `load_level` fail-closed guards** — refuses on a dirty current map (override with `dirty_policy:"discard"`) and on a stale rooted in-memory copy of the target world, instead of silent data loss or a fatal engine assert. Thanks **@Alexbeav** (#89).
+- **Paired `MODAL_OPEN`/`MODAL_CLOSE` log telemetry** with window identity + slow-task flag on UE 5.8+. Thanks **@Alexbeav** (#88).
+
 ## [0.21.0] - 2026-07-19
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
