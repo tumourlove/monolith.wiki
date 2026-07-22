@@ -4,6 +4,23 @@
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
 
+## [0.21.2] - 2026-07-22
+
+> **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+
+### Fixed
+
+- **`blueprint` wildcard array pins now resolve** — tool-created `Array_*` nodes spawn the palette-correct `UK2Node_CallFunction` subclass, so their wildcard pins take a type from your connections; the schema-mediated disconnect path resets wildcard pins. Thanks **@Alexbeav** (#95).
+- **`blueprint` reference-audit blind spots closed** — `list_graphs` / `search_nodes` / `find_variable_references` / `get_graph_data` now see collapsed-composite subgraphs, input-pin default values, string-bound timer callers, and inherited-scope variables; nested graphs are classified via a shared helper. Thanks **@Alexbeav** (#96).
+- **`blueprint` local-variable data pins materialize** — `VariableGet` / `VariableSet` nodes for locals now bind via `SetLocalMember` when the graph declares a matching local. Thanks **@Alexbeav** (#97).
+- **`blueprint` enum member variables are enum-typed** — `VariableGet` / `VariableSet` nodes now use the schema's byte + subobject convention, so their pins connect to enum consumers. Thanks **@Alexbeav** (#98).
+- **UE 5.8 / Linux source-build compatibility** — build fixes for the 5.8 `FJsonObject` shared-string keys and new `-Werror` sites, plus Reflection Intelligence support for the 5.8 UHT codegen format (replicated properties, RPCs, `OnRep`, interfaces, parent chains). Thanks **@gregorygmwhite** (#99).
+- **MetaSound build error on UE 5.8** — fixed the 5.8 MetaSound compile break, plus broader cross-version hardening of `FJsonObject` key iteration (GAS / LogicDriver / ComboGraph bulk-fill and MetaSound) via the `MonolithKeyToString` helper. Reported by **@Matt-Makes** (#100).
+
+### Changed
+
+- **`blueprint` `find_variable_references` defaults `include_inherited` to `true`** (was `false`) — a deletion audit over-reports rather than returning a false zero for parent-class variables. Pass `include_inherited: false` for the strict own-class view. Thanks **@Alexbeav** (#96).
+
 ## [0.21.1] - 2026-07-20
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
