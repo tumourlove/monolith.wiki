@@ -4,6 +4,29 @@
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
 
+## [0.21.3] - 2026-07-26
+
+> **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+
+This release closes out the open pull-request queue. Thanks to **@Thomasbehan**, **@whalemenace**, and **@kunkunGames** for the reports.
+
+### Added
+
+- **`niagara get_module_graph` can emit link topology.** Pass `links: true` for a top-level `edges` array plus a `pin_id` on every pin, so branch tracing through static switches no longer requires a T3D export. Output is unchanged when the flag is absent; edges are keyed by the `(node_guid, pin_id)` pair, since pin IDs alone are not unique within a graph. Thanks **@whalemenace** (#109).
+
+### Fixed
+
+- **`ui set_widget_property` can now set Margin and Vector4 properties.** `value` was declared as a string, so every documented shape arrived as text and was rejected — while the error message listed those exact shapes as valid. Thanks **@Thomasbehan** (#110).
+- **Malformed destination paths are rejected before anything is created**, across seventeen actions in `blueprint`, `material`, and `niagara`. In the compound PBR workflow, a bad option or an existing-material collision now fails before the first texture import. Thanks **@kunkunGames** (#106, #107, #108).
+- **Material creation no longer risks overwriting a `.uasset` that is on disk but not yet in the Asset Registry.**
+- **A spurious `LogEditorAssetSubsystem: Error` on every successful asset creation is gone.**
+
+### Changed
+
+- **Paths containing characters Unreal forbids in a package name are now errors** — `\ : * ? " < > | ' <space> , . & ! ~ @ #`. Previously they passed a weaker check and produced a mangled asset. If a path you rely on is rejected, please open an issue rather than working around it.
+- **Object-path destinations such as `/Game/Foo/M_Bar.M_Bar` are accepted and normalised**, since the forbidden set includes `.` and that form is what you get copying a path out of a search result.
+- **`blueprint seed_data_asset` with `dry_run: true` reports a malformed path as an error** rather than returning a dry-run report.
+
 ## [0.21.2] - 2026-07-22
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
