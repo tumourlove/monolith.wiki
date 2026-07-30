@@ -4,6 +4,15 @@
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
 
+### Added
+
+- **Animation layers can be authored without an interface asset.** New `animation add_anim_layer_graph` creates an ABP-native animation layer — a `UAnimationGraph` on the animation graph schema in the Animation Blueprint's own function graphs, which is what the editor's My Blueprint → **+** → Animation Layer button produces. The layer belongs to the ABP, so variant ABPs no longer have to share a `UAnimLayerInterface` signature just to have a layer. The schema is the load-bearing part: it is what makes the animation compiler emit a real `FAnimBlueprintFunction`, which `blueprint add_function` cannot do — it produces an inert K2 graph. The Output Pose root node is created automatically. Optional `input_poses` declares input pose pins by name (capped at 16). Refuses a duplicate graph name outright instead of renaming the incumbent, plus the reserved name `AnimGraph`, child Animation Blueprints, macro libraries, and interface Blueprints.
+
+### Changed
+
+- **`animation add_linked_anim_layer` now finds ABP-native layers too.** When no implemented `UAnimLayerInterface` declares the requested `layer_name`, the action looks for a layer graph on the Animation Blueprint itself and binds it as a self layer — mirroring the engine, which stores no "is self" flag and treats a failed interface lookup as the self signal. Interface layers still win when the name exists in both places, passing `interface_class` disables the native fallback, and `instance_class` is rejected for a self layer. A self bind reports `interface_class: "<self>"` and `guid_resolved: false`.
+- Ordering note: a self layer's pose pins resolve against the Animation Blueprint's generated skeleton class, so creating a layer with `compile: false` and immediately placing its node yields a node with no pose pins. Keep the default `compile: true`, or recompile before placing.
+
 ## [0.21.3] - 2026-07-26
 
 > **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
