@@ -2,16 +2,57 @@
 
 ## [Unreleased]
 
-> **Action count is approximate.** **~1,500+ actions across 25+ in-tree namespaces** — query `monolith_discover()` for the live figure.
+## [0.22.0] - 2026-08-01
+
+> **Action count is approximate.** **~1,400+ actions across 24 in-tree namespaces** — query `monolith_discover()` for the live figure.
+
+A reliability release: the project index now survives a crash instead of starting over, several read actions that were quietly answering with the wrong object are fixed, and `monolith_discover` can finally search across namespaces. Thanks to **@kunkunGames**, **@DanaFo**, **@Hvizeu**, **@aggitti**, **@nanbarada**, and **@Thomasbehan** for the reports.
 
 ### Added
 
 - **Animation layers can be authored without an interface asset.** New `animation add_anim_layer_graph` creates an ABP-native animation layer — a `UAnimationGraph` on the animation graph schema in the Animation Blueprint's own function graphs, which is what the editor's My Blueprint → **+** → Animation Layer button produces. The layer belongs to the ABP, so variant ABPs no longer have to share a `UAnimLayerInterface` signature just to have a layer. The schema is the load-bearing part: it is what makes the animation compiler emit a real `FAnimBlueprintFunction`, which `blueprint add_function` cannot do — it produces an inert K2 graph. The Output Pose root node is created automatically. Optional `input_poses` declares input pose pins by name (capped at 16). Refuses a duplicate graph name outright instead of renaming the incumbent, plus the reserved name `AnimGraph`, child Animation Blueprints, macro libraries, and interface Blueprints.
+- **`monolith_discover` can search every namespace at once.** A `filter` passed without a `namespace` used to be silently ignored — you got the plain namespace inventory back and had to walk all of them by hand. It now searches the whole registry, tags each row with its owning namespace, and reports `matched_namespaces` before pagination so "which namespace owns this" stays answerable even when rows are capped. An absent `limit` caps at 50 here (the whole registry is a much bigger haystack than one namespace); `limit: 0` still means all. Thanks **@kunkunGames** (#112).
+- **`risk get_mining_status` says why a risk query came back empty.** Reports which repositories were mined, which candidates were rejected and why, whether mining ran this session, and the row counts of the four risk tables. The git-backed `risk` actions also attach a `diagnostics` block when they return nothing, with a hint naming the setting to change.
+- **`project get_stats` reports assets skipped by deep indexing** — `skipped_assets` and `skipped_asset_paths` (up to 50), populated when the index dropped an asset after repeated interrupted attempts.
+- **`Monolith.StartIndex force`** — the console command takes an optional `force` argument. Bare `Monolith.StartIndex` resumes an interrupted index; `force` wipes and starts over.
+
+### Fixed
+
+- **An interrupted full index no longer throws away the work it already did.** A full index wiped the database up front and wrote its completion marker only at the very end, so any crash or kill left no marker and the next launch erased every batch the previous run had finished. On a large project one crash cost hours. The index now checkpoints per asset, resumes on the next launch, and drops (never silently) an asset that twice crashed the editor mid-index. Recover with `Monolith.StartIndex force`. Thanks **@Hvizeu** (#117, #120).
+- **A project with fewer than 500 assets no longer re-indexes from scratch on every launch.**
+- **Blueprint component reads returned the C++ parent's defaults, presented as your Blueprint's values.** `get_component_details` and `get_components` read the native parent's class-default object while `set_component_property` wrote the Blueprint's own — so on any Character Blueprint a capsule half-height overridden to 96 read back 88, and the same applied to transforms, collision, movement settings and mesh/anim-class wiring. Both reads now use the Blueprint's own CDO through one shared resolver. `get_component_details` also reports `source`, `resolved_component` and a `note`; `get_components` gains `inherited_components[]`. Thanks **@DanaFo** (#116).
+- **The `Mesh` alias resolved to the capsule on Character Blueprints.** Aliases now carry their own target class, an exact component name always beats an alias, and an ambiguous alias reports the candidates instead of picking the first. Thanks **@DanaFo** (#116).
+- **`set_component_property` can now write a component inherited from a parent Blueprint**, by creating an Inheritable Component Handler override on the child instead of failing with "component not found". Thanks **@Thomasbehan** (#102).
+- **Enum widget variables compile to enum properties instead of `int`.** `ui add_widget_variable` built `enum:<Name>` pins with a type-*picker* category that is never valid on a real pin, so the variable fell through to an `int` property and every Get/Set node refused a real enum connection. The tell was a "not compatible" message naming a *spaced* enum (`ESlate Visibility Enum`). Already-broken assets are repairable in place with `blueprint set_variable_type`. Thanks **@aggitti** (#115).
+- **`enum:` accepts a full object path.** `enum:/Script/UMG.ESlateVisibility` never resolved on any action, on any version — lookup flattened the whole argument into a single name, so a path could only ever miss.
+- **The `risk` namespace mined no repositories on almost every project.** The git roots were a hardcoded list of nested-plugin paths that never probed the project root, so for anyone whose project root *is* the git repository — the ordinary layout — `risk_query` returned empty permanently with nothing to say why. Roots are now discovered at runtime, with two new settings under **Editor Preferences → Plugins → Monolith Reflection Intel → Risk**. Thanks **@nanbarada** (#119).
+- **Hotspot scores were `0` for every file**, because churn paths and complexity paths were keyed in different path spaces and never met. Existing risk tables rebuild once on the first query after upgrading.
+- **Editing a risk setting did nothing until the editor was restarted.**
+- **`project search` no longer reports query errors as zero results.** A malformed FTS5 query came back as a successful empty result set, indistinguishable from a genuine no-match. Caller errors are now `-32602` and storage failures `-32603`, with `LIMIT` bound as a parameter. A column filter naming an unknown column now names it and lists the valid ones. Thanks **@kunkunGames** (#113).
+- **Corrected the documented `NEAR` syntax and scope for `project search`** — the working form is `NEAR(BP_Enemy Health, 3)`, and the index covers asset and graph-node fields, not variables and parameters.
+- **`monolith_discover` pagination no longer overflows into an empty page with a negative `next_offset`** on a very large `limit`. Thanks **@kunkunGames** (#112).
+- **Stopping or restarting the Monolith server no longer takes every other plugin's HTTP routes down with it.** Teardown called a process-wide stop, so Web Remote Control, PerfCounters and anything else holding a route lost service whenever Monolith restarted. Monolith now unbinds only its own six routes. **One consequence:** the listener survives `Stop()`, so a TCP probe of port 9316 is no longer a valid liveness check — use `monolith_status`. Thanks **@kunkunGames** (#114).
+- **Closing the editor during a project index could crash on shutdown**, via game-thread callbacks that outlived the task object they captured.
+- **A failed project index left the asset index silently stale for the rest of the session** — the live Asset Registry callbacks were re-armed only on success, so after a failure every later asset change was dropped until a reindex or restart.
+- **A reindex that never started no longer reports success**, and **an indexer that failed to start no longer refuses every request afterwards** until the editor is restarted.
+- **Editor startup no longer stalls on the port probe** — the bind check used a blocking socket, costing roughly two seconds on the game thread per retry on Windows.
+- **The animation indexing pass commits per batch** instead of once at the end, and **a failed database reset now aborts the index** instead of being ignored.
+- **`animation set_anim_graph_node_property` no longer writes to a different node when its scope fails to resolve.** `graph_name` / `state_name` were advisory: an unresolved scope fell through to an all-graphs search by `node_id`, and node ids are not unique across graphs — so the write landed in an unrelated animation layer, and the asset still compiled and still validated, it just played the wrong animation. A supplied scope is now authoritative. The resolver also reaches nested state machines at any depth.
 
 ### Changed
 
 - **`animation add_linked_anim_layer` now finds ABP-native layers too.** When no implemented `UAnimLayerInterface` declares the requested `layer_name`, the action looks for a layer graph on the Animation Blueprint itself and binds it as a self layer — mirroring the engine, which stores no "is self" flag and treats a failed interface lookup as the self signal. Interface layers still win when the name exists in both places, passing `interface_class` disables the native fallback, and `instance_class` is rejected for a self layer. A self bind reports `interface_class: "<self>"` and `guid_resolved: false`.
 - Ordering note: a self layer's pose pins resolve against the Animation Blueprint's generated skeleton class, so creating a layer with `compile: false` and immediately placing its node yields a node with no pose pins. Keep the default `compile: true`, or recompile before placing.
+- **`animation set_anim_graph_node_property` reports where the write landed**, via `resolved_graph_path` — the root-to-leaf graph path of the node actually written.
+- **Pin-type strings are parsed strictly by the actions that create pins.** A typo'd `type` in `blueprint set_function_params` used to produce a `bool` pin, and an unresolvable `enum:Whatever` produced a variable with no type object at all. Both now return an error naming the token and the reason, and the signature-rewriting actions validate every type *before* touching a single pin, so a rejected call leaves the existing signature untouched.
+- **`blueprint get_inherited_component_override` reports a wider set of `source` values** — `scs`, `cdo_native`, `ich_override`, `inherited_scs`, `parent_cdo_fallback`. Callers matching on the literal `"ich"` need updating.
+- **`project search` validates its parameters before touching the index** — `query` is trimmed, must be non-empty and is capped at 4096 characters; `limit` is clamped to 1-1000.
+- **The Project Settings re-index button is greyed out when the index database is closed**, instead of being enabled and doing nothing.
+- **`Monolith.StartIndex` resumes rather than wipes.** Use `Monolith.StartIndex force` for the old behaviour; `monolith_reindex force=true` is unchanged.
+
+### Internal
+
+- Three release gates that reported green while the path they defend was open are now real: the offline CLI build gate (a `cmd.exe` variable-expansion bug made its failure branch unreachable, so a failed compile published a stale `monolith_query.exe` and exited 0), the offline-exe freshness guard (documented but invoked by no script), and the pre-v2 SHA marker detector (anchored more narrowly than the deployed parser it defends). See [[Auto-Updater]] for why the marker names matter.
 
 ## [0.21.3] - 2026-07-26
 
