@@ -1,8 +1,8 @@
 # Tool Reference
 
-Monolith exposes a small set of namespace-dispatch MCP tools instead of ~1,500+ individual tools. Call `monolith_discover()` to list available actions, then use `{namespace}_query(action, params)` to invoke them. `monolith_discover` is terse by default — it returns each action's name plus a one-line description, not the full per-action param schema. Fetch a single action's full param schema on demand with `describe_query("action_schema")`, or pass `detail=true` (alias `verbose=true`) to `monolith_discover` to get the full schemas inline. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith exposes a small set of namespace-dispatch MCP tools instead of ~1,400+ individual tools. Call `monolith_discover()` to list available actions, then use `{namespace}_query(action, params)` to invoke them. `monolith_discover` is terse by default — it returns each action's name plus a one-line description, not the full per-action param schema. Fetch a single action's full param schema on demand with `describe_query("action_schema")`, or pass `detail=true` (alias `verbose=true`) to `monolith_discover` to get the full schemas inline. New AI clients can also call `monolith_guide()` to self-onboard.
 
-> **In-tree action count is approximate: ~1,500+ actions across 25+ in-tree namespaces** (public, in-tree only; all active by default, plus +45 experimental town-gen actions when `bEnableProceduralTownGen=true`). The per-namespace numbers in the table below are kept for structure, not precision — query `monolith_discover()` (its `total_actions` field) for the exact live figure at any moment.
+> **In-tree action count is approximate: ~1,400+ actions across 26 in-tree namespaces** (public, in-tree only; all active by default, plus +45 experimental town-gen actions when `bEnableProceduralTownGen=true`). The per-namespace numbers in the table below are kept for structure, not precision — query `monolith_discover()` (its `total_actions` field) for the exact live figure at any moment.
 
 ## Namespace Overview
 
