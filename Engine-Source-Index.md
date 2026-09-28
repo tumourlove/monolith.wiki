@@ -6,7 +6,7 @@ Monolith includes a **native C++ source indexer** that runs automatically on edi
 
 1. **Automatic on startup** — The native indexer runs inside the editor when it first launches. No separate script to run.
 2. **1M+ symbols indexed** — full class definitions, inheritance links, call graphs. As of the v0.19.0 allman-brace parser fix the engine `symbols` table tripled (~301K → ~967K rows) — see the note below.
-3. **Database** — Stored in `Saved/Monolith/EngineSource.db`.
+3. **Database** — Stored in `Plugins/Monolith/Saved/EngineSource.db` (overridable via the `EngineSourceDBPathOverride` setting).
 4. **Fully offline** — All queries run against the local SQLite database. No network access needed.
 
 > **v0.19.0 — plain-class indexing gap fixed.** The non-reflected class/struct extractor used to require the opening `{` on the declaration line, but Epic's coding standard puts it on the next line (allman). That structurally excluded the vast majority of exported non-reflected engine types — `FCollisionShape`, `FSceneView`, `FPrimitiveSceneProxy`, `FScopeLock`, `FPaths`, `FRegexPattern` and ~40K others had no row and no extracted members, so `get_include_path`, `read_source`, `get_class_hierarchy`, `verify_symbols`, `get_signature`, and `find_example_usage` all degraded or failed on them. The parser now accepts the allman brace. Existing `EngineSource.db` files enrich on the next full `trigger_reindex` — the offline tools then return the richer results automatically.
@@ -43,17 +43,14 @@ Read-only, offline-served lookups so an AI agent resolves an include, signature,
 | `lint_header` | Regex-level UHT-gotcha lint of a single header — **works on unindexed files you just wrote** |
 | `generate_class_stub` | UCLASS-derived `.h`/`.cpp` stub pair returned as TEXT (never writes to disk) |
 
-## Optional: Index Your Project's C++ Source
+## Your Project's C++ Source
 
-Engine source indexing is automatic. If you also want your own project's C++ source indexed (so `find_callers`/`find_callees`/`get_class_hierarchy` span your project code too):
+The native indexer also indexes your project's C++ source (everything under `Source/` and `Plugins/`) into `EngineSource.db` alongside the engine symbols, so `find_callers`/`find_callees`/`get_class_hierarchy` span your project code too. No Python or separate script is needed.
 
-1. Install **Python 3.10+**
-2. Run `python Plugins/Monolith/Scripts/index_project.py` from your project root
-3. Your source gets added to `EngineSource.db` alongside engine symbols
-4. The database grows by your project's source footprint (the engine portion is ~7 GB after the v0.19.0 plain-class indexing expansion)
-5. To re-run without leaving the editor: `source_query("trigger_project_reindex")`
-
-The project indexer is incremental — only changed files are reprocessed on subsequent runs.
+- **Automatic refresh** — after every Live Coding patch or hot reload, Monolith re-indexes your project source in the background (5-second cooldown). It is skipped until the engine index exists.
+- **Manual refresh** — `source_query("trigger_project_reindex")` runs the same pass on demand.
+- **What the pass does** — it removes every row previously indexed from your project's `Source/` and `Plugins/` trees, then indexes them again. Files, functions, classes, modules and whole plugins you deleted disappear from the index, and nothing is duplicated. Engine rows are never touched.
+- **Full rebuild** — `source_query("trigger_reindex")` rebuilds the whole database (engine + shaders + project). Run it once after upgrading from a build older than source DB schema v3 to clear any stale project deprecation entries the incremental pass cannot attribute to a file.
 
 ## Offline Queries (Editor Not Running)
 
