@@ -72,7 +72,7 @@ Or use the Python fallback if you prefer: `{"command": "Plugins/Monolith/Scripts
 >   "mcpServers": {
 >     "monolith": {
 >       "type": "http",
->       "url": "http://localhost:9316/mcp"
+>       "url": "http://127.0.0.1:9316/mcp"
 >     }
 >   }
 > }
@@ -85,7 +85,7 @@ Or use the Python fallback if you prefer: `{"command": "Plugins/Monolith/Scripts
   "mcpServers": {
     "monolith": {
       "type": "streamableHttp",
-      "url": "http://localhost:9316/mcp"
+      "url": "http://127.0.0.1:9316/mcp"
     }
   }
 }
@@ -110,7 +110,7 @@ Open your `.uproject`. On first launch:
 ## Step 5: Verify
 
 ```bash
-curl -X POST http://localhost:9316/mcp \
+curl -X POST http://127.0.0.1:9316/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
@@ -119,7 +119,7 @@ You should get a JSON response listing all tools.
 
 ## Running Multiple AI Clients
 
-Multiple CLI tools (e.g. Claude Code + Codex, or OpenCode) can use Monolith **at the same time**. The MCP server is in-process inside the editor — it starts with the editor automatically and is shared. Each client just needs its own MCP config entry: stdio clients each spawn their own `monolith_proxy.exe`, HTTP-capable clients can all point at `http://localhost:9316/mcp` directly. No extra setup.
+Multiple CLI tools (e.g. Claude Code + Codex, or OpenCode) can use Monolith **at the same time**. The MCP server is in-process inside the editor — it starts with the editor automatically and is shared. Each client just needs its own MCP config entry: stdio clients each spawn their own `monolith_proxy.exe`, HTTP-capable clients can all point at `http://127.0.0.1:9316/mcp` directly. No extra setup.
 
 Two things to know:
 

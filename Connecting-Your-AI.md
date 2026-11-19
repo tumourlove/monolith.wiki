@@ -55,7 +55,7 @@ Or copy the template:
 cp Plugins/Monolith/Templates/.mcp.json.proxy.example .mcp.json
 ```
 
-> **How it works:** The proxy handles `initialize` locally so Claude Code always sees a live MCP server. It forwards tool calls to Monolith's HTTP endpoint (`localhost:9316`). A background health poll detects when the editor comes up or goes down and sends `notifications/tools/list_changed` — Claude Code auto-refreshes its tool list. When the editor is down, tool calls return graceful errors instead of killing the session.
+> **How it works:** The proxy handles `initialize` locally so Claude Code always sees a live MCP server. It forwards tool calls to Monolith's HTTP endpoint (`127.0.0.1:9316`). A background health poll detects when the editor comes up or goes down and sends `notifications/tools/list_changed` — Claude Code auto-refreshes its tool list. When the editor is down, tool calls return graceful errors instead of killing the session.
 
 **Option D: Direct HTTP (no proxy, no auto-reconnect)**
 
@@ -66,7 +66,7 @@ If you prefer a simpler setup, you can connect directly. You'll need to restart 
   "mcpServers": {
     "monolith": {
       "type": "http",
-      "url": "http://localhost:9316/mcp"
+      "url": "http://127.0.0.1:9316/mcp"
     }
   }
 }
@@ -74,14 +74,14 @@ If you prefer a simpler setup, you can connect directly. You'll need to restart 
 
 ## Cursor
 
-Add the MCP server in Cursor's settings. The endpoint is `http://localhost:9316/mcp`.
+Add the MCP server in Cursor's settings. The endpoint is `http://127.0.0.1:9316/mcp`.
 
 ```json
 {
   "mcpServers": {
     "monolith": {
       "type": "streamableHttp",
-      "url": "http://localhost:9316/mcp"
+      "url": "http://127.0.0.1:9316/mcp"
     }
   }
 }
@@ -94,7 +94,7 @@ Add the MCP server in Cursor's settings. The endpoint is `http://localhost:9316/
 Any client supporting the Streamable HTTP transport can connect. Point it at:
 
 ```
-http://localhost:9316/mcp
+http://127.0.0.1:9316/mcp
 ```
 
 ## How It Works
@@ -116,7 +116,7 @@ You can trim further with client-side configuration:
 ## Testing the Connection
 
 ```bash
-curl -X POST http://localhost:9316/mcp \
+curl -X POST http://127.0.0.1:9316/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
