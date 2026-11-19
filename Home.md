@@ -2,7 +2,7 @@
 
 **One plugin. Every Unreal domain. Zero dependencies.**
 
-Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). **~1,400+ actions across 26 in-tree namespaces** (counts are approximate — query `monolith_discover()` for the live figure), exposed through a small set of namespace-dispatch MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
+Monolith is an Unreal Engine 5.7 editor plugin that gives AI assistants full read/write access to your project through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io). **~1,500+ actions across 27 in-tree namespaces** (counts are approximate — query `monolith_discover()` for the live figure), exposed through a small set of namespace-dispatch MCP tools. Native C++ — no Python runtime, no external dependencies, no bridge servers.
 
 **New in v0.19.0:** an **LLM C++ authoring ergonomics pack** in the `source` namespace — eight read-only lookups (`get_include_path`, `get_signature`, `check_deprecations`, `verify_symbols`, `find_example_usage`, `suggest_build_cs_deps`, `lint_header`, `generate_class_stub`) plus `fix_hints` on `editor.get_build_errors`, so your AI resolves an include / signature / deprecation / Build.cs dep in one round-trip. A parser fix that indexes allman-brace plain classes/structs **tripled the engine source index** (~300K → ~967K symbols), so lookups for `FCollisionShape`, `FScopeLock`, `FPaths`, and ~40K other engine types now resolve. Plus **live-PIE introspection + driving** (`editor`: `pie_get_object_properties` / `pie_call_function` / `pie_set_control_rotation` / `pie_inject_input_action` / `pie_possess_spectator_free`), programmatic stat-group readout (`editor.get_stat_group_values`), time-series PIE sampling + anim-node binding read/write (`animation`), a Blueprint variable-reference census (`blueprint.find_variable_references`) plus contract reconciliation, and first-class T3D asset-text export (`project.export_asset_text`). The `tools/list` manifest is ~40% smaller, and two first-launch fixes land — MonolithMesh delay-loads GeometryScripting, and the deep indexer no longer asserts on UserDefinedStruct fields with unresolved types (issue #70, thanks @aggitti). See [[Changelog]] for the full breakdown.
 
@@ -101,7 +101,7 @@ Also new in 0.15.0. `monolith_guide()` serves a section-keyed editorial guide *f
 
 ## Architecture
 
-Monolith uses a **namespace dispatch pattern**. Instead of registering ~1,400+ individual MCP tools (which would overwhelm any AI client's context window), it exposes a small set of namespace-dispatch tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it lists actions with a one-line description each (terse by default). When your AI needs an action's full param schema, it fetches just that one with `describe_query("action_schema")`, or passes `detail=true` to `monolith_discover` for the schemas inline. New AI clients can also call `monolith_guide()` to self-onboard.
+Monolith uses a **namespace dispatch pattern**. Instead of registering ~1,500+ individual MCP tools (which would overwhelm any AI client's context window), it exposes a small set of namespace-dispatch tools. Each domain has a single `{namespace}_query(action, params)` entry point. Call `monolith_discover()` to see everything available — it lists actions with a one-line description each (terse by default). When your AI needs an action's full param schema, it fetches just that one with `describe_query("action_schema")`, or passes `detail=true` to `monolith_discover` for the schemas inline. New AI clients can also call `monolith_guide()` to self-onboard.
 
 The plugin runs as an HTTP server inside the Unreal Editor (default port 9316). No sidecar process, no bridge, no relay. The MCP connection is direct — your AI client talks to the editor.
 
@@ -132,7 +132,7 @@ If you find Monolith useful and want to help keep it going, [sponsorships are ap
 - [[Engine Source Index]] — C++ API lookups, optional project source indexing
 
 ### Reference
-- [[Tool Reference]] — All 26 in-tree namespaces and ~1,400+ actions
+- [[Tool Reference]] — All 27 in-tree namespaces and ~1,500+ actions
 - [[Mesh Module]] — Deep dive into the 194-action mesh and spatial system
 - [[Genre Presets]] — Creating preset packs for any genre (horror ships by default)
 - [[Procedural Geometry]] — Tutorial for the 8 procedural geometry actions

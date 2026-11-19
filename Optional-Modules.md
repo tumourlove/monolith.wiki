@@ -730,7 +730,7 @@ For both source users and binary release users, the in-tree optional modules (GA
 
 For **new** integrations against third-party or paid marketplace plugins, prefer the **extension plugin pattern** — a separate `.uplugin` that lives beside Monolith at the project's `Plugins/` level and registers actions into Monolith's shared `FMonolithToolRegistry` from outside the core repo. This keeps the main Monolith release zip lean and lets the extension have its own release lifecycle.
 
-When extension plugins are loaded the live `monolith_status` reports the union of in-tree + extension actions. The in-tree total of **~1,400+ actions across 26 namespaces** is the ground truth for the Monolith release zip itself (approximate and rounded down by policy — query `monolith_discover()` for the live figure).
+When extension plugins are loaded the live `monolith_status` reports the union of in-tree + extension actions. The in-tree total of **~1,500+ actions across 27 namespaces** is the ground truth for the Monolith release zip itself (approximate and rounded down by policy — query `monolith_discover()` for the live figure).
 
 For the canonical extension-plugin pattern with copy-paste Build.cs, module entry, and registration code, see [`Docs/SIBLING_PLUGIN_GUIDE.md`](../Docs/SIBLING_PLUGIN_GUIDE.md).
 
